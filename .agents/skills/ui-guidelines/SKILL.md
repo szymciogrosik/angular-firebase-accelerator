@@ -171,3 +171,11 @@ Before finishing ANY UI task, run this pass/fail self-audit on your changes and 
 4. **i18n & Project Standards:** Zero hardcoded user-facing strings (keys added to `pl.json` and `en.json`); generic `DialogService` used for popups; Admin sections guarded by `AccessRoleService`.
 5. **Anti-Slop, Originality & Distill:** No forbidden AI clichés (§15), no redundant borders/nested cards/chip soup, no vague marketing copy. Consecutive sections vary in layout rhythm, and the view has a clear, domain-specific focal point (§0). Every element earns its space.
 6. **Visual Browser Verification (New Pages & Major Layout Changes):** For new views, landing/demo pages, or significant layout refactors, verify the rendered page in the browser at desktop (`1280px`) and mobile (`360px`) in both Light and Dark modes (skip for minor copy or single-property tweaks). Fix any visual misalignment, overflow, or contrast issues before finishing.
+
+## 18. Navigation Bar & Mobile Bottom Sheet
+- **Add New Links in Both Places:** Every new navigation link in `NavbarComponent` MUST be added to both `<!-- Add new link here part 1/2 -->` (desktop `.full-menu`) and `<!-- Add new link here part 2/2 -->` (mobile `.sheet-nav-list` inside the Bottom Sheet) and must call `closeMobileMenu()` on navigation.
+- **Mobile Bottom Sheet Conventions:**
+  - Navigation items use `.sheet-nav-item` (`min-height: 48px`) with **monochromatic `<mat-icon>` in `var(--app-text-secondary)`** (never colorful icons or emojis).
+  - The middle `.sheet-scroll-body` scrolls vertically (`max-height: 85dvh`), keeping the top handle and bottom auth footer pinned.
+  - Keep preferences ordered **Language (expandable vertical list, scalable to many languages) → Theme (2-state segmented switch)**.
+  - Keep the footer action centered: filled `var(--app-primary-color)` for **Login**, and borderless transparent `$app-warn-color` for **Logout**.
