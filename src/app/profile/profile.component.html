@@ -6,8 +6,12 @@
     </mat-card-title>
 
     <mat-card-content>
-      <mat-tab-group dynamicHeight animationDuration="300ms">
-        <mat-tab label="{{ 'profile.tab.details' | translate }}">
+      <app-section-nav-layout
+        [navTree]="profileNavTree"
+        [activeItemId]="activeSectionId()"
+        (itemSelected)="onSectionSelected($event)"
+      >
+        @if (activeSectionId() === 'details') {
           <div class="tab-content-wrapper">
             @if (isLoading()) {
               <div class="loader-container" style="display: flex; flex-direction: column; align-items: center; gap: 20px;">
@@ -69,9 +73,7 @@
               </button>
             </div>
           </div>
-        </mat-tab>
-
-        <mat-tab label="{{ 'profile.tab.roles' | translate }}">
+        } @else if (activeSectionId() === 'roles') {
           <div class="tab-content-wrapper bento-roles-container">
             @if (isLoading()) {
               <div class="bento-roles-grid">
@@ -101,8 +103,8 @@
               }
             }
           </div>
-        </mat-tab>
-      </mat-tab-group>
+        }
+      </app-section-nav-layout>
     </mat-card-content>
   </mat-card>
 </div>

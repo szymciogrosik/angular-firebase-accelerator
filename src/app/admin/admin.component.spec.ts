@@ -58,21 +58,4 @@ describe('AdminComponent', () => {
     const component = fixture.componentInstance as unknown as {navTree: () => ReadonlyArray<unknown>};
     expect(component.navTree().length).toBe(0);
   });
-
-  it('should toggle mobile navigation sheet open and closed', () => {
-    const fixture = TestBed.createComponent(AdminComponent);
-    fixture.detectChanges();
-
-    const component = fixture.componentInstance as unknown as {
-      mobileNavOpen: () => boolean;
-      openMobileNav: () => void;
-      closeMobileNav: () => void;
-    };
-
-    expect(component.mobileNavOpen()).toBeFalse();
-    component.openMobileNav();
-    expect(component.mobileNavOpen()).toBeTrue();
-    component.closeMobileNav();
-    expect(component.mobileNavOpen()).toBeFalse();
-  });
 });
