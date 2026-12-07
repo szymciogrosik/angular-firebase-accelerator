@@ -188,5 +188,37 @@ export class ProfileComponent {
     }
   }
 
+  async onDeleteAccount(): Promise<void> {
+    const currentUser = this.user();
+    if (!currentUser) return;
+
+    const dialogRef = this.dialogService.openConfirmDialogWithData({
+      title: this.translateService.get('profile.deleteAccount.confirmTitle'),
+      popupType: DialogType.WARNING,
+      message: this.translateService.get('profile.deleteAccount.confirmMessage'),
+      cancelButtonText: this.translateService.get('dialog.cancel'),
+      confirmButtonText: this.translateService.get('profile.deleteAccount.confirmButton'),
+      icon: 'delete_forever',
+      iconColor: 'warn'
+    });
+
+    const confirmed = await firstValueFrom(dialogRef.afterClosed());
+    if (!confirmed) return;
+
+    try {
+      this.isLoading.set(true);
+      const result = await this.authService.deleteCurrentUserAccount();
+      if (result === 'deleted') {
+        this.snackbarService.openSnackBar(this.translateService.get('profile.deleteAccount.success'));
+      } else if (result === 'requires-recent-login') {
+        this.snackbarService.openLongSnackBar(this.translateService.get('profile.deleteAccount.requiresRecentLogin'));
+      } else {
+        this.snackbarService.openLongSnackBar(this.translateService.get('profile.deleteAccount.error'));
+      }
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
 }
 

@@ -19,10 +19,13 @@ import {FirebaseError} from '@angular/fire/app';
 import {Router} from '@angular/router';
 import {SnackbarService} from '../util/snackbar.service';
 import {StandardUserDbService} from '../../_database/auth/standard-user-db.service';
+import {UserDbService} from '../../_database/auth/user-db-service.service';
 import {CustomTranslateService} from '../translate/custom-translate.service';
 import {CustomUser} from '../../_models/user/custom-user';
 import {RedirectionEnum} from '../../../utils/redirection.enum';
 import {AccessRole} from '../../_models/user/access-role';
+
+export type DeleteAccountResult = 'deleted' | 'requires-recent-login' | 'error';
 
 @Injectable({
   providedIn: 'root'
@@ -32,6 +35,7 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly snackbarService = inject(SnackbarService);
   private readonly standardUserService = inject(StandardUserDbService);
+  private readonly userDbService = inject(UserDbService);
   private readonly translateService = inject(CustomTranslateService);
   private readonly injector = inject(Injector);
 
@@ -249,5 +253,40 @@ export class AuthService {
 
   public getAuthErrorLogout(): Observable<void> {
     return this.authErrorLogoutSubject.asObservable();
+  }
+
+  public async deleteCurrentUserAccount(): Promise<DeleteAccountResult> {
+    const firebaseUser = this.auth.currentUser;
+    const currentUser = this.userSubject.value;
+    if (!firebaseUser || !currentUser) {
+      return 'error';
+    }
+
+    this.userSubscription?.unsubscribe();
+    this.userSubscription = null;
+
+    try {
+      await this.cleanupUserData(currentUser);
+      await deleteUser(firebaseUser);
+      this.userSubject.next(null);
+      await this.router.navigate([RedirectionEnum.HOME]);
+      return 'deleted';
+    } catch (error) {
+      console.error('Failed to delete user account', error);
+      if (error instanceof FirebaseError && error.code === 'auth/requires-recent-login') {
+        return 'requires-recent-login';
+      }
+      return 'error';
+    }
+  }
+
+  /**
+   * Deletes all Firestore documents belonging to the user before removing their Firebase Auth account.
+   * When adding new per-user collections, always add their cleanup here.
+   */
+  private async cleanupUserData(user: CustomUser): Promise<void> {
+    if (user.id) {
+      await this.userDbService.delete(user.id);
+    }
   }
 }
