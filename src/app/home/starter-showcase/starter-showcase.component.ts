@@ -84,7 +84,7 @@ interface ShowcaseCopy {
 
 const SHOWCASE_DICTIONARY: Record<'pl' | 'en', ShowcaseCopy> = {
   pl: {
-    heroTitle: 'Gotowy fundament aplikacji webowej - od logowania po profil użytkownika.',
+    heroTitle: 'Gotowy fundament aplikacji webowej - od logowania po profil użytkownika',
     heroSubtitle:
       'Accelerator dostarcza kompletny zestaw podstawowych funkcji: bezpieczne logowanie, zarządzanie profilem, tryb jasny i ciemny, wielojęzyczność oraz gotowe strony prawne.',
     ctaLogin: 'Zaloguj lub utwórz konto',
@@ -181,7 +181,7 @@ const SHOWCASE_DICTIONARY: Record<'pl' | 'en', ShowcaseCopy> = {
     sessionLoggedAs: 'Zalogowano jako',
     sessionGuestLabel: 'Przeglądasz aplikację jako gość',
 
-    sandboxTitle: 'Piaskownica interfejsu',
+    sandboxTitle: 'Testowanie interfejsu',
     sandboxSubtitle: 'Przetestuj na żywo zmianę motywu, języka oraz wbudowane powiadomienia.',
     themeLabel: 'Motyw kolorystyczny',
     themeLight: 'Jasny',
@@ -203,7 +203,7 @@ const SHOWCASE_DICTIONARY: Record<'pl' | 'en', ShowcaseCopy> = {
     modalCancelBtn: 'Zamknij'
   },
   en: {
-    heroTitle: 'A ready-to-use web app foundation - from sign-in to user profile.',
+    heroTitle: 'A ready-to-use web app foundation - from sign-in to user profile',
     heroSubtitle:
       'The accelerator provides the essential building blocks out of the box: secure authentication, user profile management, light and dark themes, bilingual support, and legal pages.',
     ctaLogin: 'Sign in or create account',
