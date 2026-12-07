@@ -7,7 +7,7 @@ description: "Use this skill ONLY when the user explicitly asks to create, updat
 
 This skill guides the generation and customization of an interactive demo/showcase page (like `StarterShowcaseComponent` inside `HomeComponent`) for **non-logged-in (guest) users**.
 
-Its core goal is to explain **what the service/application is**, clearly compare **what users can do without logging in vs. after logging in**, and provide an interactive preview of the **real business functionality available to standard logged-in users** — strictly excluding internal Admin/Settings tabs.
+Its core goal is to explain **what the service/application is**, clearly compare **what users can do without logging in vs. after logging in**, and provide an interactive preview of the **real business functionality available to standard logged-in users** - strictly excluding internal Admin/Settings tabs.
 
 ---
 
@@ -23,7 +23,7 @@ Its core goal is to explain **what the service/application is**, clearly compare
 1. **Focus on Standard User Business Cases (NO Admin/Settings Tabs)**:
    - The showcase must highlight the **actual post-login business workflows and features meant for standard users** (e.g., creating/managing domain items, calculators, dashboards, trackers, personal profile & workflows, interactive tools).
    - **NEVER** showcase or expose Admin Panel tabs, global system settings (`global-settings`, `public-settings`), user management tables, or internal administrative configuration.
-   - Do not include "Live Theme & Locale Studio" or feature-flag admin toggles as business features—focus purely on what value the product delivers to a regular end-user.
+   - Do not include "Live Theme & Locale Studio" or feature-flag admin toggles as business features-focus purely on what value the product delivers to a regular end-user.
 2. **Clear Service Overview & "Without Login vs. With Login" Comparison**:
    - Explicitly explain **what the service is**, who it is for, and what problem it solves.
    - Present a dedicated, visually scannable comparison (aligned with [`ui-guidelines`](../ui-guidelines/SKILL.md) Bento cards) showing:
@@ -62,7 +62,7 @@ Follow [`ui-guidelines`](../ui-guidelines/SKILL.md) in **Persuade / Showcase** m
 Wrap the page in `<div class="app-page-container">` using `styles.scss` spacing tokens (`--app-page-block`, `--app-section-gap`, `--app-card-padding`) and alternate section geometry:
 
 1. **Product-First Hero (Asymmetric Split or Focused Statement + Live Signature Element)**:
-   - Left-aligned, concrete headline (`Inter`, weight 700–800, tight tracking `-0.02em`) stating clearly **what the app does** — no filler.
+   - Left-aligned, concrete headline (`Inter`, weight 700–800, tight tracking `-0.02em`) stating clearly **what the app does** - no filler.
    - Short, plain 1–2 sentence description (`max-width: 65ch`).
    - **One primary CTA + at most one secondary CTA**:
      - When `!isLoggedIn()`: Primary CTA to `rp.SEP + rp.LOGIN` + secondary action scrolling smoothly to `#demo-sandbox` (with `scroll-margin-top: 32px`).

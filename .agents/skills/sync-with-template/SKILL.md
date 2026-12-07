@@ -82,7 +82,7 @@ Inspect conflicted and modified files using `git status`. Resolve conflicts by f
 
 ### E. Dependencies (`package.json`, `package-lock.json`)
 - Merge new packages or updated dependency versions in `package.json`, preserving downstream-specific packages while adopting template upgrades.
-- Do not manually resolve conflicts in `package-lock.json`—it will be cleanly regenerated.
+- Do not manually resolve conflicts in `package-lock.json`-it will be cleanly regenerated.
 
 ---
 
