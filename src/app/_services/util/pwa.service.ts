@@ -31,6 +31,8 @@ export class PwaService {
 
   private updateListenerAttached = false;
   private updateSnackbarShown = false;
+  private updateCheckIntervalId: ReturnType<typeof setInterval> | null = null;
+  private readonly updateCheckIntervalMs = 15 * 60 * 1000;
 
   public readonly canShowInstallButton = computed(() => {
     if (!this.publicSettings.allowPwa() || this.isStandalone()) {
@@ -175,6 +177,14 @@ export class PwaService {
         this.checkForUpdates(registration);
       }
     });
+
+    if (typeof window !== 'undefined' && this.updateCheckIntervalId === null) {
+      this.updateCheckIntervalId = setInterval(() => {
+        if (this.document.visibilityState === 'visible' && this.publicSettings.allowPwa() && !this.updateSnackbarShown) {
+          this.checkForUpdates(registration);
+        }
+      }, this.updateCheckIntervalMs);
+    }
   }
 
   private checkForUpdates(registration: ServiceWorkerRegistration): void {
@@ -197,6 +207,11 @@ export class PwaService {
 
   private disablePwa(): void {
     this.removeManifestLink();
+
+    if (this.updateCheckIntervalId !== null) {
+      clearInterval(this.updateCheckIntervalId);
+      this.updateCheckIntervalId = null;
+    }
 
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(registrations => {
