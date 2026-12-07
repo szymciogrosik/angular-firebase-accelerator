@@ -1,5 +1,5 @@
 import {DOCUMENT} from '@angular/common';
-import {computed, effect, inject, Injectable, isDevMode, signal} from '@angular/core';
+import {computed, DestroyRef, effect, inject, Injectable, isDevMode, signal} from '@angular/core';
 import {SwUpdate, VersionReadyEvent} from '@angular/service-worker';
 import {filter} from 'rxjs/operators';
 import {PublicSettingsFacade} from '../../_database/settings/public-settings.facade';
@@ -18,6 +18,7 @@ interface BeforeInstallPromptEvent extends Event {
 })
 export class PwaService {
   private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly publicSettings = inject(PublicSettingsFacade);
   private readonly swUpdate = inject(SwUpdate, {optional: true});
   private readonly snackbarService = inject(SnackbarService);
@@ -31,6 +32,8 @@ export class PwaService {
 
   private updateListenerAttached = false;
   private updateSnackbarShown = false;
+  private updateCheckIntervalId: ReturnType<typeof setInterval> | null = null;
+  private readonly updateCheckIntervalMs = 15 * 60 * 1000;
 
   public readonly canShowInstallButton = computed(() => {
     if (!this.publicSettings.allowPwa() || this.isStandalone()) {
@@ -46,6 +49,7 @@ export class PwaService {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.clearUpdateCheckInterval());
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeinstallprompt', (event: Event) => {
         event.preventDefault();
@@ -175,6 +179,14 @@ export class PwaService {
         this.checkForUpdates(registration);
       }
     });
+
+    if (typeof window !== 'undefined' && this.updateCheckIntervalId === null) {
+      this.updateCheckIntervalId = setInterval(() => {
+        if (this.document.visibilityState === 'visible' && this.publicSettings.allowPwa() && !this.updateSnackbarShown) {
+          this.checkForUpdates(registration);
+        }
+      }, this.updateCheckIntervalMs);
+    }
   }
 
   private checkForUpdates(registration: ServiceWorkerRegistration): void {
@@ -197,6 +209,7 @@ export class PwaService {
 
   private disablePwa(): void {
     this.removeManifestLink();
+    this.clearUpdateCheckInterval();
 
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(registrations => {
@@ -231,6 +244,13 @@ export class PwaService {
     const existing = this.document.head.querySelector('link[rel="manifest"]');
     if (existing) {
       existing.remove();
+    }
+  }
+
+  private clearUpdateCheckInterval(): void {
+    if (this.updateCheckIntervalId !== null) {
+      clearInterval(this.updateCheckIntervalId);
+      this.updateCheckIntervalId = null;
     }
   }
 }
