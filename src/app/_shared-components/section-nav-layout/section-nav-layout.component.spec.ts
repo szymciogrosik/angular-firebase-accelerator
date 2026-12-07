@@ -16,7 +16,7 @@ describe('SectionNavLayoutComponent', () => {
     }).compileComponents();
   });
 
-  it('should emit itemSelected and close mobile sheet on selection', () => {
+  it('should emit itemSelected and close desktop popover and mobile sheet on selection', () => {
     const fixture = TestBed.createComponent(SectionNavLayoutComponent);
     fixture.componentRef.setInput('navTree', sampleTree);
     fixture.componentRef.setInput('activeItemId', 'details');
@@ -26,17 +26,20 @@ describe('SectionNavLayoutComponent', () => {
     fixture.componentInstance.itemSelected.subscribe(selectedSpy);
 
     const internal = fixture.componentInstance as unknown as {
+      desktopPopoverOpen: {(): boolean; set: (v: boolean) => void};
       mobileNavRendered: () => boolean;
       mobileNavOpen: () => boolean;
       openMobileNav: () => void;
-      onSelectItem: (node: SectionNavItem, fromSheet: boolean) => void;
+      onSelectItem: (node: SectionNavItem) => void;
     };
 
+    internal.desktopPopoverOpen.set(true);
     internal.openMobileNav();
     expect(internal.mobileNavRendered()).toBeTrue();
 
-    internal.onSelectItem(sampleTree[1], true);
+    internal.onSelectItem(sampleTree[1]);
     expect(selectedSpy).toHaveBeenCalledWith('roles');
+    expect(internal.desktopPopoverOpen()).toBeFalse();
     expect(internal.mobileNavOpen()).toBeFalse();
   });
 
