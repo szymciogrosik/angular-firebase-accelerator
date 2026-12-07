@@ -81,4 +81,50 @@ describe('PwaService', () => {
 
     expect(doc.head.querySelector('link[rel="manifest"]')).toBeNull();
   });
+
+  it('should check for ngsw updates and show snackbar once on VERSION_READY message', () => {
+    const service = TestBed.inject(PwaService);
+    const snackbarService = TestBed.inject(SnackbarService);
+
+    let messageListener: ((event: MessageEvent) => void) | undefined;
+    const originalServiceWorker = navigator.serviceWorker;
+    const mockSwContainer = {
+      controller: null,
+      addEventListener: jasmine.createSpy('addEventListener').and.callFake((type: string, cb: (event: MessageEvent) => void) => {
+        if (type === 'message') {
+          messageListener = cb;
+        }
+      })
+    };
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: mockSwContainer,
+      configurable: true
+    });
+
+    try {
+      const postMessageSpy = jasmine.createSpy('postMessage');
+      const mockRegistration = {
+        active: {postMessage: postMessageSpy},
+        waiting: null,
+        installing: null,
+        addEventListener: jasmine.createSpy('addEventListener'),
+        update: jasmine.createSpy('update').and.returnValue(Promise.resolve())
+      } as unknown as ServiceWorkerRegistration;
+
+      (service as unknown as {watchForUpdates: (reg: ServiceWorkerRegistration) => void}).watchForUpdates(mockRegistration);
+
+      expect(postMessageSpy).toHaveBeenCalledWith({action: 'CHECK_FOR_UPDATES'});
+      expect(messageListener).toBeDefined();
+
+      messageListener!({data: {type: 'VERSION_READY'}} as MessageEvent);
+      messageListener!({data: {type: 'VERSION_READY'}} as MessageEvent);
+
+      expect(snackbarService.openForeverSnackBar).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(navigator, 'serviceWorker', {
+        value: originalServiceWorker,
+        configurable: true
+      });
+    }
+  });
 });
