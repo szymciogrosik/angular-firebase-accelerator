@@ -28,11 +28,9 @@
           [attr.aria-expanded]="isAnyMenuOpen()"
           aria-haspopup="menu"
         >
-          @if (activeLeaf()?.icon; as icon) {
-            <mat-icon class="section-nav-selector-icon" aria-hidden="true">{{ icon }}</mat-icon>
-          }
+          <mat-icon class="section-nav-selector-icon" aria-hidden="true">menu</mat-icon>
           <span class="section-nav-selector-label">
-            {{ (activeLeaf()?.labelKey ?? menuLabelKey()) | translate }}
+            {{ menuLabelKey() | translate }}
           </span>
           <mat-icon
             class="section-nav-selector-chevron"
