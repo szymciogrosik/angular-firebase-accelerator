@@ -181,7 +181,7 @@ const SHOWCASE_DICTIONARY: Record<'pl' | 'en', ShowcaseCopy> = {
     sessionLoggedAs: 'Zalogowano jako',
     sessionGuestLabel: 'Przeglądasz aplikację jako gość',
 
-    sandboxTitle: 'Piaskownica interfejsu',
+    sandboxTitle: 'Testowanie interfejsu',
     sandboxSubtitle: 'Przetestuj na żywo zmianę motywu, języka oraz wbudowane powiadomienia.',
     themeLabel: 'Motyw kolorystyczny',
     themeLight: 'Jasny',
