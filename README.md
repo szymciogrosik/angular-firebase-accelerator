@@ -258,8 +258,7 @@ Make a short review of changes and commit.
 12) **Revert unwanted changes in `firebase.json`** if init overwrote custom settings.
 
 13) **Update legal statements**
-- Replace all `PAGE_OWNER_NAME` by name of responsible person for this page
-- Replace all `PAGE_OWNER_EMAIL` by email of responsible person for this page
+- Review and update the owner name and contact email in `src/assets/i18n/pl.json` and `src/assets/i18n/en.json` if deploying for a different owner.
 
 ---
 

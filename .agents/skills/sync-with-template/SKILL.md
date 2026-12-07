@@ -56,10 +56,7 @@ Inspect conflicted and modified files using `git status`. Resolve conflicts by f
 - **Keep Application Values**:
   - All existing domain and feature translation keys unique to the application.
 - **Adopt Template Values**:
-  - New base feature keys (e.g. `privacy.*`, `terms.*`, `cookies.*`, `legal.*`, `footer.*`, `home.*`, `theme.*`).
-- **Placeholder Substitution**:
-  - If the application has designated owner/company details, replace `PAGE_OWNER_NAME`, `PAGE_OWNER_EMAIL`, and `PAGE_OWNER_USERNAME` accordingly.
-  - If not yet specified, retain the uppercase placeholders for future global search & replace.
+  - New base feature keys (e.g. `privacy.*`, `terms.*`, `cookies.*`, `legal.*`, `footer.*`, `home.*`, `theme.*`), keeping the downstream application's own owner name and contact email intact.
 - **Rule 10 Compliance**: Ensure no text is left hardcoded in templates; all displayed text must pass through `TranslatePipe`.
 
 ### C. Routing & Navigation (`src/app/app-routing.module.ts`, `src/utils/redirection.enum.ts`)
