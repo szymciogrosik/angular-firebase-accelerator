@@ -127,4 +127,63 @@ describe('PwaService', () => {
       });
     }
   });
+
+  it('should periodically check for updates while visible and stop when PWA is disabled', () => {
+    jasmine.clock().install();
+    const originalServiceWorker = navigator.serviceWorker;
+    const mockSwContainer = {
+      controller: null,
+      addEventListener: jasmine.createSpy('addEventListener'),
+      getRegistrations: jasmine.createSpy('getRegistrations').and.returnValue(Promise.resolve([]))
+    };
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: mockSwContainer,
+      configurable: true
+    });
+
+    try {
+      settingsSignal.set({
+        id: 'general',
+        allowForRegistering: true,
+        allowForProfilePictureChange: true,
+        allowDarkMode: true,
+        allowPwa: true
+      });
+      const service = TestBed.inject(PwaService);
+      TestBed.flushEffects();
+
+      const postMessageSpy = jasmine.createSpy('postMessage');
+      const mockRegistration = {
+        active: {postMessage: postMessageSpy},
+        waiting: null,
+        installing: null,
+        addEventListener: jasmine.createSpy('addEventListener'),
+        update: jasmine.createSpy('update').and.returnValue(Promise.resolve())
+      } as unknown as ServiceWorkerRegistration;
+
+      (service as unknown as {watchForUpdates: (reg: ServiceWorkerRegistration) => void}).watchForUpdates(mockRegistration);
+      expect(postMessageSpy).toHaveBeenCalledTimes(1);
+
+      jasmine.clock().tick(15 * 60 * 1000);
+      expect(postMessageSpy).toHaveBeenCalledTimes(2);
+
+      settingsSignal.set({
+        id: 'general',
+        allowForRegistering: true,
+        allowForProfilePictureChange: true,
+        allowDarkMode: true,
+        allowPwa: false
+      });
+      TestBed.flushEffects();
+
+      jasmine.clock().tick(15 * 60 * 1000);
+      expect(postMessageSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      jasmine.clock().uninstall();
+      Object.defineProperty(navigator, 'serviceWorker', {
+        value: originalServiceWorker,
+        configurable: true
+      });
+    }
+  });
 });
