@@ -74,7 +74,7 @@
             </div>
 
             <div class="profile-danger-zone">
-              <button mat-stroked-button color="warn" class="app-action-button" [disabled]="isLoading() || !user()"
+              <button mat-raised-button color="warn" class="app-action-button" [disabled]="isLoading() || !user()"
                       (click)="onDeleteAccount()">
                 <mat-icon aria-hidden="true">delete_forever</mat-icon>
                 {{ 'profile.button.deleteAccount' | translate }}
