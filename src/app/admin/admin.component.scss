@@ -1,21 +1,3 @@
-.admin-header {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: var(--app-section-gap);
-
-  h1 {
-    margin: 0;
-    letter-spacing: -0.02em;
-  }
-}
-
-.admin-subtitle {
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--app-text-secondary);
-}
-
 .admin-card-content {
   display: flex;
   flex-direction: column;
