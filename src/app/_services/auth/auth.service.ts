@@ -172,7 +172,10 @@ export class AuthService {
         await signOut(this.auth);
         throw this.translateService.get('login.error.invalidUser');
       }
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
+        throw err;
+      }
       console.error(err);
       if (err === this.translateService.get('login.error.invalidUser')) {
         throw err;

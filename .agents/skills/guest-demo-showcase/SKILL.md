@@ -48,48 +48,56 @@ The demo page exists to demonstrate standard user capabilities without polluting
 
 ---
 
-## 4. Visual Structure (Aligned with `ui-guidelines`)
+## 4. Visual Structure & Anti-Slop Design (Aligned with `ui-guidelines`)
 
-Structure the page using the Bento Box design system from [`ui-guidelines`](../ui-guidelines/SKILL.md) and reference [`StarterShowcaseComponent`](../../../src/app/home/starter-showcase/starter-showcase.component.ts):
+Follow [`ui-guidelines`](../ui-guidelines/SKILL.md) in **Persuade / Showcase** mode (§0) and **strictly obey §15 (Avoiding AI Slop)**. Do **NOT** generate a generic SaaS landing template.
 
-### A. Monumental Hero Card (`.hero-bento-card`)
-- **Session Status Pill & Guest Chip**: Indicates `Preview mode (Guest)` when logged out, or greets the logged-in user.
-- **Service Identity & Value Proposition**: Bold headline (`Inter`, weight 800), accent highlight, and clear description of what the application does for its users.
-- **Contextual Call-to-Action (CTA) Row**:
-  - When `!isLoggedIn()`: Primary CTA button to `rp.SEP + rp.LOGIN` ("Sign in or create account") + secondary button scrolling to `#bento-playground` ("See how it works").
-  - When `isLoggedIn()`: Primary CTA button to the main user workspace / `rp.SEP + rp.PROFILE`.
-- **3 Business Value Highlights (`.hero-metrics-strip`)**: Three concise pillars summarizing the main benefits for standard users.
+### Forbidden Showcase Clichés (NEVER generate):
+- **No eyebrow pill badges above the hero headline** (e.g., `"✨ Preview mode"`, `"Powered by AI"`, `"Guest Mode"`).
+- **No accented/colored single words** inside headlines, no gradient text, no em-dash split taglines, and no superlative marketing fluff (*"Monumental"*, *"Supercharge"*, *"Seamless"*, *"Next-gen"*).
+- **No generic "3 Value Pillars / 3 Metric Cards" strip** (`.hero-metrics-strip` with 3 identical icon+title+text boxes) and **no fake metrics** (`"10x faster"`, `"99.9% uptime"`).
+- **No repetitive card grids** stacking identical Bento boxes section after section. Vary layout rhythm between consecutive sections.
 
-### B. Interactive Bento Playground (`#bento-playground` / `.bento-grid`)
-Organize the business showcase into clean, responsive Bento cards (`mat-card.bento-card`). Ensure `.bento-grid` (or `#bento-playground`) includes `scroll-margin-top: 24px;` (or `32px`) so scrolling via `scrollIntoView({behavior: 'smooth', block: 'start'})` leaves comfortable visual padding at the top of the viewport:
+### Recommended Compositional Rhythm:
+Wrap the page in `<div class="app-page-container">` using `styles.scss` spacing tokens (`--app-page-block`, `--app-section-gap`, `--app-card-padding`) and alternate section geometry:
 
-1. **Guest vs. Logged-In Access Comparison Card (`.bento-span-2` or side-by-side cards)**:
-   - Two distinct visual columns or interactive cards contrasting:
-     - **Available Without Login (Guest)**: Interactive demo preview, sample calculations, browsing public info.
-     - **Unlocked After Login (Member)**: Full business functionality, persistent cloud storage, personal workspace, custom profile, and history—with a direct CTA to sign in.
-2. **Interactive Core Business Workflow Preview (`.bento-span-2`)**:
-   - A clickable step-by-step workflow or interactive simulator (`signal<StepId>`) walking the user through the primary business use case (e.g., Step 1: Input/Configure -> Step 2: Process/Track -> Step 3: Results/Insights) with realistic sample data.
-3. **Live Business Case Sandbox (Interactive Example Card)**:
-   - Allows the guest to interact with a real miniature version of the app's business logic (e.g., toggling sample parameters, testing a calculation, filtering mock items, or triggering confirmation dialogs/snackbars via `DialogService` and `SnackbarService` to see how actions behave after login).
-4. **Post-Login Workspace & Profile Preview Card**:
-   - Shows a preview of the standard user's personal area (saved items, statuses, profile card) so guests see the exact interface waiting for them after authentication.
-5. **Legal & Trust Footer Bar (`.bento-span-3.compliance-bar`)**:
-   - Clean links to Privacy Policy (`rp.PRIVACY_POLICY`), Terms of Service (`rp.TERMS`), and Cookie Policy (`rp.COOKIES`).
+1. **Product-First Hero (Asymmetric Split or Focused Statement + Live Signature Element)**:
+   - Left-aligned, concrete headline (`Inter`, weight 700–800, tight tracking `-0.02em`) stating clearly **what the app does** — no filler.
+   - Short, plain 1–2 sentence description (`max-width: 65ch`).
+   - **One primary CTA + at most one secondary CTA**:
+     - When `!isLoggedIn()`: Primary CTA to `rp.SEP + rp.LOGIN` + secondary action scrolling smoothly to `#demo-sandbox` (with `scroll-margin-top: 32px`).
+     - When `isLoggedIn()`: Primary CTA to the main user workspace / `rp.SEP + rp.PROFILE`.
+   - **Signature Element**: Pair the hero with a **real, interactive miniature preview of the actual product** (real UI, real sample data, clickable controls) instead of abstract illustrations or 3 metric boxes.
+
+2. **Interactive Domain Sandbox (`#demo-sandbox`)**:
+   - One focused, realistic interactive scenario where guests can actually use the core business logic (e.g., live calculator, interactive filterable list/table, or real workflow preview) powered by component-local `signal()` / `computed()` state.
+   - Avoid generic "Step 1 → Step 2 → Step 3" filler if a direct interactive workspace communicates the product better.
+   - May trigger real `DialogService` or `SnackbarService` feedback to show how the app behaves after login.
+
+3. **Guest vs. Signed-In Access Comparison**:
+   - A clean, scannable **two-column comparison or compact feature table** (not a wall of icon cards or status-chip soup) contrasting:
+     - **Without Login (Guest)**: What works right now in the interactive preview.
+     - **With Account (Standard User)**: Concrete unlocked capabilities (cloud persistence, personal history, saved settings, cross-device sync) + a single clear sign-in CTA.
+
+4. **Legal & Trust Links (Optional, only if not already in the global footer)**:
+   - Clean, understated links to Privacy Policy (`rp.PRIVACY_POLICY`), Terms of Service (`rp.TERMS`), and Cookie Policy (`rp.COOKIES`).
 
 ---
 
 ## 5. Implementation Checklist & Standards
 
-1. **Strict [`ui-guidelines`](../ui-guidelines/SKILL.md) Compliance**:
-   - **Bento Cards & Whitespace**: Generous padding (`28px`), soft rounded corners (`24px`–`28px`), soft shadows, and subtle `1px solid var(--separator-line)` borders on desktop that transition to `var(--app-accent-color)` on hover—and are **permanently set to `var(--app-accent-color)` on mobile/touch viewports** (`@media (max-width: 768px), (hover: none)`).
-   - **Interactive Selected Sub-Elements**: Any selectable sub-element or tab controlling interactive content (e.g. pipeline nodes, segmented toggles, media stage tabs) must be distinguished using **multi-factor selected styling** (background tint `var(--app-accent-selected-bg)`, thicker `2px` accent border / halo, and accented icon badges) so the active choice remains immediately recognizable and consistent on both desktop and mobile.
-   - **CSS Variables Only**: Consume `var(--app-surface-color)`, `var(--app-background-color)`, `var(--app-text-primary)`, `var(--app-text-secondary)`, `var(--app-primary-color)`, `var(--app-accent-color)`, `var(--separator-line)`, `var(--app-accent-selected-bg)`. **Never hardcode HEX/RGB colors** in component SCSS.
-   - **Calm Motion**: **NEVER** use `translateY` or position-shifting transforms on card hover—only transition `border-color` or `box-shadow`.
-   - **Mobile-First Overflow Protection**: Always set `margin: 0 !important;` on `mat-card` inside grids/wrappers, and apply `word-break: break-word; white-space: normal;` on text elements inside flex/grid containers.
-   - **No Hardcoded Template Texts**: Provide full Polish (`pl`) and English (`en`) translations via `src/assets/i18n/` (`TranslatePipe`) or a reactive dictionary bound to `CustomTranslateService.selectedLanguage()`.
+1. **Strict [`ui-guidelines`](../ui-guidelines/SKILL.md) Compliance (Single Source of Truth)**:
+   - **Page & Card Tokens (§14)**: Use `.app-page-container`, `.app-card-wide` (or appropriate width class), `var(--app-card-padding)`, and `var(--app-section-gap)` on the 8pt grid. Do **NOT** hardcode `28px` padding or custom page gutters.
+   - **Unified Permanent Borders (§1, §3)**: All main Bento containers and structured sub-elements use `1px solid var(--app-primary-color)` permanently across all viewports (desktop, tablet, mobile). Do **NOT** use `--separator-line` switching to `--app-accent-color` on hover.
+   - **Interactive Selected Sub-Elements (§5)**: Active toggles/tabs/selectors use the unified selected styling (`font-weight: 800`, `var(--app-accent-selected-bg)`, `2px solid var(--app-accent-color)`, accent halo & icon color).
+   - **CSS Variables Only (§4, §7)**: Never hardcode HEX/RGB colors in component SCSS. Verify contrast in both Light and Dark modes.
+   - **Calm Motion (§5, §15)**: Never use `translateY` on card hover; respect `prefers-reduced-motion`.
+   - **Mobile-First Overflow Protection (§8, §16)**: Set `margin: 0 !important;` on `mat-card` inside grids/wrappers, wrap flex text cleanly (`word-break: break-word; white-space: normal;`), and ensure `0` horizontal scroll at `360px`.
+   - **No Hardcoded Template Texts (§10)**: Provide full Polish (`pl`) and English (`en`) translations in `src/assets/i18n/` (`TranslatePipe`).
 2. **Angular 21+ Zoneless Clean Code**:
    - Separate `.ts`, `.html`, and `.scss` files with `standalone: true` and `ChangeDetectionStrategy.OnPush`.
    - Inject services exclusively via `inject()`.
    - Use modern control flow (`@if`, `@for` with `track`).
-3. **Verification**:
+3. **Verification (§17 Pre-Delivery Audit Gate)**:
    - Update/write unit tests (`*.spec.ts`) and run `npm run test:ci` and `npx ng build --configuration=local` to ensure 0 errors.
+   - Run the **§17 Visual Browser Verification** on desktop (`1280px`) and mobile (`360px`) in both Light and Dark modes, fixing any visual, spacing, or contrast issues before finishing.

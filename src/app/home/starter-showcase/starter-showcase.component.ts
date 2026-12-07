@@ -15,64 +15,61 @@ import {RedirectionEnum} from '../../../utils/redirection.enum';
 import {LanguageEnum} from '../../_services/translate/language-enum';
 import {APP_CONFIG} from '../../app.config.token';
 
-export type ArchitectureNodeId = 'angular' | 'firebase' | 'cloudinary';
-export type CompressionStage = 'raw' | 'cropped' | 'cdn';
+export type CapabilityId = 'auth' | 'profile' | 'ready';
+export type PreviewTabId = 'access' | 'personalization' | 'compliance';
 
 interface ShowcaseCopy {
-  readonly badge: string;
-  readonly heroTitlePrefix: string;
-  readonly heroTitleAccent: string;
+  readonly heroTitle: string;
   readonly heroSubtitle: string;
   readonly ctaLogin: string;
   readonly ctaProfile: string;
   readonly ctaAdmin: string;
   readonly ctaExplore: string;
-  readonly welcomeBack: string;
-  readonly guestMode: string;
-  readonly metricZonelessLabel: string;
-  readonly metricZonelessValue: string;
-  readonly metricAuthLabel: string;
-  readonly metricAuthValue: string;
-  readonly metricCdnLabel: string;
-  readonly metricCdnValue: string;
 
-  readonly archTag: string;
-  readonly archTitle: string;
-  readonly archSubtitle: string;
-  readonly archNodes: Record<
-    ArchitectureNodeId,
+  readonly previewTitle: string;
+  readonly previewSubtitle: string;
+  readonly previewTabs: Record<
+    PreviewTabId,
     {
-      readonly step: string;
-      readonly title: string;
-      readonly subtitle: string;
-      readonly description: string;
-      readonly specs: ReadonlyArray<{readonly label: string; readonly value: string}>;
+      readonly shortLabel: string;
+      readonly heading: string;
+      readonly status: string;
+      readonly summary: string;
+      readonly highlight: string;
     }
   >;
 
-  readonly studioTag: string;
-  readonly studioTitle: string;
-  readonly studioSubtitle: string;
+  readonly capTitle: string;
+  readonly capSubtitle: string;
+  readonly capabilities: Record<
+    CapabilityId,
+    {
+      readonly tabTitle: string;
+      readonly tabHint: string;
+      readonly title: string;
+      readonly subtitle: string;
+      readonly description: string;
+      readonly points: ReadonlyArray<{readonly label: string; readonly value: string}>;
+    }
+  >;
+
+  readonly accessTitle: string;
+  readonly accessSubtitle: string;
+  readonly guestColTitle: string;
+  readonly guestFeatures: ReadonlyArray<string>;
+  readonly memberColTitle: string;
+  readonly memberFeatures: ReadonlyArray<string>;
+  readonly sessionLoggedAs: string;
+  readonly sessionGuestLabel: string;
+
+  readonly sandboxTitle: string;
+  readonly sandboxSubtitle: string;
   readonly themeLabel: string;
   readonly themeLight: string;
   readonly themeDark: string;
   readonly themeDisabledHint: string;
   readonly langLabel: string;
-
-  readonly sessionTag: string;
-  readonly sessionTitle: string;
-  readonly sessionLoggedAs: string;
-  readonly sessionGuestTitle: string;
-  readonly sessionGuestDesc: string;
-  readonly flagRegister: string;
-  readonly flagAvatar: string;
-  readonly flagDark: string;
-  readonly stateEnabled: string;
-  readonly stateLocked: string;
-
-  readonly labTag: string;
-  readonly labTitle: string;
-  readonly labSubtitle: string;
+  readonly actionsLabel: string;
   readonly btnToast: string;
   readonly btnModal: string;
   readonly btnWarnModal: string;
@@ -83,300 +80,246 @@ interface ShowcaseCopy {
   readonly modalWarnMsg: string;
   readonly modalConfirmBtn: string;
   readonly modalCancelBtn: string;
-
-  readonly mediaTag: string;
-  readonly mediaTitle: string;
-  readonly mediaSubtitle: string;
-  readonly stages: Record<
-    CompressionStage,
-    {
-      readonly label: string;
-      readonly size: string;
-      readonly format: string;
-      readonly dimensions: string;
-      readonly savings: string;
-      readonly detail: string;
-    }
-  >;
-
-  readonly footerBarTitle: string;
-  readonly footerBarSubtitle: string;
-  readonly linkPrivacy: string;
-  readonly linkTerms: string;
-  readonly linkCookies: string;
-  readonly linkStatus: string;
 }
 
 const SHOWCASE_DICTIONARY: Record<'pl' | 'en', ShowcaseCopy> = {
   pl: {
-    badge: 'Angular 21 Zoneless • Firebase • Cloudinary CDN',
-    heroTitlePrefix: 'Fundament nowej generacji dla',
-    heroTitleAccent: 'aplikacji SaaS.',
+    heroTitle: 'Gotowy fundament aplikacji webowej — od logowania po profil użytkownika.',
     heroSubtitle:
-      'Kompletny akcelerator produkcyjny łączący reaktywność Angular Signals bez Zone.js, autoryzację i bazę Cloud Firestore oraz darmową optymalizację obrazów WebP/AVIF na brzegu sieci.',
+      'Accelerator dostarcza kompletny zestaw podstawowych funkcji: bezpieczne logowanie, zarządzanie profilem, tryb jasny i ciemny, wielojęzyczność oraz gotowe strony prawne.',
     ctaLogin: 'Zaloguj lub utwórz konto',
-    ctaProfile: 'Twój profil',
+    ctaProfile: 'Przejdź do profilu',
     ctaAdmin: 'Panel administratora',
-    ctaExplore: 'Przetestuj interaktywne moduły',
-    welcomeBack: 'Aktywna sesja:',
-    guestMode: 'Tryb podglądu (Gość)',
-    metricZonelessLabel: 'Silnik renderowania',
-    metricZonelessValue: '100% Zoneless Signals',
-    metricAuthLabel: 'Bezpieczeństwo danych',
-    metricAuthValue: 'RBAC + Firestore Rules',
-    metricCdnLabel: 'Optymalizacja mediów',
-    metricCdnValue: 'WebP 512px • f_auto,q_auto',
+    ctaExplore: 'Zobacz możliwości',
 
-    archTag: '01 / ARCHITEKTURA',
-    archTitle: 'Interaktywny potok danych',
-    archSubtitle: 'Kliknij dowolny warstwowy węzeł, aby zbadać przepływ żądań i zabezpieczeń w czasie rzeczywistym.',
-    archNodes: {
-      angular: {
-        step: 'WARSTWA 01',
-        title: 'Angular 21 Zoneless UI',
-        subtitle: 'Signals • OnPush • Material 3 Bento',
+    previewTitle: 'Co dostajesz na start',
+    previewSubtitle: 'Przełącz zakładkę, aby zobaczyć gotowe moduły aplikacji.',
+    previewTabs: {
+      access: {
+        shortLabel: 'Dostęp',
+        heading: 'Logowanie i role',
+        status: 'Gotowe do użycia',
+        summary: 'Rejestracja i logowanie przez Google lub e-mail z natychmiastową kontrolą uprawnień.',
+        highlight: 'Bezpieczny dostęp do konta na każdym urządzeniu.'
+      },
+      personalization: {
+        shortLabel: 'Personalizacja',
+        heading: 'Motyw i język',
+        status: 'PL / EN · Jasny / Ciemny',
+        summary: 'Użytkownik sam wybiera tryb jasny lub ciemny oraz język interfejsu bez przeładowania strony.',
+        highlight: 'Spójny wygląd na telefonie, tablecie i komputerze.'
+      },
+      compliance: {
+        shortLabel: 'Zgodność',
+        heading: 'RODO i przejrzystość',
+        status: 'Komplet dokumentów',
+        summary: 'Wbudowana zgoda na cookies, Polityka Prywatności, Regulamin oraz strona statusu aplikacji.',
+        highlight: 'Aplikacja gotowa do publikacji od pierwszego dnia.'
+      }
+    },
+
+    capTitle: 'Najważniejsze możliwości akceleratora',
+    capSubtitle: 'Wybierz obszar, aby sprawdzić, jak ułatwia start i codzienną pracę z aplikacją.',
+    capabilities: {
+      auth: {
+        tabTitle: 'Logowanie i bezpieczeństwo',
+        tabHint: 'Dostęp do konta',
+        title: 'Bezpieczne logowanie i kontrola dostępu',
+        subtitle: 'Google · E-mail i hasło · Role użytkowników',
         description:
-          'Aplikacja działa całkowicie bez narzutu biblioteki Zone.js. Każda zmiana stanu opiera się na precyzyjnych sygnałach (Signals), zapewniając natychmiastowe odświeżanie DOM i brak zbędnych cykli detekcji zmian.',
-        specs: [
-          {label: 'Detekcja zmian', value: 'provideZonelessChangeDetection()'},
-          {label: 'Strategia komponentów', value: 'ChangeDetectionStrategy.OnPush'},
-          {label: 'System wizualny', value: 'Bento CSS Variables + Dark Mode'}
+          'Użytkownicy mogą założyć konto lub zalogować się jednym kliknięciem przez Google. System automatycznie pilnuje uprawnień i oddziela widoki standardowe od chronionych.',
+        points: [
+          {label: 'Metody logowania', value: 'Konto Google oraz klasyczny e-mail z hasłem'},
+          {label: 'Ochrona widoków', value: 'Dostęp do sekcji dopasowany do roli użytkownika'},
+          {label: 'Wygoda', value: 'Automatyczne zapamiętywanie sesji i szybkie wylogowanie'}
         ]
       },
-      firebase: {
-        step: 'WARSTWA 02',
-        title: 'Firebase Auth & Firestore',
-        subtitle: 'SSO Google • Role RBAC • Real-time Sync',
+      profile: {
+        tabTitle: 'Profil i ustawienia',
+        tabHint: 'Konto użytkownika',
+        title: 'Kompletny profil użytkownika',
+        subtitle: 'Dane osobowe · Zdjęcie profilowe · Zmiana hasła',
         description:
-          'Tożsamość użytkownika jest weryfikowana przez Firebase Authentication i synchronizowana strumieniowo z kolekcją users w Cloud Firestore. Reguły bezpieczeństwa blokują eskalację uprawnień po stronie klienta.',
-        specs: [
-          {label: 'Dostawcy tożsamości', value: 'Email/Hasło + Google OAuth 2.0'},
-          {label: 'Kontrola dostępu', value: 'ADMIN_PAGE_ACCESS / CORE_SETTINGS'},
-          {label: 'Konfiguracja na żywo', value: 'PublicSettingsFacade (Signals)'}
+          'Każdy zalogowany użytkownik ma własne miejsce do aktualizacji danych, ustawienia zdjęcia profilowego oraz bezpiecznej zmiany hasła z czytelną walidacją.',
+        points: [
+          {label: 'Edycja danych', value: 'Szybka aktualizacja imienia, nazwiska i danych konta'},
+          {label: 'Zdjęcie profilowe', value: 'Wygodne dodawanie i kadrowanie awatara w oknie aplikacji'},
+          {label: 'Bezpieczeństwo konta', value: 'Dedykowany formularz zmiany hasła z weryfikacją'}
         ]
       },
-      cloudinary: {
-        step: 'WARSTWA 03',
-        title: 'Cloudinary Edge Media CDN',
-        subtitle: 'Unsigned Preset • 512px WebP • f_auto,q_auto',
+      ready: {
+        tabTitle: 'Gotowość produkcyjna',
+        tabHint: 'UX i zgodność',
+        title: 'Spójny interfejs i gotowe elementy UX',
+        subtitle: 'Responsywność · Dialogi · Dokumenty prawne',
         description:
-          'Zdjęcia profilowe są walidowane (MIME + limit 5 MB), przycinane w przeglądarce do formatu WebP 512×512 i wysyłane bezpośrednio do Cloudinary z automatyczną transformacją f_auto,q_auto.',
-        specs: [
-          {label: 'Tryb wysyłania', value: 'Unsigned Upload + Disallow Public ID'},
-          {label: 'Transformacja wejściowa', value: 'c_limit,w_512,h_512/f_webp,q_auto'},
-          {label: 'Koszt utrzymania', value: '0 PLN (100% Free Tier CDN)'}
+          'Aplikacja od razu posiada dopracowaną nawigację, spójny system okien dialogowych i powiadomień oraz komplet stron prawnych wymaganych przy publikacji usługi.',
+        points: [
+          {label: 'Skalowanie', value: 'Wygodna obsługa od małego ekranu telefonu po szeroki monitor'},
+          {label: 'Komunikacja z użytkownikiem', value: 'Jednolite powiadomienia i okna potwierdzeń'},
+          {label: 'Dokumenty prawne', value: 'Polityka prywatności, regulamin i baner cookies'}
         ]
       }
     },
 
-    studioTag: '02 / PERSONALIZACJA NA ŻYWO',
-    studioTitle: 'Ustawienia motywu i języka',
-    studioSubtitle: 'Przełączaj motyw oraz język interfejsu bezpośrednio z karty — cały starter reaguje natychmiast.',
+    accessTitle: 'Tryb gościa vs. konto użytkownika',
+    accessSubtitle: 'Sprawdź, co możesz przetestować od razu, a co odblokowuje się po zalogowaniu.',
+    guestColTitle: 'Bez logowania (Gość)',
+    guestFeatures: [
+      'Przegląd głównych możliwości i struktury aplikacji',
+      'Przełączanie motywu jasnego/ciemnego oraz języka (PL/EN)',
+      'Testowanie wbudowanych powiadomień i okien dialogowych',
+      'Dostęp do stron prawnych i statusu aplikacji'
+    ],
+    memberColTitle: 'Po zalogowaniu (Konto)',
+    memberFeatures: [
+      'Edycja danych profilu i bezpieczna zmiana hasła',
+      'Ustawienie i zmiana własnego zdjęcia profilowego',
+      'Zapisywanie ustawień i przypisanych uprawnień konta',
+      'Dostęp do dedykowanych sekcji dla zalogowanych użytkowników'
+    ],
+    sessionLoggedAs: 'Zalogowano jako',
+    sessionGuestLabel: 'Przeglądasz aplikację jako gość',
+
+    sandboxTitle: 'Piaskownica interfejsu',
+    sandboxSubtitle: 'Przetestuj na żywo zmianę motywu, języka oraz wbudowane powiadomienia.',
     themeLabel: 'Motyw kolorystyczny',
     themeLight: 'Jasny',
     themeDark: 'Ciemny',
-    themeDisabledHint: 'Tryb ciemny jest obecnie wyłączony w ustawieniach globalnych Firestore.',
-    langLabel: 'Język aplikacji (i18n)',
-
-    sessionTag: '03 / TELEMETRIA SESJI',
-    sessionTitle: 'Inspektor autoryzacji i flag',
-    sessionLoggedAs: 'Zalogowany użytkownik',
-    sessionGuestTitle: 'Brak aktywnej sesji',
-    sessionGuestDesc: 'Zaloguj się, aby zobaczyć swój profil, role RBAC oraz awatar serwowany z Cloudinary CDN.',
-    flagRegister: 'Otwarta rejestracja',
-    flagAvatar: 'Zmiana zdjęcia profilowego',
-    flagDark: 'Obsługa trybu ciemnego',
-    stateEnabled: 'AKTYWNE',
-    stateLocked: 'ZABLOKOWANE',
-
-    labTag: '04 / PIASKOWNICA UI',
-    labTitle: 'Mikro-interakcje i powiadomienia',
-    labSubtitle: 'Przetestuj wbudowane serwisy dialogów potwierdzających oraz pasków powiadomień (Snackbar).',
-    btnToast: 'Wywołaj Snackbar',
-    btnModal: 'Otwórz modal info',
-    btnWarnModal: 'Modal ostrzegawczy',
-    toastDemoMsg: '⚡ Powiadomienie Snackbar działa! Architektura Zoneless odświeża widok w mniej niż 1 ms.',
-    modalDemoTitle: 'Generyczny System Dialogów',
+    themeDisabledHint: 'Tryb ciemny jest wyłączony w ustawieniach globalnych.',
+    langLabel: 'Język interfejsu',
+    actionsLabel: 'Powiadomienia i dialogi',
+    btnToast: 'Pokaż powiadomienie',
+    btnModal: 'Dialog informacyjny',
+    btnWarnModal: 'Dialog ostrzegawczy',
+    toastDemoMsg: 'Powiadomienie zostało wyświetlone poprawnie.',
+    modalDemoTitle: 'Okno informacyjne',
     modalDemoMsg:
-      'Ten popup korzysta z pojedynczego, reużywalnego komponentu DialogComponent z dynamiczną ikoną, kolorami motywu i pełną responsywnością.',
-    modalWarnTitle: 'Symulacja ostrzeżenia bezpieczeństwa',
+      'W ten sposób aplikacja prezentuje użytkownikowi ważne informacje i potwierdzenia w spójnym, czytelnym oknie.',
+    modalWarnTitle: 'Potwierdzenie operacji',
     modalWarnMsg:
-      'W ten sposób aplikacja prosi o potwierdzenie przed wrażliwymi operacjami (np. archiwizacją konta lub usunięciem zdjęcia profilowego).',
+      'W ten sposób aplikacja prosi użytkownika o potwierdzenie przed usunięciem danych lub zmianą ustawień konta.',
     modalConfirmBtn: 'Rozumiem',
-    modalCancelBtn: 'Zamknij',
-
-    mediaTag: '05 / SYMULATOR KOMPRESJI',
-    mediaTitle: 'Potok optymalizacji zdjęć',
-    mediaSubtitle: 'Zobacz, jak surowe zdjęcie z telefonu jest odchudzane o 99% przed zapisem w chmurze.',
-    stages: {
-      raw: {
-        label: '1. Plik wejściowy',
-        size: '4.80 MB',
-        format: 'JPEG / PNG (Z aparatu)',
-        dimensions: '4032 × 3024 px',
-        savings: 'Walidacja: max 5 MB',
-        detail: 'Wstępny filtr w ProfileComponent odrzuca nieobsługiwane formaty MIME oraz pliki przekraczające 5 MB.'
-      },
-      cropped: {
-        label: '2. Cropper WebP',
-        size: '42 KB',
-        format: 'WebP (w przeglądarce)',
-        dimensions: '512 × 512 px (1:1)',
-        savings: '-99.1% rozmiaru',
-        detail: 'Komponent ngx-image-cropper skaluje wycinek 1:1 i kompresuje go lokalnie do lekkiego kontenera WebP.'
-      },
-      cdn: {
-        label: '3. Cloudinary CDN',
-        size: '24 KB',
-        format: 'AVIF / WebP (f_auto,q_auto)',
-        dimensions: '512 × 512 px (Edge)',
-        savings: '-99.5% + Globalny Cache',
-        detail: 'Cloudinary zapisuje plik pod nieodgadnionym public_id i serwuje go w locie z parametrami f_auto,q_auto.'
-      }
-    },
-
-    footerBarTitle: 'Gotowość produkcyjna, RODO i potoki CI/CD',
-    footerBarSubtitle:
-      'Wbudowane dokumenty prawne (Polityka Prywatności, Regulamin, Cookies) oraz automatyczne wdrożenia GitHub Actions na Firebase Hosting i GitHub Pages.',
-    linkPrivacy: 'Polityka prywatności',
-    linkTerms: 'Regulamin',
-    linkCookies: 'Polityka cookies',
-    linkStatus: 'Status wdrożenia'
+    modalCancelBtn: 'Zamknij'
   },
   en: {
-    badge: 'Angular 21 Zoneless • Firebase • Cloudinary CDN',
-    heroTitlePrefix: 'Next-generation foundation for',
-    heroTitleAccent: 'SaaS applications.',
+    heroTitle: 'A ready-to-use web app foundation — from sign-in to user profile.',
     heroSubtitle:
-      'A production-ready accelerator combining Zone-free Angular Signals reactivity, Firebase Authentication & Cloud Firestore, and zero-cost WebP/AVIF edge image optimization.',
+      'The accelerator provides the essential building blocks out of the box: secure authentication, user profile management, light and dark themes, bilingual support, and legal pages.',
     ctaLogin: 'Sign in or create account',
-    ctaProfile: 'Your profile',
+    ctaProfile: 'Open your profile',
     ctaAdmin: 'Admin panel',
-    ctaExplore: 'Explore interactive modules',
-    welcomeBack: 'Active session:',
-    guestMode: 'Preview mode (Guest)',
-    metricZonelessLabel: 'Rendering engine',
-    metricZonelessValue: '100% Zoneless Signals',
-    metricAuthLabel: 'Data security',
-    metricAuthValue: 'RBAC + Firestore Rules',
-    metricCdnLabel: 'Media optimization',
-    metricCdnValue: 'WebP 512px • f_auto,q_auto',
+    ctaExplore: 'Explore capabilities',
 
-    archTag: '01 / ARCHITECTURE',
-    archTitle: 'Interactive data pipeline',
-    archSubtitle: 'Click any architectural node below to inspect how requests and security rules flow in real time.',
-    archNodes: {
-      angular: {
-        step: 'LAYER 01',
-        title: 'Angular 21 Zoneless UI',
-        subtitle: 'Signals • OnPush • Material 3 Bento',
+    previewTitle: 'Included out of the box',
+    previewSubtitle: 'Switch tabs to preview the built-in application modules.',
+    previewTabs: {
+      access: {
+        shortLabel: 'Access',
+        heading: 'Sign-in & roles',
+        status: 'Ready to use',
+        summary: 'Sign up and log in with Google or email with built-in role-based access control.',
+        highlight: 'Secure account access across all your devices.'
+      },
+      personalization: {
+        shortLabel: 'Appearance',
+        heading: 'Theme & language',
+        status: 'PL / EN · Light / Dark',
+        summary: 'Users can switch between light and dark themes and languages instantly without reloading.',
+        highlight: 'Consistent layout across phones, tablets, and desktops.'
+      },
+      compliance: {
+        shortLabel: 'Compliance',
+        heading: 'GDPR & trust',
+        status: 'Complete legal kit',
+        summary: 'Built-in cookie consent, Privacy Policy, Terms of Service, and application status page.',
+        highlight: 'Ready for public launch from day one.'
+      }
+    },
+
+    capTitle: 'Core accelerator capabilities',
+    capSubtitle: 'Select an area to see how it simplifies launching and using the application.',
+    capabilities: {
+      auth: {
+        tabTitle: 'Sign-in & security',
+        tabHint: 'Account access',
+        title: 'Secure sign-in and access control',
+        subtitle: 'Google · Email & password · User roles',
         description:
-          'Runs completely free of Zone.js overhead. Every state transition is driven by fine-grained Angular Signals, guaranteeing surgical DOM updates and zero unnecessary change-detection cycles.',
-        specs: [
-          {label: 'Change detection', value: 'provideZonelessChangeDetection()'},
-          {label: 'Component strategy', value: 'ChangeDetectionStrategy.OnPush'},
-          {label: 'Design system', value: 'Bento CSS Variables + Dark Mode'}
+          'Users can create an account or sign in with one click using Google. The app manages permissions automatically and separates standard views from protected areas.',
+        points: [
+          {label: 'Sign-in methods', value: 'Google account and standard email with password'},
+          {label: 'Protected views', value: 'Access tailored to each user’s assigned roles'},
+          {label: 'Convenience', value: 'Persistent sessions and instant sign-out'}
         ]
       },
-      firebase: {
-        step: 'LAYER 02',
-        title: 'Firebase Auth & Firestore',
-        subtitle: 'Google SSO • RBAC Roles • Real-time Sync',
+      profile: {
+        tabTitle: 'Profile & settings',
+        tabHint: 'User account',
+        title: 'Complete user profile',
+        subtitle: 'Personal details · Profile photo · Password update',
         description:
-          'User identity is verified by Firebase Authentication and streamed live from the Cloud Firestore users collection. Strict security rules prevent client-side privilege escalation.',
-        specs: [
-          {label: 'Identity providers', value: 'Email/Password + Google OAuth 2.0'},
-          {label: 'Access control', value: 'ADMIN_PAGE_ACCESS / CORE_SETTINGS'},
-          {label: 'Live configuration', value: 'PublicSettingsFacade (Signals)'}
+          'Every signed-in user gets a dedicated space to update personal details, manage their profile picture, and change their password with clear validation.',
+        points: [
+          {label: 'Profile editing', value: 'Quick updates to name and account details'},
+          {label: 'Profile picture', value: 'Built-in avatar upload and cropping right in the app'},
+          {label: 'Account security', value: 'Dedicated password change flow with verification'}
         ]
       },
-      cloudinary: {
-        step: 'LAYER 03',
-        title: 'Cloudinary Edge Media CDN',
-        subtitle: 'Unsigned Preset • 512px WebP • f_auto,q_auto',
+      ready: {
+        tabTitle: 'Production readiness',
+        tabHint: 'UX & compliance',
+        title: 'Cohesive interface and ready UX patterns',
+        subtitle: 'Responsive · Dialogs · Legal pages',
         description:
-          'Profile pictures are validated client-side (MIME + 5 MB cap), cropped in-browser to 512×512 WebP, and uploaded directly to Cloudinary with automatic f_auto,q_auto edge transformations.',
-        specs: [
-          {label: 'Upload mode', value: 'Unsigned Upload + Disallow Public ID'},
-          {label: 'Incoming transform', value: 'c_limit,w_512,h_512/f_webp,q_auto'},
-          {label: 'Hosting cost', value: '$0 / month (100% Free Tier CDN)'}
+          'The application ships with polished navigation, unified notifications and confirmation dialogs, and the legal pages required to publish a modern service.',
+        points: [
+          {label: 'Responsive design', value: 'Comfortable experience from 360px mobile to wide desktop'},
+          {label: 'User feedback', value: 'Consistent toast notifications and confirmation modals'},
+          {label: 'Legal documents', value: 'Privacy Policy, Terms of Service, and cookie banner'}
         ]
       }
     },
 
-    studioTag: '02 / LIVE CUSTOMIZATION',
-    studioTitle: 'Theme & locale settings',
-    studioSubtitle: 'Switch the color theme and interface language right from this card — the entire starter reacts immediately.',
+    accessTitle: 'Guest mode vs. signed-in account',
+    accessSubtitle: 'See what works immediately without an account and what unlocks after signing in.',
+    guestColTitle: 'Without login (Guest)',
+    guestFeatures: [
+      'Overview of core capabilities and application structure',
+      'Live Light/Dark theme and Polish/English language switching',
+      'Testing built-in notifications and confirmation dialogs',
+      'Access to legal pages and application status'
+    ],
+    memberColTitle: 'With account (Member)',
+    memberFeatures: [
+      'Profile editing and secure password updates',
+      'Setting and updating your own profile picture',
+      'Saved account settings and assigned permissions',
+      'Access to dedicated signed-in user views'
+    ],
+    sessionLoggedAs: 'Signed in as',
+    sessionGuestLabel: 'Browsing in guest mode',
+
+    sandboxTitle: 'Interface sandbox',
+    sandboxSubtitle: 'Try theme switching, localization, and built-in notifications live.',
     themeLabel: 'Color theme',
     themeLight: 'Light',
     themeDark: 'Dark',
-    themeDisabledHint: 'Dark mode is currently disabled in global Firestore public settings.',
-    langLabel: 'Application language (i18n)',
-
-    sessionTag: '03 / SESSION TELEMETRY',
-    sessionTitle: 'Auth & feature flags inspector',
-    sessionLoggedAs: 'Authenticated user',
-    sessionGuestTitle: 'No active session',
-    sessionGuestDesc: 'Sign in to inspect your live profile data, RBAC roles, and Cloudinary CDN avatar.',
-    flagRegister: 'Open registration',
-    flagAvatar: 'Profile photo upload',
-    flagDark: 'Dark mode support',
-    stateEnabled: 'ACTIVE',
-    stateLocked: 'LOCKED',
-
-    labTag: '04 / UI SANDBOX',
-    labTitle: 'Micro-interactions & dialogs',
-    labSubtitle: 'Trigger the built-in confirmation dialog service and snackbar notifications with a single click.',
-    btnToast: 'Trigger Snackbar',
-    btnModal: 'Open info modal',
-    btnWarnModal: 'Warning modal',
-    toastDemoMsg: '⚡ Snackbar notification triggered! Zoneless Signals keep the UI responsive in under 1 ms.',
-    modalDemoTitle: 'Unified Dialog System',
+    themeDisabledHint: 'Dark mode is currently disabled in global settings.',
+    langLabel: 'Interface language',
+    actionsLabel: 'Notifications & dialogs',
+    btnToast: 'Show notification',
+    btnModal: 'Info dialog',
+    btnWarnModal: 'Warning dialog',
+    toastDemoMsg: 'Notification displayed successfully.',
+    modalDemoTitle: 'Information dialog',
     modalDemoMsg:
-      'This modal uses the single reusable DialogComponent with custom Material icons, theme-aware colors, and mobile-first sizing.',
-    modalWarnTitle: 'Security Confirmation Simulation',
+      'This is how the application presents important updates and confirmations in a clear, consistent dialog.',
+    modalWarnTitle: 'Action confirmation',
     modalWarnMsg:
-      'This is how the application asks for confirmation before sensitive operations (such as archiving a user or removing a profile picture).',
+      'This is how the application requests confirmation before removing data or changing account settings.',
     modalConfirmBtn: 'Got it',
-    modalCancelBtn: 'Close',
-
-    mediaTag: '05 / COMPRESSION SIMULATOR',
-    mediaTitle: 'Image optimization pipeline',
-    mediaSubtitle: 'See how a raw smartphone photo is reduced by over 99% before being stored and served.',
-    stages: {
-      raw: {
-        label: '1. Raw Input',
-        size: '4.80 MB',
-        format: 'JPEG / PNG (Camera)',
-        dimensions: '4032 × 3024 px',
-        savings: 'Guard: max 5 MB',
-        detail: 'The entry guard in ProfileComponent rejects unsupported MIME types and files exceeding 5 MB.'
-      },
-      cropped: {
-        label: '2. WebP Cropper',
-        size: '42 KB',
-        format: 'WebP (In-browser)',
-        dimensions: '512 × 512 px (1:1)',
-        savings: '-99.1% file size',
-        detail: 'ngx-image-cropper scales the 1:1 square selection and encodes it locally into a compact WebP Blob.'
-      },
-      cdn: {
-        label: '3. Cloudinary CDN',
-        size: '24 KB',
-        format: 'AVIF / WebP (f_auto,q_auto)',
-        dimensions: '512 × 512 px (Edge)',
-        savings: '-99.5% + Global Cache',
-        detail: 'Cloudinary stores the file under an unguessable public_id and delivers it with f_auto,q_auto transformations.'
-      }
-    },
-
-    footerBarTitle: 'Production readiness, GDPR compliance & CI/CD pipelines',
-    footerBarSubtitle:
-      'Built-in legal pages (Privacy Policy, Terms of Service, Cookie Policy) and automated GitHub Actions deployment to Firebase Hosting & GitHub Pages.',
-    linkPrivacy: 'Privacy Policy',
-    linkTerms: 'Terms of Service',
-    linkCookies: 'Cookie Policy',
-    linkStatus: 'Deployment Status'
+    modalCancelBtn: 'Close'
   }
 };
 
@@ -402,14 +345,12 @@ export class StarterShowcaseComponent {
 
   protected readonly user = this.authService.currentUser;
   protected readonly isLoggedIn = this.authService.isLoggedIn;
-  protected readonly allowForRegistering = this.publicSettings.allowForRegistering;
-  protected readonly allowForProfilePictureChange = this.publicSettings.allowForProfilePictureChange;
   protected readonly allowDarkMode = this.publicSettings.allowDarkMode;
 
   protected readonly isDarkTheme = toSignal(this.themeService.isDarkTheme$, {initialValue: false});
 
-  protected readonly activeNode = signal<ArchitectureNodeId>('angular');
-  protected readonly activeStage = signal<CompressionStage>('cdn');
+  protected readonly activeCapability = signal<CapabilityId>('auth');
+  protected readonly activePreview = signal<PreviewTabId>('access');
 
   protected readonly currentLang = computed<'pl' | 'en'>(() => {
     const selected = this.translateService.selectedLanguage() || this.appConfig.default_language;
@@ -418,20 +359,20 @@ export class StarterShowcaseComponent {
 
   protected readonly copy = computed<ShowcaseCopy>(() => SHOWCASE_DICTIONARY[this.currentLang()]);
 
-  protected readonly currentNodeDetails = computed(() => {
-    return this.copy().archNodes[this.activeNode()];
+  protected readonly currentCapabilityDetails = computed(() => {
+    return this.copy().capabilities[this.activeCapability()];
   });
 
-  protected readonly currentStageDetails = computed(() => {
-    return this.copy().stages[this.activeStage()];
+  protected readonly currentPreviewDetails = computed(() => {
+    return this.copy().previewTabs[this.activePreview()];
   });
 
-  protected selectNode(node: ArchitectureNodeId): void {
-    this.activeNode.set(node);
+  protected selectCapability(cap: CapabilityId): void {
+    this.activeCapability.set(cap);
   }
 
-  protected selectStage(stage: CompressionStage): void {
-    this.activeStage.set(stage);
+  protected selectPreview(tab: PreviewTabId): void {
+    this.activePreview.set(tab);
   }
 
   protected setTheme(wantDark: boolean): void {
@@ -447,8 +388,8 @@ export class StarterShowcaseComponent {
     }
   }
 
-  protected scrollToPlayground(): void {
-    const el = document.getElementById('bento-playground');
+  protected scrollToCapabilities(): void {
+    const el = document.getElementById('capabilities-section');
     el?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
@@ -464,8 +405,8 @@ export class StarterShowcaseComponent {
       message: c.modalDemoMsg,
       cancelButtonText: null,
       confirmButtonText: c.modalConfirmBtn,
-      icon: 'auto_awesome',
-      iconColor: 'primary'
+      icon: 'info',
+      iconColor: 'accent'
     });
   }
 

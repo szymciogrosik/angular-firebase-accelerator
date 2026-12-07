@@ -30,12 +30,12 @@ All colors in the application flow from `src/styles.scss` through three synchron
 
 ## 2. Step-by-Step Procedure to Adjust Project Colors
 
-### Step 1: Define or Extract the Core Brand Colors
-Identify the project's primary brand colors (either provided by the user, extracted from a logo/design, or existing in `$app-primary-color` / `$app-accent-color`):
-- **Primary Brand Color (`$app-primary-color`)**: Main brand identity color (used for navbar, footer, primary buttons, headings, active highlights).
-- **Accent Brand Color (`$app-accent-color`)**: Interactive highlight color (used for CTAs, active tabs, badges, links, focus rings, card hover borders, and permanent mobile card borders).
-- **Warn / Error Color (`$app-warn-color` & `$app-red-color`)**: Destructive actions and validation errors.
-- **Success Color (`$app-green-color`)**: Positive states and confirmations.
+### Step 1: Define or Extract the Core Brand Colors (Strict 4-Role Budget)
+Keep the entire application strictly within **4 color roles** so every view, dialog, and form control feels cohesive (never introduce extra ad-hoc accent hues):
+- **Primary Brand Color (`$app-primary-color`)**: Structural brand identity (navbar, footer, primary buttons, unified `1px` borders).
+- **Single Interactive Accent (`$app-accent-color`)**: Used identically for **all** interactive highlights across the whole system — selected toggles/tabs, checkboxes (`.mat-mdc-checkbox`), radio buttons (`.mat-mdc-radio-button`), slide-toggles (`.mat-mdc-slide-toggle`), dialog icons, links, and focus rings. **Anti-Slop & Restraint Rule:** NEVER default `$app-accent-color` to generic AI indigo/purple (`#4f46e5`, `#6366f1`, `#7c3aed`) or overly bright, neon/fluorescent shades (e.g., `#2dd4bf`, `#00ffcc`). Derive a **refined, muted, brand-harmonized** `$app-accent-color` directly from `$app-primary-color` (e.g., `#0f766e` for `#123836` deep teal) and always define a calm, WCAG AA legible `--app-accent-color` override in `.dark-theme` (e.g., `#4db6ac`).
+- **Warn / Error Color (`$app-warn-color` & `$app-red-color`)**: Destructive actions and validation errors only.
+- **Success Color (`$app-green-color`)**: Positive states and confirmations only.
 
 ---
 
@@ -124,7 +124,7 @@ Verify that `:root` and `.dark-theme` in `src/styles.scss` expose and override a
 - `--google-btn-bg`, `--google-btn-text`, `--google-btn-hover`, `--google-btn-border`
 - `--mesh-blob-1`, `--mesh-blob-2`, `--mesh-blob-3`
 
-> **Dark Mode Legibility Note**: If `$app-primary-color` is very dark (e.g., `#123836`), elements in `.dark-theme` that use `color: var(--app-primary-color)` for text or icons will have poor contrast against `$dark-surface`. In `.dark-theme`, either override `--app-primary-color` to a lighter tint of the primary palette (e.g., `300`/`400` shade or `$app-accent-color`) or ensure dark-theme headings/icons use `#ffffff` / `$dark-text-primary` / `var(--app-accent-color)`.
+> **Dark Mode Legibility Note**: If `$app-primary-color` is very dark (e.g., `#123836`), elements in `.dark-theme` that use `color="primary"` (`mat-icon.mat-primary`) or `color: var(--app-primary-color)` for text/icons will have poor contrast against `$dark-surface`. In `.dark-theme`, always override `.mat-icon.mat-primary { color: var(--app-accent-color) !important; }` (using a bright dark-mode accent like `#2dd4bf`) and ensure dark-theme headings/icons use `var(--app-text-primary)` or `var(--app-accent-color)` instead of static SCSS variables.
 
 ---
 
@@ -155,6 +155,14 @@ Check these specific component areas during the audit:
 
 ---
 
+### Step 8: Synchronize Minimalist Brand Icon (Favicon, Navbar & Login Panel)
+Whenever rebranding the application, create or update a single minimalist geometric SVG icon at `src/assets/brand-icon.svg` (rounded square filled with `$app-primary-color`, no outer border/stroke, crisp `#ffffff` symbol) and apply it consistently in all 3 places (bump `?v=` query param to bust browser cache):
+1. **Browser Tab Favicon (`src/index.html`)**: `<link rel="icon" type="image/svg+xml" href="assets/brand-icon.svg?v=...">` (with `favicon.ico` as `alternate icon`).
+2. **Navbar (`src/app/navbar/navbar.component.html`)**: `24×24px` SVG icon aligned inline next to the application name (never leave placeholder Material icons like `beach_access`).
+3. **Login Visual Panel (`src/app/login/login.component.html` & `.scss`)**: Clean solid `var(--app-primary-color)` panel (no blurry mesh blobs) featuring a large borderless `144×144px` brand icon above the title, a subtle `40×2px` hairline divider, and an oversized `380×380px` (`opacity: 0.05`) watermark of the same SVG in the bottom-right corner.
+
+---
+
 ## 3. Verification Checklist
 
 Before finishing any color adjustment task:
@@ -162,6 +170,7 @@ Before finishing any color adjustment task:
 2. **Light & Dark Mode Parity**: Verify every new or modified variable exists in both `:root` (Standard Mode) and `.dark-theme` (Dark Mode).
 3. **Unified Primary Theme Borders**: Confirm `1px solid var(--app-primary-color) !important;` is always active permanently on all main cards/tiles, tables, and structured sub-elements in both Light and Dark mode across all viewports (not only on hover). Confirm alerts retain alert borders and cookie consent has no card border.
 4. **Selected Toggle Bolding**: Confirm all toggles and switches render active choices in bold (`font-weight: 800`).
-4. **Build & Test Verification**:
+5. **Brand Icon Parity**: Confirm `src/assets/brand-icon.svg` matches the new `$app-primary-color` and is wired with a cache-busted `?v=` in `index.html`, `navbar.component.html`, and `login.component.html` (large icon + subtle watermark).
+6. **Build & Test Verification**:
    - Run `npx ng build --configuration=local` and confirm exit code `0` with no SCSS or budget errors.
    - Run `npm run test:ci` if any TypeScript or template logic was touched.

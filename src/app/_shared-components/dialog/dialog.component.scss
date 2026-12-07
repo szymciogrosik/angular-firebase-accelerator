@@ -21,6 +21,11 @@
     height: clamp(5.5rem, 6cqi, 7.5rem);
     width: clamp(5.5rem, 6cqi, 7.5rem);
     line-height: 1;
+
+    &.mat-primary,
+    &.mat-accent {
+      color: var(--app-accent-color) !important;
+    }
   }
 }
 
@@ -37,7 +42,7 @@
 }
 
 .dialog-warning-image {
-  color: $app-accent-color;
+  color: var(--app-accent-color);
 }
 
 .dialog-error-image {
