@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, HostListener, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, HostListener, inject, signal} from '@angular/core';
 import {RedirectionEnum} from '../../utils/redirection.enum';
 import {CustomTranslateService} from '../_services/translate/custom-translate.service';
 import {LanguageEnum} from '../_services/translate/language-enum';
@@ -50,6 +50,19 @@ export class NavbarComponent {
   protected isAuthenticated = this.authService.isLoggedIn;
   protected mobileMenuOpen = signal<boolean>(false);
   protected mobileLangExpanded = signal<boolean>(false);
+  protected isDraggingSheet = signal<boolean>(false);
+  protected sheetDragY = signal<number>(0);
+
+  private dragStartY: number | null = null;
+  private readonly dragDismissThresholdPx = 80;
+
+  protected readonly sheetTransform = computed<string | null>(() => {
+    const y = this.sheetDragY();
+    if (this.isDraggingSheet() && y > 0) {
+      return `translateY(${y}px)`;
+    }
+    return null;
+  });
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
@@ -59,12 +72,48 @@ export class NavbarComponent {
   }
 
   protected toggleMobileMenu(): void {
+    this.isDraggingSheet.set(false);
+    this.sheetDragY.set(0);
     this.mobileMenuOpen.update(open => !open);
   }
 
   protected closeMobileMenu(): void {
+    this.isDraggingSheet.set(false);
+    this.sheetDragY.set(0);
     this.mobileMenuOpen.set(false);
     this.mobileLangExpanded.set(false);
+  }
+
+  protected onSheetPointerDown(event: PointerEvent): void {
+    if (event.button !== 0 && event.pointerType === 'mouse') {
+      return;
+    }
+    this.dragStartY = event.clientY;
+    this.isDraggingSheet.set(true);
+    (event.currentTarget as HTMLElement | null)?.setPointerCapture?.(event.pointerId);
+  }
+
+  protected onSheetPointerMove(event: PointerEvent): void {
+    if (!this.isDraggingSheet() || this.dragStartY === null) {
+      return;
+    }
+    const deltaY = Math.max(0, event.clientY - this.dragStartY);
+    this.sheetDragY.set(deltaY);
+  }
+
+  protected onSheetPointerUp(): void {
+    if (!this.isDraggingSheet()) {
+      return;
+    }
+    const draggedDistance = this.sheetDragY();
+    this.dragStartY = null;
+    this.isDraggingSheet.set(false);
+
+    if (draggedDistance > this.dragDismissThresholdPx) {
+      this.closeMobileMenu();
+    } else {
+      this.sheetDragY.set(0);
+    }
   }
 
   protected toggleMobileLang(): void {
