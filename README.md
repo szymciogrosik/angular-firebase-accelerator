@@ -198,7 +198,7 @@ Setup firestore:
 
 - Project Settings → General → Your apps → Web → register and copy the config.
 - Add the config to the "Environments" files listed below.
-  - Add your Firebase web config (without the API key, `CLOUDINARY_CLOUD_NAME`, and `CLOUDINARY_UPLOAD_PRESET` — these are injected by GitHub Actions during deployment) to:
+  - Add your Firebase web config (without the API key, `CLOUDINARY_CLOUD_NAME`, and `CLOUDINARY_UPLOAD_PRESET` - these are injected by GitHub Actions during deployment) to:
     - `src/environments/environment-example.ts`
     - `src/environments/firebase/environment.ts`
     - `src/environments/ftp/environment.ts`
@@ -277,7 +277,7 @@ The application uses **Cloudinary** (free tier) with an **Unsigned Upload Preset
 #### Tab 1: `General`
 - **Upload preset name:** enter a name, e.g. `angular_accelerator_avatars` (copy it for later).
 - **Signing mode:** change from *Signed* to **`Unsigned`**.
-- **Asset folder:** enter `avatars` (or leave empty — the application dynamically sends the `users/{uid}` path, which groups images per user).
+- **Asset folder:** enter `avatars` (or leave empty - the application dynamically sends the `users/{uid}` path, which groups images per user).
 - **Disallow public ID:** **CHECK (Enable)**
   - *Why:* Prevents external callers from forcing a custom `public_id`, ensuring no one can intentionally overwrite another user's photo.
 - **Generated public ID:** select **`Auto-generate an unguessable public ID value`** (first option)
@@ -289,7 +289,7 @@ The application uses **Cloudinary** (free tier) with an **Unsigned Upload Preset
   ```text
   c_limit,w_512,h_512/f_webp,q_auto
   ```
-  - *Why:* Server-side safety net. Even if someone bypasses the frontend cropper and sends a 15 MB 8K image via Postman/cURL, Cloudinary scales it down to max `512x512`, converts it to lightweight `webp`, and compresses it (`q_auto`) before saving to disk—protecting your free storage quota.
+  - *Why:* Server-side safety net. Even if someone bypasses the frontend cropper and sends a 15 MB 8K image via Postman/cURL, Cloudinary scales it down to max `512x512`, converts it to lightweight `webp`, and compresses it (`q_auto`) before saving to disk-protecting your free storage quota.
 - **Eager transformations:** leave **empty** (the Angular `StorageService` injects `f_auto,q_auto` on the fly in the delivery URL, saving your free transformation credits).
 
 #### Tab 3: `Manage and Analyze`
@@ -328,7 +328,7 @@ Update your local `src/environments/environment.ts` file with your Cloudinary cr
     uploadPreset: "YOUR_UPLOAD_PRESET"
   }
 ```
-*(In `environment-example.ts`, `firebase/environment.ts`, `ftp/environment.ts`, and `gh-pages/environment.ts`, leave the placeholders `"CLOUDINARY_CLOUD_NAME"` and `"CLOUDINARY_UPLOAD_PRESET"` untouched — they are automatically replaced by GitHub Actions during deployment).*
+*(In `environment-example.ts`, `firebase/environment.ts`, `ftp/environment.ts`, and `gh-pages/environment.ts`, leave the placeholders `"CLOUDINARY_CLOUD_NAME"` and `"CLOUDINARY_UPLOAD_PRESET"` untouched - they are automatically replaced by GitHub Actions during deployment).*
 
 ---
 
