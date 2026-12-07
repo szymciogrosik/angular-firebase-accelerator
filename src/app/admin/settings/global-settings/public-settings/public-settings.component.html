@@ -32,6 +32,14 @@
             <app-skeleton width="60px" height="14px" borderRadius="10px" style="margin-left: 15px;"></app-skeleton>
           }
         </div>
+        <div style="display: flex; align-items: center; width: 100%;">
+          <mat-slide-toggle formControlName="allowPwa" color="accent" (change)="saveSettings()">
+            {{ 'admin.panel.settings.public.allowPwa' | translate }}
+          </mat-slide-toggle>
+          @if (saving()) {
+            <app-skeleton width="60px" height="14px" borderRadius="10px" style="margin-left: 15px;"></app-skeleton>
+          }
+        </div>
       </div>
     </form>
   }

@@ -27,6 +27,12 @@
     <button mat-button class="navbar-button" [matMenuTriggerFor]="languageMenu">
       <mat-icon style="margin: 0;">language</mat-icon>
     </button>
+    @if (pwaService.canShowInstallButton()) {
+      <button mat-button class="navbar-button" (click)="pwaService.promptInstall()">
+        <mat-icon>download</mat-icon>
+        <span>{{ 'pwa.install' | translate }}</span>
+      </button>
+    }
 
     @if (currentUser(); as user) {
       <button mat-button class="navbar-button" (click)="navigateToProfile()">
@@ -103,6 +109,12 @@
     <mat-icon>language</mat-icon>
     <span>{{ 'language.name' | translate }}</span>
   </button>
+  @if (pwaService.canShowInstallButton()) {
+    <button mat-menu-item class="navbar-button-burger-menu" (click)="pwaService.promptInstall()">
+      <mat-icon>download</mat-icon>
+      <span>{{ 'pwa.install' | translate }}</span>
+    </button>
+  }
 
   @if (isAuthenticated()) {
     <button mat-menu-item class="navbar-button-burger-menu" (click)="logout()">

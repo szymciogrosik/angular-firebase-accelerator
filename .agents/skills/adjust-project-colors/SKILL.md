@@ -160,6 +160,7 @@ Whenever rebranding the application, create or update a single minimalist geomet
 1. **Browser Tab Favicon (`src/index.html`)**: `<link rel="icon" type="image/svg+xml" href="assets/brand-icon.svg?v=...">` (with `favicon.ico` as `alternate icon`).
 2. **Navbar (`src/app/navbar/navbar.component.html`)**: `24×24px` SVG icon aligned inline next to the application name (never leave placeholder Material icons like `beach_access`).
 3. **Login Visual Panel (`src/app/login/login.component.html` & `.scss`)**: Clean solid `var(--app-primary-color)` panel (no blurry mesh blobs) featuring a large borderless `144×144px` brand icon above the title, a subtle `40×2px` hairline divider, and an oversized `380×380px` (`opacity: 0.05`) watermark of the same SVG in the bottom-right corner.
+4. **PWA Icons, Manifest & App Name (`src/assets/icons/`, `src/manifest.webmanifest`, `src/index.html`, `src/assets/i18n/`)**: Always regenerate opaque PNG icons (`icon-180x180.png` for iOS `apple-touch-icon`, `icon-192x192.png` and `icon-512x512.png` for Android/maskable) from the new brand mark with a solid `$app-primary-color` background (no transparency so iOS/Android icons never render black corners). Update `theme_color` / `background_color` and **`name` / `short_name`** in `manifest.webmanifest`, `<meta name="theme-color">` and **`<meta name="apple-mobile-web-app-title">`** in `index.html`, as well as **`page.title`**, **`navbar.tab.applicationName`**, and any remaining `"Accelerator"` / `"Angular Firebase Accelerator"` strings in `pl.json` and `en.json` to the actual application name.
 
 ---
 
@@ -170,7 +171,7 @@ Before finishing any color adjustment task:
 2. **Light & Dark Mode Parity**: Verify every new or modified variable exists in both `:root` (Standard Mode) and `.dark-theme` (Dark Mode).
 3. **Unified Primary Theme Borders**: Confirm `1px solid var(--app-primary-color) !important;` is always active permanently on all main cards/tiles, tables, and structured sub-elements in both Light and Dark mode across all viewports (not only on hover). Confirm alerts retain alert borders and cookie consent has no card border.
 4. **Selected Toggle Bolding**: Confirm all toggles and switches render active choices in bold (`font-weight: 800`).
-5. **Brand Icon Parity**: Confirm `src/assets/brand-icon.svg` matches the new `$app-primary-color` and is wired with a cache-busted `?v=` in `index.html`, `navbar.component.html`, and `login.component.html` (large icon + subtle watermark).
+5. **Brand & PWA Icon Parity**: Confirm `src/assets/brand-icon.svg` and opaque PWA PNGs (`src/assets/icons/icon-180x180.png`, `192x192`, `512x512`) match the new `$app-primary-color`, `manifest.webmanifest` and `<meta name="theme-color">` are updated, and the SVG is wired with a cache-busted `?v=` in `index.html`, `navbar.component.html`, and `login.component.html`.
 6. **Build & Test Verification**:
    - Run `npx ng build --configuration=local` and confirm exit code `0` with no SCSS or budget errors.
    - Run `npm run test:ci` if any TypeScript or template logic was touched.

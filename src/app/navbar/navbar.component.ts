@@ -7,6 +7,7 @@ import {AccessRoleService} from '../_services/auth/access-role.service';
 import {AccessRole} from '../_models/user/access-role';
 import {Router, RouterModule} from '@angular/router';
 import {ThemeService} from '../_services/util/theme.service';
+import {PwaService} from '../_services/util/pwa.service';
 import {CommonModule} from '@angular/common';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatButtonModule} from '@angular/material/button';
@@ -40,6 +41,7 @@ export class NavbarComponent {
   private accessService = inject(AccessRoleService);
   private router = inject(Router);
   public themeService = inject(ThemeService);
+  protected pwaService = inject(PwaService);
 
   protected isAdmin = this.accessService.isAuthorizedSignal(AccessRole.ADMIN_PAGE_ACCESS);
   protected currentUser = this.authService.currentUser;
