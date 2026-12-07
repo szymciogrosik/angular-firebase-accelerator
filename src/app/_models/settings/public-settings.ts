@@ -3,4 +3,5 @@ export interface PublicSettings {
   readonly allowForRegistering: boolean;
   readonly allowForProfilePictureChange: boolean;
   readonly allowDarkMode: boolean;
+  readonly allowPwa?: boolean;
 }
