@@ -38,7 +38,8 @@ export class PublicSettingsComponent implements OnInit, OnDestroy {
     this.settingsForm = this.formBuilder.group({
       allowForRegistering: [false],
       allowForProfilePictureChange: [false],
-      allowDarkMode: [false]
+      allowDarkMode: [false],
+      allowPwa: [false]
     });
 
     effect(() => {
@@ -47,7 +48,8 @@ export class PublicSettingsComponent implements OnInit, OnDestroy {
          this.settingsForm.patchValue(settings || {
             allowForRegistering: false,
             allowForProfilePictureChange: false,
-            allowDarkMode: false
+            allowDarkMode: false,
+            allowPwa: false
          });
          this.loading.set(false);
       }
@@ -70,14 +72,16 @@ export class PublicSettingsComponent implements OnInit, OnDestroy {
       const payload = {
         allowForRegistering: this.settingsForm.getRawValue().allowForRegistering,
         allowForProfilePictureChange: this.settingsForm.getRawValue().allowForProfilePictureChange,
-        allowDarkMode: this.settingsForm.getRawValue().allowDarkMode
+        allowDarkMode: this.settingsForm.getRawValue().allowDarkMode,
+        allowPwa: this.settingsForm.getRawValue().allowPwa
       };
 
       await this.facade.saveSettings({
          id: 'general',
          allowForRegistering: payload.allowForRegistering ?? false,
          allowForProfilePictureChange: payload.allowForProfilePictureChange ?? false,
-         allowDarkMode: payload.allowDarkMode ?? false
+         allowDarkMode: payload.allowDarkMode ?? false,
+         allowPwa: payload.allowPwa ?? false
       });
       this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.public.savedSuccessfully'));
     } catch (err) {

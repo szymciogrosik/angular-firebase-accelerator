@@ -9,6 +9,7 @@ import {MatDatepickerIntl} from '@angular/material/datepicker';
 import {CustomDatepickerIntl} from './_services/util/custom-datepicker-intl.service';
 import {filter} from 'rxjs/operators';
 import {CookieConsentComponent} from './_shared-components/cookie-consent/cookie-consent.component';
+import {PwaService} from './_services/util/pwa.service';
 
 @Component({
   selector: 'app-root',
@@ -26,6 +27,7 @@ export class AppComponent implements OnInit {
   private readonly titleService = inject(Title);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly router = inject(Router);
+  private readonly pwaService = inject(PwaService);
 
   @ViewChild('scrollContainer') scrollContainer!: ElementRef;
 
