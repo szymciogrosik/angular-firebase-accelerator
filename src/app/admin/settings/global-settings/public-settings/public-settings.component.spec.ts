@@ -68,7 +68,8 @@ describe('PublicSettingsComponent', () => {
       id: 'general',
       allowForRegistering: false,
       allowForProfilePictureChange: true,
-      allowDarkMode: false
+      allowDarkMode: false,
+      allowPwa: false
     });
     expect(mockSnackbarService.openSnackBar).toHaveBeenCalled();
   });

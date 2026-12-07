@@ -1,16 +1,15 @@
 @if (navTree().length > 0) {
   <div class="section-nav-layout">
-    <!-- Top Context Bar (100% width for content below) -->
+    <!-- Top Context Bar -->
     <header class="section-nav-bar">
       <div class="section-nav-heading">
         @if (activeParents().length > 0) {
           <nav class="section-nav-breadcrumb" aria-label="Breadcrumb">
             @for (parent of activeParents(); track parent.id; let last = $last) {
-              <span>{{ parent.labelKey | translate }}</span>
-              <span class="section-nav-breadcrumb-sep" aria-hidden="true">/</span>
-            }
-            @if (activeLeaf(); as leaf) {
-              <span class="section-nav-breadcrumb-current">{{ leaf.labelKey | translate }}</span>
+              <span class="section-nav-breadcrumb-item">{{ parent.labelKey | translate }}</span>
+              @if (!last) {
+                <mat-icon class="section-nav-breadcrumb-chevron" aria-hidden="true">chevron_right</mat-icon>
+              }
             }
           </nav>
         }
@@ -29,11 +28,9 @@
           [attr.aria-expanded]="isAnyMenuOpen()"
           aria-haspopup="menu"
         >
-          @if (activeLeaf()?.icon; as icon) {
-            <mat-icon class="section-nav-selector-icon" aria-hidden="true">{{ icon }}</mat-icon>
-          }
+          <mat-icon class="section-nav-selector-icon" aria-hidden="true">menu</mat-icon>
           <span class="section-nav-selector-label">
-            {{ (activeLeaf()?.labelKey ?? menuLabelKey()) | translate }}
+            {{ menuLabelKey() | translate }}
           </span>
           <mat-icon
             class="section-nav-selector-chevron"
@@ -89,14 +86,6 @@
           <div class="section-nav-sheet-handle" aria-hidden="true"></div>
           <div class="section-nav-sheet-header">
             <h3>{{ navTitleKey() | translate }}</h3>
-            <button
-              type="button"
-              class="section-nav-sheet-close"
-              (click)="closeMobileNav()"
-              [attr.aria-label]="closeLabelKey() | translate"
-            >
-              <mat-icon aria-hidden="true">close</mat-icon>
-            </button>
           </div>
         </div>
         <nav class="section-nav-sheet-body">
@@ -114,34 +103,23 @@
   @for (node of nodes; track node.id) {
     @if (node.children?.length) {
       <div class="section-nav-group">
-        <button
-          type="button"
-          class="section-nav-group-btn"
+        <div
+          class="section-nav-group-header"
           [class.is-root]="depth === 0"
           [class.is-branch-active]="isBranchActive(node)"
-          [class.is-sheet]="isSheet"
-          [attr.aria-expanded]="isExpanded(node.id)"
-          (click)="toggleNode(node.id)"
         >
-          <span class="section-nav-label-wrap">
-            @if (node.icon) {
-              <mat-icon class="section-nav-icon" aria-hidden="true">{{ node.icon }}</mat-icon>
-            }
-            <span class="section-nav-label">{{ node.labelKey | translate }}</span>
-          </span>
-          <mat-icon class="section-nav-chevron" [class.is-open]="isExpanded(node.id)" aria-hidden="true">
-            expand_more
-          </mat-icon>
-        </button>
+          @if (node.icon) {
+            <mat-icon class="section-nav-icon" aria-hidden="true">{{ node.icon }}</mat-icon>
+          }
+          <span class="section-nav-label">{{ node.labelKey | translate }}</span>
+        </div>
 
-        @if (isExpanded(node.id)) {
-          <div class="section-nav-children">
-            <ng-container
-              [ngTemplateOutlet]="navTreeTemplate"
-              [ngTemplateOutletContext]="{ $implicit: node.children, depth: depth + 1, isSheet: isSheet }"
-            ></ng-container>
-          </div>
-        }
+        <div class="section-nav-children">
+          <ng-container
+            [ngTemplateOutlet]="navTreeTemplate"
+            [ngTemplateOutletContext]="{ $implicit: node.children, depth: depth + 1, isSheet: isSheet }"
+          ></ng-container>
+        </div>
       </div>
     } @else if (node.route) {
       <a

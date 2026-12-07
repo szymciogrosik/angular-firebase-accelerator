@@ -43,7 +43,6 @@ export class SectionNavLayoutComponent {
   readonly navTree = input.required<ReadonlyArray<SectionNavItem>>();
   readonly navTitleKey = input<string>('admin.panel.nav.title');
   readonly menuLabelKey = input<string>('admin.panel.nav.menu');
-  readonly closeLabelKey = input<string>('admin.panel.nav.close');
   readonly activeItemId = input<string | null>(null);
 
   readonly itemSelected = output<string>();
@@ -57,7 +56,6 @@ export class SectionNavLayoutComponent {
   protected readonly mobileNavOpen = signal(false);
   protected readonly isDraggingSheet = signal(false);
   protected readonly sheetDragY = signal(0);
-  protected readonly expandedOverrides = signal<Record<string, boolean>>({});
 
   private dragStartY: number | null = null;
   private closeTimerId: ReturnType<typeof setTimeout> | null = null;
@@ -146,22 +144,6 @@ export class SectionNavLayoutComponent {
     }
   }
 
-  protected isExpanded(id: string): boolean {
-    const override = this.expandedOverrides()[id];
-    if (override !== undefined) {
-      return override;
-    }
-    return this.activeParents().some(parent => parent.id === id);
-  }
-
-  protected toggleNode(id: string): void {
-    const currentlyExpanded = this.isExpanded(id);
-    this.expandedOverrides.update(current => ({
-      ...current,
-      [id]: !currentlyExpanded
-    }));
-  }
-
   protected isBranchActive(node: SectionNavItem): boolean {
     return this.activePath().some(item => item.id === node.id);
   }
@@ -210,10 +192,6 @@ export class SectionNavLayoutComponent {
 
   protected onSheetPointerDown(event: PointerEvent): void {
     if (event.button !== 0 && event.pointerType === 'mouse') {
-      return;
-    }
-    const target = event.target as HTMLElement | null;
-    if (target?.closest('button')) {
       return;
     }
     this.dragStartY = event.clientY;

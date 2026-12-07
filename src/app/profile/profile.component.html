@@ -72,6 +72,14 @@
                 {{ 'profile.button.save' | translate }}
               </button>
             </div>
+
+            <div class="profile-danger-zone">
+              <button mat-raised-button color="warn" class="app-action-button" [disabled]="isLoading() || !user()"
+                      (click)="onDeleteAccount()">
+                <mat-icon aria-hidden="true">delete_forever</mat-icon>
+                {{ 'profile.button.deleteAccount' | translate }}
+              </button>
+            </div>
           </div>
         } @else if (activeSectionId() === 'roles') {
           <div class="tab-content-wrapper bento-roles-container">
