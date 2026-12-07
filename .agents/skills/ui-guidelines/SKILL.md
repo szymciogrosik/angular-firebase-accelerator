@@ -13,9 +13,9 @@ Before writing HTML/SCSS for any new page, section, or non-trivial component, co
    - **Operate / Read** (dashboards, admin panels, forms, tables, settings): prioritize precision, scannable density, familiar patterns, and restraint.
    - **Persuade / Showcase** (landing, guest demo, onboarding): allow bolder typographic hierarchy, asymmetric Bento layouts, and strong visual storytelling.
 2. **Domain Concept & Signature Element:** Name **one distinctive, product-real focal point** rooted in the feature's domain (e.g., an interactive live preview, event timeline rail, key-value inspector panel, or before/after switcher) instead of describing features with generic text+icon cards. Build real domain micro-artifacts (compact data previews, progress bars, live status indicators, keyboard hints) rather than abstract illustrations.
-3. **Anti-Monotony & Scale Contrast:** Never repeat the same layout geometry in two consecutive sections (e.g., alternate between asymmetric `70/30` Bento, full-width interactive tables/previews, split layouts, and compact lists). Pair **one dominant focal element** (bold display headline, oversized `tabular-nums` KPI, or primary workspace) with intentionally quiet supporting metadata — avoid making every element medium-sized and equal.
+3. **Anti-Monotony & Scale Contrast:** Never repeat the same layout geometry in two consecutive sections (e.g., alternate between asymmetric `70/30` Bento, full-width interactive tables/previews, split layouts, and compact lists). Pair **one dominant focal element** (bold display headline, oversized `tabular-nums` KPI, or primary workspace) with intentionally quiet supporting metadata - avoid making every element medium-sized and equal.
 4. **Hierarchy & 1-to-3 Rule:** Every screen zone has **one clear primary action** and at most **three secondary actions**. Consolidate repeated controls (e.g., one page-level filter/toolbar instead of duplicating dropdowns inside every card).
-5. **Viewport Scalability Plan:** Design fluidly from `360px` mobile to `1440px+` desktop using `clamp()`, CSS Grid (`minmax()`), and flex wrapping — never assume a single desktop width.
+5. **Viewport Scalability Plan:** Design fluidly from `360px` mobile to `1440px+` desktop using `clamp()`, CSS Grid (`minmax()`), and flex wrapping - never assume a single desktop width.
 
 ## 1. Core Principles
 - **Extreme Cleanliness:** Whitespace is your best friend. Do not clutter interfaces. Use generous padding (e.g., `24px` or `32px` inside cards).
@@ -44,9 +44,9 @@ All content must live inside premium cards. When creating new components, struct
 The exact colors are defined and can be changed by the developer in `styles.scss` (when rebranding or adjusting application colors across Light and Dark modes, follow the [`adjust-project-colors`](../adjust-project-colors/SKILL.md) skill). Always use CSS variables (`var(--name)`) instead of raw HEX values.
 - **Strict 4-Role Color Budget (Whole-System Consistency):** Never invent ad-hoc colors or mix multiple accent hues. Every visual element in the entire application must use one of these 4 roles:
   1. **Neutrals:** `var(--app-background-color)`, `var(--app-surface-color)`, `var(--app-nested-surface-color)`, `var(--app-text-primary)`, `var(--app-text-secondary)`.
-  2. **Primary Brand (`var(--app-primary-color)`):** Structural identity only — navbar, footer, primary buttons, and unified `1px` borders.
-  3. **Single Interactive Accent (`var(--app-accent-color)`):** Unified across **every** interactive control and highlight in the app — selected tabs/toggles, checkboxes, radio buttons, slide-toggles, dialog icons, links, and `:focus-visible` rings. Must be **refined, restrained, and harmonized with `$app-primary-color`** — never default to generic AI purple (`#4f46e5`) or overly bright/neon shades, and always include a calm, WCAG AA override in `.dark-theme`.
-  4. **Semantic Status Only:** Success (`$app-green-color`), Error/Destructive (`$app-red-color` / `var(--app-warn-color)`), and Warning alerts (`--alert-warning-*`) — reserved strictly for status feedback, never decoration.
+  2. **Primary Brand (`var(--app-primary-color)`):** Structural identity only - navbar, footer, primary buttons, and unified `1px` borders.
+  3. **Single Interactive Accent (`var(--app-accent-color)`):** Unified across **every** interactive control and highlight in the app - selected tabs/toggles, checkboxes, radio buttons, slide-toggles, dialog icons, links, and `:focus-visible` rings. Must be **refined, restrained, and harmonized with `$app-primary-color`** - never default to generic AI purple (`#4f46e5`) or overly bright/neon shades, and always include a calm, WCAG AA override in `.dark-theme`.
+  4. **Semantic Status Only:** Success (`$app-green-color`), Error/Destructive (`$app-red-color` / `var(--app-warn-color)`), and Warning alerts (`--alert-warning-*`) - reserved strictly for status feedback, never decoration.
 - **Light Mode (Default):**
   - Background & Surface: Use `var(--app-background-color)` and `var(--app-surface-color)`
   - Text: Use `var(--app-text-primary)` and `var(--app-text-secondary)`
@@ -108,7 +108,7 @@ When using Angular Material components:
 
 
 ## 14. Page Layout & Spacing System (Consistency Rule)
-Inspired by Apple's Human Interface Guidelines: consistent margins, a predictable rhythm and an 8pt grid make an interface feel calm and "designed". Spacing must be **identical on every page** — users should never notice the content jumping when navigating between routes.
+Inspired by Apple's Human Interface Guidelines: consistent margins, a predictable rhythm and an 8pt grid make an interface feel calm and "designed". Spacing must be **identical on every page** - users should never notice the content jumping when navigating between routes.
 
 - **Single Source of Truth:** All page-level spacing comes from CSS tokens defined in `styles.scss` (`:root`):
   | Token | Value | Purpose |
@@ -118,9 +118,9 @@ Inspired by Apple's Human Interface Guidelines: consistent margins, a predictabl
   | `--app-section-gap` | `clamp(16px, 2.5vw, 24px)` | Vertical gap between stacked cards/sections |
   | `--app-card-padding` | `clamp(20px, 3vw, 32px)` | Inner padding of main page cards and `.highlight-tab-content` |
   | `--app-tab-content-gap` | `24px` | Gap between a tab header and the tab content (applied globally to `.mat-mdc-tab-body-content`) |
-- **Every routed page MUST start with `<div class="app-page-container">`** and place its main element(s) inside, using a width class (`.app-card-wide` 1200px, `.app-card-medium` 800px, `.app-card-narrow` 500px). Do not add your own outer `margin`/`padding`/`calc(100% - Xpx)` widths on page wrappers — the container already handles gutters and top/bottom spacing. Pages with a custom root (e.g. login) must use the same tokens: `padding: var(--app-page-block) var(--app-page-gutter);`.
+- **Every routed page MUST start with `<div class="app-page-container">`** and place its main element(s) inside, using a width class (`.app-card-wide` 1200px, `.app-card-medium` 800px, `.app-card-narrow` 500px). Do not add your own outer `margin`/`padding`/`calc(100% - Xpx)` widths on page wrappers - the container already handles gutters and top/bottom spacing. Pages with a custom root (e.g. login) must use the same tokens: `padding: var(--app-page-block) var(--app-page-gutter);`.
 - **Main cards** get `margin: 0` and `padding: var(--app-card-padding)` (handled by the width classes). Never hardcode `20px`, `40px`, `clamp(5px, 5cqi, 20px)` etc. for page-level spacing.
-- **Tabs:** Content under tabs (Profile → "Twoje dane" / "Twoje role", Admin → Settings → Users...) must NOT add its own top padding. The global `--app-tab-content-gap` provides it. **Nested tab groups** (e.g. Admin → Ustawienia → Ustawienia globalne) must stack directly under each other with NO gap between tab headers — the gap appears only once, above the final (innermost) content (handled globally via `:not(:has(.mat-mdc-tab-group))`). Inner grids inside tabs use `padding: 0` and `gap: var(--app-section-gap)` (or `20px`/`24px` on the 8pt grid).
+- **Tabs:** Content under tabs (Profile → "Twoje dane" / "Twoje role", Admin → Settings → Users...) must NOT add its own top padding. The global `--app-tab-content-gap` provides it. **Nested tab groups** (e.g. Admin → Ustawienia → Ustawienia globalne) must stack directly under each other with NO gap between tab headers - the gap appears only once, above the final (innermost) content (handled globally via `:not(:has(.mat-mdc-tab-group))`). Inner grids inside tabs use `padding: 0` and `gap: var(--app-section-gap)` (or `20px`/`24px` on the 8pt grid).
 - **8pt Grid:** Any other spacing value should be a multiple of 4/8 (`4, 8, 12, 16, 24, 32, 48, 64`). Avoid odd values like `10px`, `18px`, `30px`, `40px` vs `48px` mixed randomly.
 - **Group by proximity:** Related elements sit closer together (8–16px) than unrelated groups (24–48px). Space communicates structure better than extra borders or dividers.
 
@@ -142,13 +142,13 @@ Inspired by Apple's Human Interface Guidelines: consistent margins, a predictabl
 - **Predictable staggered entrance animations** on every scroll or section load.
 
 **Do instead (Apple / Linear / Stripe level craft):**
-- **Show the real product:** real screens, real data tables, real settings, real code snippets — not abstract illustrations of "features".
+- **Show the real product:** real screens, real data tables, real settings, real code snippets - not abstract illustrations of "features".
 - **Strong typographic hierarchy** carries the design: one clear headline, tight letter-spacing on large text (`-0.02em`), comfortable body line-height (1.5–1.6), max line length ~65–75 characters (`max-width: 65ch`), and `font-variant-numeric: tabular-nums` on numbers, counters, prices, and table columns.
 - **Distill before adding ("Less, but better"):** If a layout feels heavy or noisy, remove competing borders, redundant dividers, or extra metadata before adding new styling.
 - **Restraint with color:** neutral surfaces, the brand color for structure (borders, navbar), and the accent color **only** for primary actions and selected states. One accent per view.
-- **Purposeful whitespace and rhythm** (§14) instead of decoration. Vary section density deliberately — not every section is a card grid.
+- **Purposeful whitespace and rhythm** (§14) instead of decoration. Vary section density deliberately - not every section is a card grid.
 - **Consistent, functional motion:** 150–300ms ease transitions for state changes only (hover, focus, selection, expansion). Respect `@media (prefers-reduced-motion: reduce)`.
-- **Concrete microcopy:** short, human, task-oriented labels ("Zapisz zmiany", "Dodaj użytkownika") — never filler.
+- **Concrete microcopy:** short, human, task-oriented labels ("Zapisz zmiany", "Dodaj użytkownika") - never filler.
 - **Self-review before finishing:** Ask "Could this section belong to any random SaaS template?" If yes, remove decoration and make it specific to this application.
 
 ## 16. Complete States, Accessibility & Scalability Floor
@@ -159,9 +159,9 @@ Every interactive component and view must handle real-world edge cases cleanly:
   - **Error:** Inline, human-readable error message with a recovery/retry action (never silent failure).
   - **Disabled:** Visually distinct (`opacity` / muted token) with `disabled` or `aria-disabled="true"`.
   - **Keyboard Focus (`:focus-visible`):** Every interactive element must have a clear, high-contrast focus ring. Never set `outline: none` without a visible `:focus-visible` replacement.
-- **Contrast & Semantics (WCAG AA):** Maintain at least `4.5:1` contrast for normal text and `3:1` for large text, icons, and interactive borders in **both Light and Dark modes** (watch out for muted gray-on-gray text AND dark `$app-primary-color` icons/text on dark surfaces — never use static SCSS `$app-primary-color` / `$app-accent-color` for foregrounds in components; always use CSS variables and ensure `.dark-theme .mat-icon.mat-primary` resolves to a high-contrast light tint like `var(--app-accent-color)`). Use semantic `<button>` vs `<a>`, sequential headings (`h1` → `h2` → `h3`), and `aria-label` on icon-only buttons.
+- **Contrast & Semantics (WCAG AA):** Maintain at least `4.5:1` contrast for normal text and `3:1` for large text, icons, and interactive borders in **both Light and Dark modes** (watch out for muted gray-on-gray text AND dark `$app-primary-color` icons/text on dark surfaces - never use static SCSS `$app-primary-color` / `$app-accent-color` for foregrounds in components; always use CSS variables and ensure `.dark-theme .mat-icon.mat-primary` resolves to a high-contrast light tint like `var(--app-accent-color)`). Use semantic `<button>` vs `<a>`, sequential headings (`h1` → `h2` → `h3`), and `aria-label` on icon-only buttons.
 - **Touch Targets & Alignment:** Interactive controls must be at least `44×44px` on mobile (min `36–40px` on desktop). Sibling buttons, inputs, chips, and badges in the same row must share consistent heights and vertical alignment.
-- **Scalable Tables & Long Strings:** Wrap data tables in a responsive scroll container (`overflow-x: auto`) or provide a mobile card layout so tables never trigger page-level horizontal scroll. Assume Polish/translated strings and user emails can be 2× longer than English — handle via clean wrapping or `text-overflow: ellipsis` + tooltip.
+- **Scalable Tables & Long Strings:** Wrap data tables in a responsive scroll container (`overflow-x: auto`) or provide a mobile card layout so tables never trigger page-level horizontal scroll. Assume Polish/translated strings and user emails can be 2× longer than English - handle via clean wrapping or `text-overflow: ellipsis` + tooltip.
 
 ## 17. Mandatory Pre-Delivery Audit Gate (Audit → Distill → Polish)
 Before finishing ANY UI task, run this pass/fail self-audit on your changes and fix any failures immediately:
