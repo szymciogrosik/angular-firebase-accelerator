@@ -1,5 +1,5 @@
 <div class="showcase-wrapper">
-  <!-- 1. ASYMMETRIC PRODUCT-FIRST HERO + LIVE MODULE PREVIEW -->
+  <!-- 1. Focused Hero + Compact Interactive Preview -->
   <mat-card class="hero-bento-card">
     <div class="hero-split">
       <div class="hero-copy-col">
@@ -15,213 +15,86 @@
             <a mat-raised-button color="primary" class="hero-btn-primary" [routerLink]="rp.SEP + rp.PROFILE">
               <span>{{ copy().ctaProfile }}</span>
             </a>
-            @if (user()?.roles?.length) {
-              <a mat-stroked-button class="hero-btn-secondary" [routerLink]="rp.SEP + rp.ADMIN">
-                <span>{{ copy().ctaAdmin }}</span>
-              </a>
-            }
           }
-          <button type="button" mat-stroked-button class="hero-btn-secondary" (click)="scrollToCapabilities()">
-            <span>{{ copy().ctaExplore }}</span>
+          <button type="button" mat-stroked-button class="hero-btn-secondary" (click)="scrollToComparison()">
+            <span>{{ copy().ctaCompare }}</span>
           </button>
         </div>
       </div>
 
-      <!-- Signature Element: Interactive Module Preview -->
       <div class="hero-preview-col">
-        <div class="preview-header">
-          <h2>{{ copy().previewTitle }}</h2>
-          <p>{{ copy().previewSubtitle }}</p>
-        </div>
+        <h2 class="preview-title">{{ copy().previewTitle }}</h2>
 
         <div class="stage-tabs" role="tablist" [attr.aria-label]="copy().previewTitle">
-          <button type="button" role="tab" class="stage-tab"
-                  [class.active]="activePreview() === 'access'"
-                  [attr.aria-selected]="activePreview() === 'access'"
-                  (click)="selectPreview('access')">
-            {{ copy().previewTabs.access.shortLabel }}
+          <button
+            type="button"
+            role="tab"
+            class="stage-tab"
+            [class.active]="activePreview() === 'account'"
+            [attr.aria-selected]="activePreview() === 'account'"
+            (click)="selectPreview('account')"
+          >
+            {{ copy().previewTabs.account.label }}
           </button>
-          <button type="button" role="tab" class="stage-tab"
-                  [class.active]="activePreview() === 'personalization'"
-                  [attr.aria-selected]="activePreview() === 'personalization'"
-                  (click)="selectPreview('personalization')">
-            {{ copy().previewTabs.personalization.shortLabel }}
+          <button
+            type="button"
+            role="tab"
+            class="stage-tab"
+            [class.active]="activePreview() === 'pwa'"
+            [attr.aria-selected]="activePreview() === 'pwa'"
+            (click)="selectPreview('pwa')"
+          >
+            {{ copy().previewTabs.pwa.label }}
           </button>
-          <button type="button" role="tab" class="stage-tab"
-                  [class.active]="activePreview() === 'compliance'"
-                  [attr.aria-selected]="activePreview() === 'compliance'"
-                  (click)="selectPreview('compliance')">
-            {{ copy().previewTabs.compliance.shortLabel }}
+          <button
+            type="button"
+            role="tab"
+            class="stage-tab"
+            [class.active]="activePreview() === 'privacy'"
+            [attr.aria-selected]="activePreview() === 'privacy'"
+            (click)="selectPreview('privacy')"
+          >
+            {{ copy().previewTabs.privacy.label }}
           </button>
         </div>
 
         <div class="stage-display">
-          <div class="stage-main-metric">
-            <span class="stage-size">{{ currentPreviewDetails().heading }}</span>
-            <span class="stage-savings">{{ currentPreviewDetails().status }}</span>
-          </div>
-          <p class="stage-detail">{{ currentPreviewDetails().summary }}</p>
-          <div class="stage-meta-row">
-            <span>{{ currentPreviewDetails().highlight }}</span>
-          </div>
+          <h3 class="stage-heading">{{ currentPreview().heading }}</h3>
+          <p class="stage-detail">{{ currentPreview().summary }}</p>
+          <div class="stage-meta">{{ currentPreview().meta }}</div>
         </div>
       </div>
     </div>
   </mat-card>
 
-  <!-- 2. FULL-WIDTH CORE CAPABILITIES INSPECTOR -->
-  <mat-card id="capabilities-section" class="bento-card architecture-card">
-    <div class="section-header">
-      <h2>{{ copy().capTitle }}</h2>
-      <p>{{ copy().capSubtitle }}</p>
-    </div>
+  <!-- 2. Guest vs. Signed-In Comparison -->
+  <mat-card id="access-comparison" class="bento-card comparison-card">
+    <h2 class="comparison-title">{{ copy().accessTitle }}</h2>
 
-    <div class="pipeline-selector" role="tablist" [attr.aria-label]="copy().capTitle">
-      <button type="button" role="tab" class="pipeline-node"
-              [class.active]="activeCapability() === 'auth'"
-              [attr.aria-selected]="activeCapability() === 'auth'"
-              (click)="selectCapability('auth')">
-        <strong>{{ copy().capabilities.auth.tabTitle }}</strong>
-        <span>{{ copy().capabilities.auth.tabHint }}</span>
-      </button>
-
-      <button type="button" role="tab" class="pipeline-node"
-              [class.active]="activeCapability() === 'profile'"
-              [attr.aria-selected]="activeCapability() === 'profile'"
-              (click)="selectCapability('profile')">
-        <strong>{{ copy().capabilities.profile.tabTitle }}</strong>
-        <span>{{ copy().capabilities.profile.tabHint }}</span>
-      </button>
-
-      <button type="button" role="tab" class="pipeline-node"
-              [class.active]="activeCapability() === 'ready'"
-              [attr.aria-selected]="activeCapability() === 'ready'"
-              (click)="selectCapability('ready')">
-        <strong>{{ copy().capabilities.ready.tabTitle }}</strong>
-        <span>{{ copy().capabilities.ready.tabHint }}</span>
-      </button>
-    </div>
-
-    <div class="pipeline-inspector">
-      <div class="inspector-overview">
-        <h3>{{ currentCapabilityDetails().title }}</h3>
-        <span class="inspector-sub">{{ currentCapabilityDetails().subtitle }}</span>
-        <p class="inspector-desc">{{ currentCapabilityDetails().description }}</p>
+    <div class="comparison-grid">
+      <div class="comparison-col">
+        <h3>{{ copy().guestColTitle }}</h3>
+        <ul class="comparison-list">
+          @for (item of copy().guestFeatures; track item) {
+            <li>
+              <mat-icon aria-hidden="true">check</mat-icon>
+              <span>{{ item }}</span>
+            </li>
+          }
+        </ul>
       </div>
 
-      <dl class="inspector-specs">
-        @for (point of currentCapabilityDetails().points; track point.label) {
-          <div class="spec-row">
-            <dt class="spec-label">{{ point.label }}</dt>
-            <dd class="spec-value">{{ point.value }}</dd>
-          </div>
-        }
-      </dl>
+      <div class="comparison-col is-member">
+        <h3>{{ copy().memberColTitle }}</h3>
+        <ul class="comparison-list">
+          @for (item of copy().memberFeatures; track item) {
+            <li>
+              <mat-icon aria-hidden="true">check</mat-icon>
+              <span>{{ item }}</span>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
   </mat-card>
-
-  <!-- 3. ASYMMETRIC 60/40 SPLIT: GUEST VS. MEMBER COMPARISON + INTERFACE SANDBOX -->
-  <div class="bottom-split-grid">
-    <mat-card class="bento-card access-card">
-      <div class="section-header">
-        <h2>{{ copy().accessTitle }}</h2>
-        <p>{{ copy().accessSubtitle }}</p>
-      </div>
-
-      <div class="comparison-grid">
-        <div class="comparison-col">
-          <h3>{{ copy().guestColTitle }}</h3>
-          <ul class="feature-list">
-            @for (item of copy().guestFeatures; track item) {
-              <li>{{ item }}</li>
-            }
-          </ul>
-        </div>
-
-        <div class="comparison-col">
-          <h3>{{ copy().memberColTitle }}</h3>
-          <ul class="feature-list">
-            @for (item of copy().memberFeatures; track item) {
-              <li>{{ item }}</li>
-            }
-          </ul>
-        </div>
-      </div>
-
-      <div class="session-footer">
-        @if (user(); as currentUser) {
-          @if (currentUser.photoUrl) {
-            <img [src]="currentUser.photoUrl" alt="Avatar" class="session-avatar">
-          } @else {
-            <span class="session-initials">
-              {{ currentUser.firstName.charAt(0) }}{{ currentUser.lastName.charAt(0) }}
-            </span>
-          }
-          <span class="session-text">
-            {{ copy().sessionLoggedAs }}: <strong>{{ currentUser.firstName }} {{ currentUser.lastName }}</strong> ({{ currentUser.email }})
-          </span>
-        } @else {
-          <span class="session-text">{{ copy().sessionGuestLabel }}</span>
-        }
-      </div>
-    </mat-card>
-
-    <mat-card class="bento-card sandbox-card">
-      <div class="section-header">
-        <h2>{{ copy().sandboxTitle }}</h2>
-        <p>{{ copy().sandboxSubtitle }}</p>
-      </div>
-
-      <div class="sandbox-controls">
-        <div class="control-block">
-          <span class="control-label">{{ copy().themeLabel }}</span>
-          <div class="segmented-switch">
-            <button type="button" class="seg-btn" [class.active]="!isDarkTheme()"
-                    (click)="setTheme(false)">
-              <mat-icon>light_mode</mat-icon>
-              <span>{{ copy().themeLight }}</span>
-            </button>
-            <button type="button" class="seg-btn" [class.active]="isDarkTheme()"
-                    [disabled]="!allowDarkMode()"
-                    (click)="setTheme(true)">
-              <mat-icon>dark_mode</mat-icon>
-              <span>{{ copy().themeDark }}</span>
-            </button>
-          </div>
-          @if (!allowDarkMode()) {
-            <span class="control-hint">{{ copy().themeDisabledHint }}</span>
-          }
-        </div>
-
-        <div class="control-block">
-          <span class="control-label">{{ copy().langLabel }}</span>
-          <div class="segmented-switch">
-            <button type="button" class="seg-btn" [class.active]="currentLang() === 'pl'"
-                    (click)="setLanguage(LanguageEnum.POLISH)">
-              <span>🇵🇱 Polski</span>
-            </button>
-            <button type="button" class="seg-btn" [class.active]="currentLang() === 'en'"
-                    (click)="setLanguage(LanguageEnum.ENGLISH)">
-              <span>🇬🇧 English</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="control-block">
-          <span class="control-label">{{ copy().actionsLabel }}</span>
-          <div class="sandbox-actions">
-            <button type="button" mat-raised-button color="primary" class="sandbox-btn" (click)="triggerDemoToast()">
-              <span>{{ copy().btnToast }}</span>
-            </button>
-            <button type="button" mat-stroked-button class="sandbox-btn" (click)="triggerInfoModal()">
-              <span>{{ copy().btnModal }}</span>
-            </button>
-            <button type="button" mat-stroked-button class="sandbox-btn" (click)="triggerWarningModal()">
-              <span>{{ copy().btnWarnModal }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </mat-card>
-  </div>
 </div>
