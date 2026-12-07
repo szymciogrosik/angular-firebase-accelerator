@@ -1,7 +1,10 @@
 <mat-toolbar class="navbar-style navbar-home-page navbar-shadow" color="primary">
 
-  <button mat-button routerLink="{{ rp.SEP + rp.HOME }}">
-    <mat-icon>beach_access</mat-icon>&nbsp;{{ 'navbar.tab.applicationName' | translate }}
+  <button mat-button routerLink="{{ rp.SEP + rp.HOME }}" class="navbar-brand-btn">
+    <span class="navbar-brand-content">
+      <img src="assets/brand-icon.svg?v=3" alt="" class="navbar-brand-icon" width="24" height="24">
+      <span>{{ 'navbar.tab.applicationName' | translate }}</span>
+    </span>
   </button>
   <!--   This fills the remaining space of the current row-->
   <span class="fill-remaining-space"></span>

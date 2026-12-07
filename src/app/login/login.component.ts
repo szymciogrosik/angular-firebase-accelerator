@@ -209,19 +209,59 @@ export class LoginComponent {
   }
 
   private loginGoogleSsoPopup(): void {
+    const isRegister = this.isRegistrationMode() && this.allowForRegistering();
     this.loading.set(true);
-    if (this.isRegistrationMode() && this.allowForRegistering()) this.registerForm.disable();
+    if (isRegister) this.registerForm.disable();
     else this.loginForm.disable();
 
-    this.authService.loginWithGoogleSso(this.isRegistrationMode() && this.allowForRegistering())
+    let settled = false;
+    let focusResetTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const resetUi = (): void => {
+      this.loading.set(false);
+      this.loginForm.enable();
+      this.registerForm.enable();
+    };
+
+    const cleanup = (): void => {
+      window.removeEventListener('focus', onWindowFocus);
+      if (focusResetTimer) {
+        clearTimeout(focusResetTimer);
+        focusResetTimer = null;
+      }
+    };
+
+    const onWindowFocus = (): void => {
+      if (settled) return;
+      if (focusResetTimer) clearTimeout(focusResetTimer);
+      focusResetTimer = setTimeout(() => {
+        if (!settled && !this.authService.isLoggedIn()) {
+          settled = true;
+          cleanup();
+          resetUi();
+        }
+      }, 1500);
+    };
+
+    window.addEventListener('focus', onWindowFocus);
+
+    this.authService.loginWithGoogleSso(isRegister)
       .then((): void => {
+        settled = true;
+        cleanup();
         // success; leave loading = true so spinner stays until redirection
       })
-      .catch((err): void => {
-        this.snackbarService.openLongSnackBar(err);
-        this.loading.set(false);
-        if (this.isRegistrationMode() && this.allowForRegistering()) this.registerForm.enable();
-        else this.loginForm.enable();
+      .catch((err: any): void => {
+        const wasAlreadyReset = settled;
+        settled = true;
+        cleanup();
+        const isPopupClosed =
+          err?.code === 'auth/popup-closed-by-user' ||
+          err?.code === 'auth/cancelled-popup-request';
+        if (!isPopupClosed && !wasAlreadyReset) {
+          this.snackbarService.openLongSnackBar(err);
+        }
+        resetUi();
       });
   }
 
