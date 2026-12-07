@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, HostListener, inject, signal} from '@angular/core';
 import {RedirectionEnum} from '../../utils/redirection.enum';
 import {CustomTranslateService} from '../_services/translate/custom-translate.service';
 import {LanguageEnum} from '../_services/translate/language-enum';
@@ -48,20 +48,63 @@ export class NavbarComponent {
   protected isDarkTheme = toSignal(this.themeService.isDarkTheme$);
   protected allowDarkMode = toSignal(this.themeService.allowDarkMode$);
   protected isAuthenticated = this.authService.isLoggedIn;
+  protected mobileMenuOpen = signal<boolean>(false);
+  protected mobileLangExpanded = signal<boolean>(false);
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.mobileMenuOpen()) {
+      this.closeMobileMenu();
+    }
+  }
+
+  protected toggleMobileMenu(): void {
+    this.mobileMenuOpen.update(open => !open);
+  }
+
+  protected closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
+    this.mobileLangExpanded.set(false);
+  }
+
+  protected toggleMobileLang(): void {
+    this.mobileLangExpanded.update(open => !open);
+  }
+
+  protected setTheme(wantDark: boolean): void {
+    if (!this.allowDarkMode()) return;
+    if (this.isDarkTheme() !== wantDark) {
+      this.themeService.toggleTheme();
+    }
+  }
+
+  protected setLanguage(lang: LanguageEnum): void {
+    this.translateService.setLanguage(lang);
+    this.mobileLangExpanded.set(false);
+  }
+
+  protected triggerInstallFromSheet(): void {
+    this.closeMobileMenu();
+    this.pwaService.promptInstall();
+  }
 
   logout(): void {
+    this.closeMobileMenu();
     this.authService.logout(true);
   }
 
   navigateToAdminPanel(): void {
+    this.closeMobileMenu();
     this.router.navigate(['/' + RedirectionEnum.ADMIN]);
   }
 
   navigateToProfile(): void {
+    this.closeMobileMenu();
     this.router.navigate(['/' + RedirectionEnum.PROFILE]);
   }
 
   navigateToLogin(): void {
+    this.closeMobileMenu();
     this.router.navigate(['/' + RedirectionEnum.LOGIN]);
   }
 

@@ -17,12 +17,6 @@
         {{ 'navbar.tab.button.adminPanel' | translate }}
       </button>
     }
-    <!-- Theme Toggle -->
-    @if (allowDarkMode()) {
-      <button mat-button class="navbar-button" (click)="themeService.toggleTheme()">
-        <mat-icon style="margin: 0;">{{ isAdmin() ? (isDarkTheme() ? 'light_mode' : 'dark_mode') : (isDarkTheme() ? 'light_mode' : 'dark_mode') }}</mat-icon>
-      </button>
-    }
     <!-- Choose language tab -->
     <button mat-button class="navbar-button" [matMenuTriggerFor]="languageMenu">
       <mat-icon style="margin: 0;">language</mat-icon>
@@ -31,6 +25,12 @@
       <button mat-button class="navbar-button" (click)="pwaService.promptInstall()">
         <mat-icon>download</mat-icon>
         <span>{{ 'pwa.install' | translate }}</span>
+      </button>
+    }
+    <!-- Theme Toggle -->
+    @if (allowDarkMode()) {
+      <button mat-button class="navbar-button" (click)="themeService.toggleTheme()">
+        <mat-icon style="margin: 0;">{{ isDarkTheme() ? 'light_mode' : 'dark_mode' }}</mat-icon>
       </button>
     }
 
@@ -66,68 +66,133 @@
 
   <!-- Short menu navbar -->
   <div class="short-menu">
-    <button mat-button [matMenuTriggerFor]="menu">
+    <button mat-button type="button" (click)="toggleMobileMenu()"
+            aria-label="Menu" [attr.aria-expanded]="mobileMenuOpen()">
       <mat-icon style="margin: 0;">menu</mat-icon>
     </button>
   </div>
 
 </mat-toolbar>
 
-<mat-menu xPosition="before" #menu="matMenu">
-  <!-- Add new link here part 2/2 -->
-  @if (isAdmin()) {
-    <button mat-menu-item class="navbar-button-burger-menu" (click)="navigateToAdminPanel()">
-      {{ 'navbar.tab.button.adminPanel' | translate }}
-    </button>
-  }
-  @if (currentUser(); as user) {
-    <button mat-menu-item class="navbar-button-burger-menu" (click)="navigateToProfile()">
-      <mat-icon style="display: flex; align-items: center; justify-content: center; overflow: visible;">
+<!-- Modern Mobile Bottom Sheet -->
+@if (mobileMenuOpen()) {
+  <div class="mobile-sheet-backdrop" (click)="closeMobileMenu()" aria-hidden="true"></div>
+}
+
+<aside class="mobile-bottom-sheet" [class.open]="mobileMenuOpen()"
+       role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="sheet-handle-bar" (click)="closeMobileMenu()">
+    <span class="sheet-handle"></span>
+  </div>
+
+  <div class="sheet-scroll-body">
+    <!-- User Header (when logged in) -->
+    @if (currentUser(); as user) {
+      <div class="sheet-user-card" (click)="navigateToProfile()">
         @if (user.photoUrl) {
-          <img [src]="user.photoUrl" class="navbar-avatar-image" alt="Avatar">
+          <img [src]="user.photoUrl" class="sheet-avatar-img" alt="Avatar">
         } @else {
-          <div class="navbar-avatar-fallback">{{ user.firstName.charAt(0) || '' }}{{ user.lastName.charAt(0) || '' }}
+          <div class="sheet-avatar-initials">
+            {{ user.firstName.charAt(0) || '' }}{{ user.lastName.charAt(0) || '' }}
           </div>
         }
-      </mat-icon>
-      <span>{{ 'navbar.tab.button.profile' | translate }}</span>
-    </button>
-  } @else if (isAuthenticated()) {
-    <button mat-menu-item class="navbar-button-burger-menu" (click)="navigateToProfile()">
-      {{ 'navbar.tab.button.profile' | translate }}
-    </button>
-  }
-  <!-- Theme Toggle -->
-  @if (allowDarkMode()) {
-    <button mat-menu-item class="navbar-button-burger-menu" (click)="themeService.toggleTheme()">
-      <mat-icon>{{ isDarkTheme() ? 'light_mode' : 'dark_mode' }}</mat-icon>
-      <span>{{ (isDarkTheme() ? 'theme.light' : 'theme.dark') | translate }}</span>
-    </button>
-  }
-  <!-- Choose language tab -->
-  <button mat-menu-item class="navbar-button-burger-menu" [matMenuTriggerFor]="languageMenu">
-    <mat-icon>language</mat-icon>
-    <span>{{ 'language.name' | translate }}</span>
-  </button>
-  @if (pwaService.canShowInstallButton()) {
-    <button mat-menu-item class="navbar-button-burger-menu" (click)="pwaService.promptInstall()">
-      <mat-icon>download</mat-icon>
-      <span>{{ 'pwa.install' | translate }}</span>
-    </button>
-  }
+        <div class="sheet-user-meta">
+          <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+          <span>{{ user.email }}</span>
+        </div>
+      </div>
+    }
 
-  @if (isAuthenticated()) {
-    <button mat-menu-item class="navbar-button-burger-menu" (click)="logout()">
-      {{ 'navbar.tab.button.logout' | translate }}
-    </button>
-  } @else {
-    <button mat-menu-item class="navbar-button-burger-menu" (click)="navigateToLogin()">
-      {{ 'navbar.tab.button.login' | translate }}
-    </button>
-  }
-</mat-menu>
+    <!-- Navigation Links -->
+    <nav class="sheet-nav-list">
+      <!-- Add new link here part 2/2 -->
+      @if (isAuthenticated()) {
+        <button type="button" class="sheet-nav-item" (click)="navigateToProfile()">
+          <mat-icon>account_circle</mat-icon>
+          <span>{{ 'navbar.tab.button.profile' | translate }}</span>
+        </button>
+      }
+      @if (isAdmin()) {
+        <button type="button" class="sheet-nav-item" (click)="navigateToAdminPanel()">
+          <mat-icon>admin_panel_settings</mat-icon>
+          <span>{{ 'navbar.tab.button.adminPanel' | translate }}</span>
+        </button>
+      }
+      @if (pwaService.canShowInstallButton()) {
+        <button type="button" class="sheet-nav-item" (click)="triggerInstallFromSheet()">
+          <mat-icon>download</mat-icon>
+          <span>{{ 'pwa.install' | translate }}</span>
+        </button>
+      }
+    </nav>
 
-<!-- Language sub-menu -->
+    <!-- Direct Language & Theme Preferences -->
+    <div class="sheet-preferences">
+      <div class="sheet-lang-picker">
+        <button type="button" class="sheet-nav-item sheet-lang-trigger"
+                (click)="toggleMobileLang()" [attr.aria-expanded]="mobileLangExpanded()">
+          <mat-icon>language</mat-icon>
+          <span class="sheet-lang-title">{{ 'language.name' | translate }}</span>
+          <span class="sheet-lang-current">
+            {{ translateService.selectedLanguage() === LanguageEnum.ENGLISH ? ('language.english' | translate) : ('language.polish' | translate) }}
+          </span>
+          <mat-icon class="sheet-lang-chevron" [class.rotated]="mobileLangExpanded()">expand_more</mat-icon>
+        </button>
+
+        @if (mobileLangExpanded()) {
+          <div class="sheet-lang-options">
+            <button type="button" class="sheet-lang-option"
+                    [class.active]="translateService.selectedLanguage() === LanguageEnum.POLISH"
+                    (click)="setLanguage(LanguageEnum.POLISH)">
+              <span>🇵🇱 {{ 'language.polish' | translate }}</span>
+              @if (translateService.selectedLanguage() === LanguageEnum.POLISH) {
+                <mat-icon>check</mat-icon>
+              }
+            </button>
+            <button type="button" class="sheet-lang-option"
+                    [class.active]="translateService.selectedLanguage() === LanguageEnum.ENGLISH"
+                    (click)="setLanguage(LanguageEnum.ENGLISH)">
+              <span>🇬🇧 {{ 'language.english' | translate }}</span>
+              @if (translateService.selectedLanguage() === LanguageEnum.ENGLISH) {
+                <mat-icon>check</mat-icon>
+              }
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (allowDarkMode()) {
+        <div class="sheet-segmented">
+          <button type="button" class="sheet-seg-btn" [class.active]="!isDarkTheme()" (click)="setTheme(false)">
+            <mat-icon>light_mode</mat-icon>
+            <span>{{ 'theme.light' | translate }}</span>
+          </button>
+          <button type="button" class="sheet-seg-btn" [class.active]="isDarkTheme()" (click)="setTheme(true)">
+            <mat-icon>dark_mode</mat-icon>
+            <span>{{ 'theme.dark' | translate }}</span>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Sticky Footer Action (Login / Logout) -->
+  <div class="sheet-footer">
+    @if (isAuthenticated()) {
+      <button type="button" class="sheet-auth-btn logout" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>{{ 'navbar.tab.button.logout' | translate }}</span>
+      </button>
+    } @else {
+      <button type="button" class="sheet-auth-btn login" (click)="navigateToLogin()">
+        <mat-icon>login</mat-icon>
+        <span>{{ 'navbar.tab.button.login' | translate }}</span>
+      </button>
+    }
+  </div>
+</aside>
+
+<!-- Language sub-menu (desktop) -->
 <mat-menu xPosition="before" #languageMenu="matMenu">
   <button mat-menu-item class="navbar-button-burger-menu"
           (click)="this.translateService.setLanguage(LanguageEnum.POLISH)">{{ 'language.polish' | translate }}
