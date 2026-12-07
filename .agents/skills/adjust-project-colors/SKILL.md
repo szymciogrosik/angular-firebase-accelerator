@@ -30,12 +30,12 @@ All colors in the application flow from `src/styles.scss` through three synchron
 
 ## 2. Step-by-Step Procedure to Adjust Project Colors
 
-### Step 1: Define or Extract the Core Brand Colors
-Identify the project's primary brand colors (either provided by the user, extracted from a logo/design, or existing in `$app-primary-color` / `$app-accent-color`):
-- **Primary Brand Color (`$app-primary-color`)**: Main brand identity color (used for navbar, footer, primary buttons, headings, active highlights).
-- **Accent Brand Color (`$app-accent-color`)**: Interactive highlight color (used for CTAs, active tabs, badges, links, focus rings, card hover borders, and permanent mobile card borders).
-- **Warn / Error Color (`$app-warn-color` & `$app-red-color`)**: Destructive actions and validation errors.
-- **Success Color (`$app-green-color`)**: Positive states and confirmations.
+### Step 1: Define or Extract the Core Brand Colors (Strict 4-Role Budget)
+Keep the entire application strictly within **4 color roles** so every view, dialog, and form control feels cohesive (never introduce extra ad-hoc accent hues):
+- **Primary Brand Color (`$app-primary-color`)**: Structural brand identity (navbar, footer, primary buttons, unified `1px` borders).
+- **Single Interactive Accent (`$app-accent-color`)**: Used identically for **all** interactive highlights across the whole system — selected toggles/tabs, checkboxes (`.mat-mdc-checkbox`), radio buttons (`.mat-mdc-radio-button`), slide-toggles (`.mat-mdc-slide-toggle`), dialog icons, links, and focus rings. **Anti-Slop Rule:** NEVER default `$app-accent-color` to generic AI indigo/purple (`#4f46e5`, `#6366f1`, `#7c3aed`) unless the project's actual brand is purple. Derive `$app-accent-color` directly from `$app-primary-color` (e.g., `#0d9488` for `#123836` deep teal) and always define a lighter, WCAG AA legible `--app-accent-color` override in `.dark-theme` (e.g., `#2dd4bf`).
+- **Warn / Error Color (`$app-warn-color` & `$app-red-color`)**: Destructive actions and validation errors only.
+- **Success Color (`$app-green-color`)**: Positive states and confirmations only.
 
 ---
 
@@ -124,7 +124,7 @@ Verify that `:root` and `.dark-theme` in `src/styles.scss` expose and override a
 - `--google-btn-bg`, `--google-btn-text`, `--google-btn-hover`, `--google-btn-border`
 - `--mesh-blob-1`, `--mesh-blob-2`, `--mesh-blob-3`
 
-> **Dark Mode Legibility Note**: If `$app-primary-color` is very dark (e.g., `#123836`), elements in `.dark-theme` that use `color: var(--app-primary-color)` for text or icons will have poor contrast against `$dark-surface`. In `.dark-theme`, either override `--app-primary-color` to a lighter tint of the primary palette (e.g., `300`/`400` shade or `$app-accent-color`) or ensure dark-theme headings/icons use `#ffffff` / `$dark-text-primary` / `var(--app-accent-color)`.
+> **Dark Mode Legibility Note**: If `$app-primary-color` is very dark (e.g., `#123836`), elements in `.dark-theme` that use `color="primary"` (`mat-icon.mat-primary`) or `color: var(--app-primary-color)` for text/icons will have poor contrast against `$dark-surface`. In `.dark-theme`, always override `.mat-icon.mat-primary { color: var(--app-accent-color) !important; }` (using a bright dark-mode accent like `#2dd4bf`) and ensure dark-theme headings/icons use `var(--app-text-primary)` or `var(--app-accent-color)` instead of static SCSS variables.
 
 ---
 

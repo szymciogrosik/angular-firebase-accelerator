@@ -42,6 +42,11 @@ All content must live inside premium cards. When creating new components, struct
 
 ## 4. Color Palette
 The exact colors are defined and can be changed by the developer in `styles.scss` (when rebranding or adjusting application colors across Light and Dark modes, follow the [`adjust-project-colors`](../adjust-project-colors/SKILL.md) skill). Always use CSS variables (`var(--name)`) instead of raw HEX values.
+- **Strict 4-Role Color Budget (Whole-System Consistency):** Never invent ad-hoc colors or mix multiple accent hues. Every visual element in the entire application must use one of these 4 roles:
+  1. **Neutrals:** `var(--app-background-color)`, `var(--app-surface-color)`, `var(--app-nested-surface-color)`, `var(--app-text-primary)`, `var(--app-text-secondary)`.
+  2. **Primary Brand (`var(--app-primary-color)`):** Structural identity only — navbar, footer, primary buttons, and unified `1px` borders.
+  3. **Single Interactive Accent (`var(--app-accent-color)`):** Unified across **every** interactive control and highlight in the app — selected tabs/toggles, checkboxes, radio buttons, slide-toggles, dialog icons, links, and `:focus-visible` rings. Must harmonize with `$app-primary-color` (never default to generic AI purple `#4f46e5`) and include a bright, WCAG AA override in `.dark-theme`.
+  4. **Semantic Status Only:** Success (`$app-green-color`), Error/Destructive (`$app-red-color` / `var(--app-warn-color)`), and Warning alerts (`--alert-warning-*`) — reserved strictly for status feedback, never decoration.
 - **Light Mode (Default):**
   - Background & Surface: Use `var(--app-background-color)` and `var(--app-surface-color)`
   - Text: Use `var(--app-text-primary)` and `var(--app-text-secondary)`
@@ -154,7 +159,7 @@ Every interactive component and view must handle real-world edge cases cleanly:
   - **Error:** Inline, human-readable error message with a recovery/retry action (never silent failure).
   - **Disabled:** Visually distinct (`opacity` / muted token) with `disabled` or `aria-disabled="true"`.
   - **Keyboard Focus (`:focus-visible`):** Every interactive element must have a clear, high-contrast focus ring. Never set `outline: none` without a visible `:focus-visible` replacement.
-- **Contrast & Semantics (WCAG AA):** Maintain at least `4.5:1` contrast for normal text and `3:1` for large text, icons, and interactive borders in **both Light and Dark modes** (watch out for muted gray-on-gray text). Use semantic `<button>` vs `<a>`, sequential headings (`h1` → `h2` → `h3`), and `aria-label` on icon-only buttons.
+- **Contrast & Semantics (WCAG AA):** Maintain at least `4.5:1` contrast for normal text and `3:1` for large text, icons, and interactive borders in **both Light and Dark modes** (watch out for muted gray-on-gray text AND dark `$app-primary-color` icons/text on dark surfaces — never use static SCSS `$app-primary-color` / `$app-accent-color` for foregrounds in components; always use CSS variables and ensure `.dark-theme .mat-icon.mat-primary` resolves to a high-contrast light tint like `var(--app-accent-color)`). Use semantic `<button>` vs `<a>`, sequential headings (`h1` → `h2` → `h3`), and `aria-label` on icon-only buttons.
 - **Touch Targets & Alignment:** Interactive controls must be at least `44×44px` on mobile (min `36–40px` on desktop). Sibling buttons, inputs, chips, and badges in the same row must share consistent heights and vertical alignment.
 - **Scalable Tables & Long Strings:** Wrap data tables in a responsive scroll container (`overflow-x: auto`) or provide a mobile card layout so tables never trigger page-level horizontal scroll. Assume Polish/translated strings and user emails can be 2× longer than English — handle via clean wrapping or `text-overflow: ellipsis` + tooltip.
 
