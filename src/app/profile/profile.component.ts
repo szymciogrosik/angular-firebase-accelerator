@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, inject, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, signal, viewChild} from '@angular/core';
 import {UserFormComponent} from '../_shared-components/user-form/user-form.component';
 import {AuthService} from '../_services/auth/auth.service';
 import {SnackbarService} from '../_services/util/snackbar.service';
@@ -21,9 +21,12 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {SkeletonComponent} from '../_shared-components/skeleton/skeleton.component';
 import {firstValueFrom} from 'rxjs';
-import {MatTabsModule} from '@angular/material/tabs';
 import {select_roles} from '../_models/registration/select/select-roles';
 import {StorageService} from '../_services/storage/storage.service';
+import {
+  SectionNavItem,
+  SectionNavLayoutComponent
+} from '../_shared-components/section-nav-layout/section-nav-layout.component';
 
 @Component({
   selector: 'app-profile',
@@ -38,7 +41,7 @@ import {StorageService} from '../_services/storage/storage.service';
     MatDialogModule,
     MatTooltipModule,
     SkeletonComponent,
-    MatTabsModule
+    SectionNavLayoutComponent
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
@@ -61,6 +64,24 @@ export class ProfileComponent {
   readonly user = this.authService.currentUser;
   readonly isLoading = this.authService.isLoading;
   readonly allowForProfilePictureChange = this.facade.allowForProfilePictureChange;
+
+  readonly activeSectionId = signal<string>('details');
+  readonly profileNavTree: ReadonlyArray<SectionNavItem> = [
+    {
+      id: 'details',
+      labelKey: 'profile.tab.details',
+      icon: 'person'
+    },
+    {
+      id: 'roles',
+      labelKey: 'profile.tab.roles',
+      icon: 'verified_user'
+    }
+  ];
+
+  onSectionSelected(sectionId: string): void {
+    this.activeSectionId.set(sectionId);
+  }
 
   get currentUserRoles() {
     const roles = this.user()?.roles || [];
