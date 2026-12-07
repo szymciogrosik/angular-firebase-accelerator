@@ -4,6 +4,7 @@ import { Auth } from '@angular/fire/auth';
 import { Router } from '@angular/router';
 import { SnackbarService } from '../util/snackbar.service';
 import { StandardUserDbService } from '../../_database/auth/standard-user-db.service';
+import { UserDbService } from '../../_database/auth/user-db-service.service';
 import { CustomTranslateService } from '../translate/custom-translate.service';
 import { of, firstValueFrom } from 'rxjs';
 import { CustomUser } from '../../_models/user/custom-user';
@@ -17,6 +18,7 @@ describe('AuthService', () => {
   let mockRouter: jasmine.SpyObj<Router>;
   let mockSnackbarService: jasmine.SpyObj<SnackbarService>;
   let mockStandardUserDbService: jasmine.SpyObj<StandardUserDbService>;
+  let mockUserDbService: jasmine.SpyObj<UserDbService>;
   let mockTranslateService: jasmine.SpyObj<CustomTranslateService>;
 
   const sampleUser: CustomUser = {
@@ -43,6 +45,8 @@ describe('AuthService', () => {
     mockSnackbarService = jasmine.createSpyObj('SnackbarService', ['openLongSnackBar', 'openSnackBar']);
     mockStandardUserDbService = jasmine.createSpyObj('StandardUserDbService', ['watchUser', 'create']);
     mockStandardUserDbService.watchUser.and.returnValue(of(sampleUser));
+    mockUserDbService = jasmine.createSpyObj('UserDbService', ['delete']);
+    mockUserDbService.delete.and.resolveTo();
     mockTranslateService = jasmine.createSpyObj('CustomTranslateService', ['get']);
     mockTranslateService.get.and.callFake((k: string) => `translated_${k}`);
 
@@ -54,6 +58,7 @@ describe('AuthService', () => {
         { provide: Router, useValue: mockRouter },
         { provide: SnackbarService, useValue: mockSnackbarService },
         { provide: StandardUserDbService, useValue: mockStandardUserDbService },
+        { provide: UserDbService, useValue: mockUserDbService },
         { provide: CustomTranslateService, useValue: mockTranslateService }
       ]
     });
