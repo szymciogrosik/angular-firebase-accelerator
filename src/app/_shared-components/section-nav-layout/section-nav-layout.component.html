@@ -1,74 +1,69 @@
 @if (navTree().length > 0) {
-  <!-- Mobile Navigation Trigger (< 768px) -->
-  <button
-    type="button"
-    class="section-nav-mobile-trigger"
-    (click)="openMobileNav()"
-    [attr.aria-expanded]="mobileNavOpen()"
-    aria-controls="section-nav-mobile-sheet"
-  >
-    <span class="section-nav-mobile-trigger-text">
-      @if (activeParents().length > 0) {
-        <span class="section-nav-mobile-trigger-path">
-          @for (parent of activeParents(); track parent.id; let last = $last) {
-            <span>{{ parent.labelKey | translate }}</span>
-            @if (!last) {
-              <span aria-hidden="true">›</span>
+  <div class="section-nav-layout">
+    <!-- Top Context Bar (100% width for content below) -->
+    <header class="section-nav-bar">
+      <div class="section-nav-heading">
+        @if (activeParents().length > 0) {
+          <nav class="section-nav-breadcrumb" aria-label="Breadcrumb">
+            @for (parent of activeParents(); track parent.id; let last = $last) {
+              <span>{{ parent.labelKey | translate }}</span>
+              <span class="section-nav-breadcrumb-sep" aria-hidden="true">/</span>
             }
-          }
-        </span>
-      }
-      <span class="section-nav-mobile-trigger-current">
-        {{ (activeLeaf()?.labelKey ?? navTitleKey()) | translate }}
-      </span>
-    </span>
-    <span class="section-nav-mobile-trigger-badge">
-      <span>{{ menuLabelKey() | translate }}</span>
-      <mat-icon aria-hidden="true">expand_more</mat-icon>
-    </span>
-  </button>
-
-  <!-- Master-Detail Shell -->
-  <div class="section-nav-shell">
-    <!-- Desktop / Tablet Sidebar -->
-    <aside class="section-nav-sidebar" [attr.aria-label]="navTitleKey() | translate">
-      <nav class="section-nav-tree">
-        <ng-container
-          [ngTemplateOutlet]="navTreeTemplate"
-          [ngTemplateOutletContext]="{ $implicit: navTree(), depth: 0, isSheet: false }"
-        ></ng-container>
-      </nav>
-    </aside>
-
-    <!-- Content Pane -->
-    <main class="section-nav-content">
-      @if (activePath().length > 0) {
-        <header class="section-nav-content-header">
-          @if (activePath().length > 1) {
-            <nav class="section-nav-breadcrumb" aria-label="Breadcrumb">
-              @for (node of activePath(); track node.id; let last = $last) {
-                <span [class.section-nav-breadcrumb-current]="last">
-                  {{ node.labelKey | translate }}
-                </span>
-                @if (!last) {
-                  <span class="section-nav-breadcrumb-sep" aria-hidden="true">/</span>
-                }
-              }
-            </nav>
-          }
-          @if (activeLeaf(); as leaf) {
-            <h2 class="section-nav-section-title">{{ leaf.labelKey | translate }}</h2>
-          }
-        </header>
-      }
-
-      <div class="section-nav-body">
-        <ng-content></ng-content>
+            @if (activeLeaf(); as leaf) {
+              <span class="section-nav-breadcrumb-current">{{ leaf.labelKey | translate }}</span>
+            }
+          </nav>
+        }
+        @if (activeLeaf(); as leaf) {
+          <h2 class="section-nav-section-title">{{ leaf.labelKey | translate }}</h2>
+        }
       </div>
+
+      <!-- Context Selector Trigger + Desktop Popover -->
+      <div class="section-nav-selector-wrap">
+        <button
+          type="button"
+          class="section-nav-selector-btn"
+          [class.is-open]="isAnyMenuOpen()"
+          (click)="toggleMenu()"
+          [attr.aria-expanded]="isAnyMenuOpen()"
+          aria-haspopup="menu"
+        >
+          @if (activeLeaf()?.icon; as icon) {
+            <mat-icon class="section-nav-selector-icon" aria-hidden="true">{{ icon }}</mat-icon>
+          }
+          <span class="section-nav-selector-label">
+            {{ (activeLeaf()?.labelKey ?? menuLabelKey()) | translate }}
+          </span>
+          <mat-icon
+            class="section-nav-selector-chevron"
+            [class.is-open]="isAnyMenuOpen()"
+            aria-hidden="true"
+          >
+            expand_more
+          </mat-icon>
+        </button>
+
+        @if (desktopPopoverOpen()) {
+          <div class="section-nav-popover" role="menu" [attr.aria-label]="navTitleKey() | translate">
+            <nav class="section-nav-tree">
+              <ng-container
+                [ngTemplateOutlet]="navTreeTemplate"
+                [ngTemplateOutletContext]="{ $implicit: navTree(), depth: 0, isSheet: false }"
+              ></ng-container>
+            </nav>
+          </div>
+        }
+      </div>
+    </header>
+
+    <!-- Full-Width Content Pane -->
+    <main class="section-nav-body">
+      <ng-content></ng-content>
     </main>
   </div>
 
-  <!-- Mobile Bottom Sheet -->
+  <!-- Mobile Bottom Sheet (< 768px) -->
   @if (mobileNavRendered()) {
     <div
       class="section-nav-sheet-overlay"
@@ -154,7 +149,7 @@
         [class.is-sheet]="isSheet"
         [routerLink]="node.route"
         routerLinkActive="is-active"
-        (click)="onSelectItem(node, isSheet)"
+        (click)="onSelectItem(node)"
       >
         @if (node.icon) {
           <mat-icon class="section-nav-icon" aria-hidden="true">{{ node.icon }}</mat-icon>
@@ -167,7 +162,7 @@
         class="section-nav-link"
         [class.is-sheet]="isSheet"
         [class.is-active]="isLeafActive(node)"
-        (click)="onSelectItem(node, isSheet)"
+        (click)="onSelectItem(node)"
       >
         @if (node.icon) {
           <mat-icon class="section-nav-icon" aria-hidden="true">{{ node.icon }}</mat-icon>
