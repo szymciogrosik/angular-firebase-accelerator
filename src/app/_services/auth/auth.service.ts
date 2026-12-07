@@ -262,6 +262,15 @@ export class AuthService {
       return 'error';
     }
 
+    const lastSignInTime = firebaseUser.metadata?.lastSignInTime;
+    if (lastSignInTime) {
+      const lastSignInMs = Date.parse(lastSignInTime);
+      const recentLoginWindowMs = 5 * 60 * 1000;
+      if (!Number.isNaN(lastSignInMs) && Date.now() - lastSignInMs > recentLoginWindowMs) {
+        return 'requires-recent-login';
+      }
+    }
+
     this.userSubscription?.unsubscribe();
     this.userSubscription = null;
 
