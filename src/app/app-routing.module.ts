@@ -4,8 +4,12 @@ import {RedirectionEnum} from '../utils/redirection.enum';
 import {StatusComponent} from "./status/status.component";
 import {LoginComponent} from "./login/login.component";
 import {AdminComponent} from "./admin/admin.component";
+import {UsersComponent} from "./admin/settings/global-settings/users/users.component";
+import {PublicSettingsComponent} from "./admin/settings/global-settings/public-settings/public-settings.component";
 import {authenticatedGuard} from "./_services/guard/authenticatedGuard";
 import {adminPageGuard} from "./_services/guard/adminPageGuard";
+import {adminRoleGuard} from "./_services/guard/adminRoleGuard";
+import {AccessRole} from "./_models/user/access-role";
 import {ProfileComponent} from "./profile/profile.component";
 import {PrivacyPolicyComponent} from "./legal/privacy-policy/privacy-policy.component";
 import {TermsOfServiceComponent} from "./legal/terms-of-service/terms-of-service.component";
@@ -27,7 +31,28 @@ const appRoutes: Routes = [
   {
     path: RedirectionEnum.ADMIN,
     component: AdminComponent,
-    canActivate: [authenticatedGuard, adminPageGuard]
+    canActivate: [authenticatedGuard, adminPageGuard],
+    children: [
+      {
+        path: RedirectionEnum.ADMIN_SETTINGS_GLOBAL_USERS,
+        component: UsersComponent,
+        canActivate: [adminRoleGuard([AccessRole.ADMIN_CORE_SETTINGS])]
+      },
+      {
+        path: RedirectionEnum.ADMIN_SETTINGS_GLOBAL_PUBLIC,
+        component: PublicSettingsComponent,
+        canActivate: [adminRoleGuard([AccessRole.ADMIN_CORE_SETTINGS])]
+      },
+      {
+        path: RedirectionEnum.HOME,
+        pathMatch: 'full',
+        redirectTo: RedirectionEnum.ADMIN_SETTINGS_GLOBAL_USERS
+      },
+      {
+        path: '**',
+        redirectTo: RedirectionEnum.ADMIN_SETTINGS_GLOBAL_USERS
+      }
+    ]
   },
   {
     path: RedirectionEnum.PROFILE,
