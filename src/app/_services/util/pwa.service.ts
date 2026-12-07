@@ -1,12 +1,12 @@
 import {DOCUMENT} from '@angular/common';
 import {computed, effect, inject, Injectable, isDevMode, signal} from '@angular/core';
-import {MatSnackBar} from '@angular/material/snack-bar';
 import {SwUpdate, VersionReadyEvent} from '@angular/service-worker';
 import {filter} from 'rxjs/operators';
 import {PublicSettingsFacade} from '../../_database/settings/public-settings.facade';
 import {CustomTranslateService} from '../translate/custom-translate.service';
 import {DialogService} from './dialog.service';
 import {DialogType} from '../../_models/dialog/dialog-type';
+import {SnackbarService} from './snackbar.service';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -20,7 +20,7 @@ export class PwaService {
   private readonly document = inject(DOCUMENT);
   private readonly publicSettings = inject(PublicSettingsFacade);
   private readonly swUpdate = inject(SwUpdate, {optional: true});
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly snackbarService = inject(SnackbarService);
   private readonly translateService = inject(CustomTranslateService);
   private readonly dialogService = inject(DialogService);
 
@@ -123,7 +123,9 @@ export class PwaService {
     this.attachManifestLink();
 
     if (!isDevMode() && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('ngsw-worker.js').catch(err => {
+      navigator.serviceWorker.register('ngsw-worker.js').then(registration => {
+        this.watchForUpdates(registration);
+      }).catch(err => {
         console.error('PWA Service Worker registration failed:', err);
       });
     }
@@ -132,17 +134,48 @@ export class PwaService {
       this.updateListenerAttached = true;
       this.swUpdate.versionUpdates
         .pipe(filter((evt): evt is VersionReadyEvent => evt.type === 'VERSION_READY'))
-        .subscribe(() => {
-          const ref = this.snackBar.open(
-            this.translateService.get('pwa.updateAvailable'),
-            this.translateService.get('pwa.reload'),
-            {duration: 10000}
-          );
-          ref.onAction().subscribe(() => {
-            this.document.location.reload();
-          });
-        });
+        .subscribe(() => this.showUpdateSnackbar());
     }
+  }
+
+  private watchForUpdates(registration: ServiceWorkerRegistration): void {
+    if (this.updateListenerAttached) {
+      return;
+    }
+    this.updateListenerAttached = true;
+
+    const notifyWhenInstalled = (worker: ServiceWorker | null): void => {
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+          this.showUpdateSnackbar();
+        }
+      });
+    };
+
+    if (registration.waiting && navigator.serviceWorker.controller) {
+      this.showUpdateSnackbar();
+    }
+
+    registration.addEventListener('updatefound', () => {
+      notifyWhenInstalled(registration.installing);
+    });
+
+    registration.update().catch(() => {});
+
+    this.document.addEventListener('visibilitychange', () => {
+      if (this.document.visibilityState === 'visible' && this.publicSettings.allowPwa()) {
+        registration.update().catch(() => {});
+      }
+    });
+  }
+
+  private showUpdateSnackbar(): void {
+    this.snackbarService.openForeverSnackBar(
+      this.translateService.get('pwa.updateAvailable'),
+      this.translateService.get('pwa.reload'),
+      () => this.document.location.reload()
+    );
   }
 
   private disablePwa(): void {

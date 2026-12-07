@@ -40,8 +40,11 @@ export class SnackbarService {
     });
   }
 
-  public openForeverSnackBar(message: string): void {
-    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION));
+  public openForeverSnackBar(message: string, action?: string, onAction?: () => void): void {
+    const ref = this.snackBar.open(message, action ?? this.translateService.get(SnackbarService.DISMISS_ACTION));
+    if (onAction) {
+      ref.onAction().subscribe(() => onAction());
+    }
   }
 
 }
