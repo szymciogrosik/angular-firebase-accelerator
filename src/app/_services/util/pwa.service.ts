@@ -30,6 +30,7 @@ export class PwaService {
   private readonly isAndroidDevice = this.detectAndroid();
 
   private updateListenerAttached = false;
+  private updateSnackbarShown = false;
 
   public readonly canShowInstallButton = computed(() => {
     if (!this.publicSettings.allowPwa() || this.isStandalone()) {
@@ -161,16 +162,32 @@ export class PwaService {
       notifyWhenInstalled(registration.installing);
     });
 
-    registration.update().catch(() => {});
+    navigator.serviceWorker.addEventListener('message', (event: MessageEvent) => {
+      if (event.data?.type === 'VERSION_READY') {
+        this.showUpdateSnackbar();
+      }
+    });
+
+    this.checkForUpdates(registration);
 
     this.document.addEventListener('visibilitychange', () => {
       if (this.document.visibilityState === 'visible' && this.publicSettings.allowPwa()) {
-        registration.update().catch(() => {});
+        this.checkForUpdates(registration);
       }
     });
   }
 
+  private checkForUpdates(registration: ServiceWorkerRegistration): void {
+    registration.update().catch(() => {});
+    const worker = registration.active ?? navigator.serviceWorker.controller;
+    worker?.postMessage({action: 'CHECK_FOR_UPDATES'});
+  }
+
   private showUpdateSnackbar(): void {
+    if (this.updateSnackbarShown) {
+      return;
+    }
+    this.updateSnackbarShown = true;
     this.snackbarService.openForeverSnackBar(
       this.translateService.get('pwa.updateAvailable'),
       this.translateService.get('pwa.reload'),
