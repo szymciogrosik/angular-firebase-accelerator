@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   HostListener,
   inject,
   input,
@@ -49,7 +50,9 @@ export class SectionNavLayoutComponent {
 
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
 
+  protected readonly desktopPopoverOpen = signal(false);
   protected readonly mobileNavRendered = signal(false);
   protected readonly mobileNavOpen = signal(false);
   protected readonly isDraggingSheet = signal(false);
@@ -60,6 +63,7 @@ export class SectionNavLayoutComponent {
   private closeTimerId: ReturnType<typeof setTimeout> | null = null;
   private readonly closeAnimationMs = 240;
   private readonly dragDismissThresholdPx = 80;
+  private readonly mobileBreakpointPx = 768;
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -89,6 +93,8 @@ export class SectionNavLayoutComponent {
     return path.length > 1 ? path.slice(0, -1) : [];
   });
 
+  protected readonly isAnyMenuOpen = computed(() => this.desktopPopoverOpen() || this.mobileNavOpen());
+
   protected readonly sheetTransform = computed<string | null>(() => {
     const y = this.sheetDragY();
     if (this.isDraggingSheet() && y > 0) {
@@ -108,8 +114,35 @@ export class SectionNavLayoutComponent {
 
   @HostListener('document:keydown.escape')
   protected onEscape(): void {
+    if (this.desktopPopoverOpen()) {
+      this.desktopPopoverOpen.set(false);
+    }
     if (this.mobileNavOpen()) {
       this.closeMobileNav();
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    if (!this.desktopPopoverOpen()) {
+      return;
+    }
+    const target = event.target as Node | null;
+    if (target && !this.elementRef.nativeElement.querySelector('.section-nav-selector-wrap')?.contains(target)) {
+      this.desktopPopoverOpen.set(false);
+    }
+  }
+
+  protected toggleMenu(): void {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < this.mobileBreakpointPx;
+    if (isMobile) {
+      if (this.mobileNavOpen()) {
+        this.closeMobileNav();
+      } else {
+        this.openMobileNav();
+      }
+    } else {
+      this.desktopPopoverOpen.update(open => !open);
     }
   }
 
@@ -137,9 +170,10 @@ export class SectionNavLayoutComponent {
     return this.activeLeaf()?.id === node.id;
   }
 
-  protected onSelectItem(node: SectionNavItem, fromSheet: boolean): void {
+  protected onSelectItem(node: SectionNavItem): void {
     this.itemSelected.emit(node.id);
-    if (fromSheet) {
+    this.desktopPopoverOpen.set(false);
+    if (this.mobileNavOpen()) {
       this.closeMobileNav();
     }
   }
