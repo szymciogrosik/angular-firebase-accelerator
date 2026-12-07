@@ -41,6 +41,19 @@ button:focus {
   margin-left: 5px;
 }
 
+.navbar-brand-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar-brand-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: block;
+}
+
 .navbar-profile-btn-content {
   display: flex;
   align-items: center;

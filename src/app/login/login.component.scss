@@ -185,21 +185,31 @@
   .visual-content {
     position: relative;
     z-index: 1;
-    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
     color: var(--google-btn-bg);
-    max-width: 340px;
+    max-width: 360px;
+
+    .visual-brand-icon {
+      display: block;
+      width: 112px;
+      height: 112px;
+      margin-bottom: 24px;
+    }
 
     h2 {
       font-size: 2rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       line-height: 1.2;
     }
 
     p {
-      opacity: 0.88;
-      font-size: 1.05rem;
+      opacity: 0.85;
+      font-size: 1.02rem;
       line-height: 1.6;
       margin: 0;
     }

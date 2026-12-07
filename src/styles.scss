@@ -8,7 +8,7 @@ $app-green-color: #10b981;
 
 $app-primary-color: #123836;
 $app-on-primary-color: #ffffff;
-$app-accent-color: #0d9488;
+$app-accent-color: #0f766e;
 $app-on-accent-color: #ffffff;
 $app-warn-color: #f43f5e;
 $app-on-warn-color: #ffffff;
@@ -19,7 +19,7 @@ $app-surface-color: #ffffff;
 $app-on-background-color: #0f172a;
 $app-text-secondary: #64748b;
 $app-border-color: rgba(15, 23, 42, 0.05);
-$app-mobile-border-color: rgba(13, 148, 136, 0.35);
+$app-mobile-border-color: rgba(15, 118, 110, 0.35);
 
 $navbar-element-color: $app-on-primary-color;
 $footer-element-color: $app-on-primary-color;
@@ -33,7 +33,7 @@ $dark-text-secondary: #94a3b8;
 $dark-border-primary: rgba(255,255,255,0.08);
 $dark-border-secondary: rgba(255,255,255,0.12);
 $dark-border-hover: rgba(255,255,255,0.2);
-$dark-mobile-border: rgba(45, 212, 191, 0.45);
+$dark-mobile-border: rgba(77, 182, 172, 0.4);
 $dark-error: #fb7185;
 $dark-tab-background: #233535;
 $dark-input-bg: #233535;
@@ -79,20 +79,20 @@ $main-palette: (
 );
 
 $accent-palette: (
-  50: #f0fdfa,
-  100: #ccfbf1,
-  200: #99f6e4,
-  300: #5eead4,
-  400: #2dd4bf,
+  50: #e0f2f1,
+  100: #b2dfdb,
+  200: #80cbc4,
+  300: #4db6ac,
+  400: #26a69a,
   500: $app-accent-color,
   600: #0f766e,
   700: #115e59,
   800: #134e4a,
   900: #042f2e,
-  A100: #99f6e4,
-  A200: #2dd4bf,
-  A400: #14b8a6,
-  A700: #0d9488,
+  A100: #b2dfdb,
+  A200: #4db6ac,
+  A400: #26a69a,
+  A700: #0f766e,
   contrast: (500: $app-on-accent-color)
 );
 
@@ -148,15 +148,15 @@ $dark-theme: mat.m2-define-dark-theme((
   --separator-color: #{$app-text-secondary};
   --separator-line: #{$app-border-color};
   --mobile-card-border: #{$app-mobile-border-color};
-  --app-accent-selected-bg: rgba(13, 148, 136, 0.09);
+  --app-accent-selected-bg: rgba(15, 118, 110, 0.09);
   --app-accent-selected-border: var(--app-accent-color);
   --google-btn-bg: #{$app-surface-color};
   --google-btn-text: #1f2937;
   --google-btn-hover: #f8fafd;
   --google-btn-border: #dadce0;
-  --mesh-blob-1: rgba(45, 212, 191, 0.4);
+  --mesh-blob-1: rgba(77, 182, 172, 0.35);
   --mesh-blob-2: rgba(15, 95, 89, 0.6);
-  --mesh-blob-3: rgba(13, 148, 136, 0.3);
+  --mesh-blob-3: rgba(15, 118, 110, 0.3);
   --alert-warning-bg: #{$alert-warning-bg};
 }
 
@@ -183,6 +183,11 @@ $dark-theme: mat.m2-define-dark-theme((
   --mdc-switch-selected-hover-track-color: var(--app-accent-color);
   --mdc-switch-selected-focus-track-color: var(--app-accent-color);
   --mdc-switch-selected-pressed-track-color: var(--app-accent-color);
+  --mdc-switch-selected-handle-color: var(--app-accent-color);
+  --mdc-switch-selected-hover-handle-color: var(--app-accent-color);
+  --mdc-switch-selected-focus-handle-color: var(--app-accent-color);
+  --mdc-switch-selected-pressed-handle-color: var(--app-accent-color);
+  --mdc-switch-selected-icon-color: #{$app-on-accent-color};
 }
 
 :root {
@@ -479,14 +484,14 @@ mat-hint, mat-error { font-size: 0.85rem; }
   @include mat.all-component-colors($dark-theme);
 
   // CSS Variable Overrides
-  --app-accent-color: #2dd4bf;
+  --app-accent-color: #4db6ac;
   --app-surface-color: #{$dark-surface};
   --app-text-primary: #{$dark-text-primary};
   --app-text-secondary: #{$dark-text-secondary};
   --separator-color: #{$dark-text-secondary};
   --separator-line: #{$dark-border-primary};
   --mobile-card-border: #{$dark-mobile-border};
-  --app-accent-selected-bg: rgba(45, 212, 191, 0.16);
+  --app-accent-selected-bg: rgba(77, 182, 172, 0.14);
   --app-accent-selected-border: #{$dark-mobile-border};
   --google-btn-bg: #2a3b3b;
   --google-btn-text: #{$dark-text-primary};
