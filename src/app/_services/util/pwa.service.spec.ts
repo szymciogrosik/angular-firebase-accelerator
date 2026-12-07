@@ -1,12 +1,12 @@
 import {DOCUMENT} from '@angular/common';
 import {signal} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
-import {MatSnackBar} from '@angular/material/snack-bar';
 import {PwaService} from './pwa.service';
 import {PublicSettingsFacade} from '../../_database/settings/public-settings.facade';
 import {PublicSettings} from '../../_models/settings/public-settings';
 import {CustomTranslateService} from '../translate/custom-translate.service';
 import {DialogService} from './dialog.service';
+import {SnackbarService} from './snackbar.service';
 
 describe('PwaService', () => {
   let settingsSignal = signal<PublicSettings | null | undefined>(undefined);
@@ -26,9 +26,9 @@ describe('PwaService', () => {
           }
         },
         {
-          provide: MatSnackBar,
+          provide: SnackbarService,
           useValue: {
-            open: jasmine.createSpy('open')
+            openForeverSnackBar: jasmine.createSpy('openForeverSnackBar')
           }
         },
         {
