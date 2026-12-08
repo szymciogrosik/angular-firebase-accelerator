@@ -422,8 +422,26 @@ mat-hint, mat-error { font-size: 0.85rem; }
 }
 
 .mat-mdc-menu-panel,
-.mat-mdc-select-panel {
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel {
   border-radius: 16px !important;
+  overflow: hidden;
+
+  .mat-mdc-menu-item,
+  .mat-mdc-option {
+    --mat-menu-item-hover-state-layer-color: transparent;
+    --mat-menu-item-focus-state-layer-color: transparent;
+    --mat-option-hover-state-layer-color: transparent;
+    --mat-option-focus-state-layer-color: transparent;
+    --mat-option-selected-state-layer-color: transparent;
+
+    &:hover:not([disabled]),
+    &:focus:not([disabled]),
+    &.mat-mdc-option-active,
+    &.mdc-list-item--selected {
+      background-color: transparent !important;
+    }
+  }
 }
 
 .mat-mdc-snack-bar-container {
