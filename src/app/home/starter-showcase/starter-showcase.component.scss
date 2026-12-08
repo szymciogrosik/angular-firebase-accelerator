@@ -58,6 +58,7 @@
 
 .hero-btn-primary,
 .hero-btn-secondary {
+  flex: 1 1 200px;
   min-height: 44px;
   padding: 0 20px !important;
   font-weight: 600;
@@ -248,15 +249,43 @@
 }
 
 .feedback-btn {
+  flex: 1 1 200px;
   min-height: 44px;
   padding: 0 18px !important;
   font-weight: 600;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    line-height: 1;
+    overflow: visible;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
 }
 
 @media (max-width: 900px) {
   .hero-split,
   .comparison-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-cta-row,
+  .feedback-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-btn-primary,
+  .hero-btn-secondary,
+  .feedback-btn {
+    flex: none;
+    width: 100%;
   }
 }
 

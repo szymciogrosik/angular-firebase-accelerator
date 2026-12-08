@@ -1,16 +1,16 @@
-<mat-toolbar class="navbar-style navbar-home-page navbar-shadow" color="primary">
+<mat-toolbar #toolbarRef class="navbar-style navbar-home-page navbar-shadow" [class.is-compact]="isCompactMenu()" color="primary">
 
-  <button mat-button routerLink="{{ rp.SEP + rp.HOME }}" class="navbar-brand-btn">
-    <span class="navbar-brand-content">
+  <button #brandRef mat-button routerLink="{{ rp.SEP + rp.HOME }}" class="navbar-brand-btn">
+    <div class="navbar-brand-content">
       <img src="assets/brand-icon.svg?v=3" alt="" class="navbar-brand-icon" width="24" height="24">
       <span>{{ 'navbar.tab.applicationName' | translate }}</span>
-    </span>
+    </div>
   </button>
   <!--   This fills the remaining space of the current row-->
   <span class="fill-remaining-space"></span>
 
   <!-- Full menu navbar -->
-  <div class="full-menu">
+  <div #fullMenuRef class="full-menu" [attr.aria-hidden]="isCompactMenu() ? 'true' : null">
     <!-- Add new link here part 1/2 -->
     @if (isAdmin()) {
       <button mat-button class="navbar-button" (click)="navigateToAdminPanel()">

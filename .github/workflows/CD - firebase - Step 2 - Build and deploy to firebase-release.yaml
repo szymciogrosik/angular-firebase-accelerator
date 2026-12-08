@@ -60,3 +60,11 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ANGULAR_FIREBASE_ACCELERATOR }}
           channelId: live
           projectId: angular-firebase-accelerator
+
+      - name: 🔒 Deploy Firestore rules
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ANGULAR_FIREBASE_ACCELERATOR }}
+        run: |
+          echo "$FIREBASE_SA" > sa.json
+          GOOGLE_APPLICATION_CREDENTIALS=sa.json npx firebase-tools deploy --only firestore:rules --project angular-firebase-accelerator
+          rm -f sa.json

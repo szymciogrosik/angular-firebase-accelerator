@@ -1,0 +1,65 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper function to check if the caller is an admin
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        ('ADMIN_CORE_SETTINGS' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roles ||
+         'ADMIN_PAGE_ACCESS' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roles);
+    }
+
+    // Public settings (allowForRegistering, themes, etc.)
+    match /public_settings/{docId} {
+      // Anyone can read public settings (needed before login to check if registration is open)
+      allow read: if true;
+      // Only admins can alter application-wide settings
+      allow write: if isAdmin();
+    }
+
+    // Users collection
+    match /users/{userId} {
+      // Read:
+      // - Authenticated users can read their own document (by document path ID: userId == request.auth.uid)
+      // - Admins can read all users (needed for the Admin Panel)
+      allow read: if request.auth != null && (
+        userId == request.auth.uid ||
+        isAdmin()
+      );
+
+      // Create:
+      // - Authenticated users can create their own profile during registration (with empty roles, document ID matching their UID)
+      // - Admins can create user records directly
+      allow create: if request.auth != null && (
+        (userId == request.auth.uid && request.resource.data.roles.size() == 0) ||
+        isAdmin()
+      );
+
+      // Update:
+      // - Users can update their own personal info (name, dateOfBirth, photo), but CANNOT elevate their own roles or change isDeleted
+      // - Admins can update any user (including roles and status)
+      allow update: if request.auth != null && (
+        (
+          userId == request.auth.uid &&
+          request.resource.data.roles == resource.data.roles &&
+          request.resource.data.isDeleted == resource.data.isDeleted
+        ) ||
+        isAdmin()
+      );
+
+      // Delete:
+      // - Authenticated users can delete their own account record
+      // - Admins can delete any user record
+      allow delete: if request.auth != null && (
+        userId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+  }
+}

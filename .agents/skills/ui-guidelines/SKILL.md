@@ -83,10 +83,15 @@ The exact colors are defined and can be changed by the developer in `styles.scss
 - **Prevent Text Overflow:** ALWAYS assume that text (especially warning notes, banners, or long user-generated content) might be too long for mobile screens.
 - **Flexbox & Wraps:** When placing text inside a `display: flex;` container, always ensure it can wrap. Apply `word-break: break-word;` and `white-space: normal;` to `<span>` or text elements inside flex containers to prevent horizontal scrolling or cut-off text on phones.
 - **Card Width Overflow (100% vs Margins):** `mat-card` components have a global responsive margin (`margin: clamp(...)` in `styles.scss`). If you set `width: 100%` on a `mat-card`, it will exceed the viewport and get cut off on mobile devices. To fix this, always add `margin: 0 !important;` to the `mat-card` when forcing `width: 100%`, and use `padding` on the parent container instead.
+- **Responsive Equal-Width Action Button Rows (Desktop → Tablet → Mobile):** When placing multiple action buttons in a horizontal row (CTAs, form actions, toolbar button groups), use `display: flex; flex-wrap: wrap; gap: 12px;` on the container and `flex: 1 1 200px;` on each button so that:
+  - on **desktop**, all buttons share equal width and fill 100% of the row,
+  - on **tablets**, if e.g. 3 buttons no longer fit in one row, 2 share the first row equally (50%/50%) and the 3rd wraps to fill 100% of the next row,
+  - on **mobile (`< 768px`)**, all buttons stack vertically at `width: 100%` for easy thumb reach and visual consistency.
 
 ## 9. Angular Material Integration
 When using Angular Material components:
 - **Buttons (`mat-mdc-button`):** Must be rounded. The global `styles.scss` forces a `border-radius: 12px`. Do not override this to make them sharp.
+- **Icons (`mat-icon`) Inside Buttons & Compact Controls:** Angular Material sets `overflow: hidden` on `.mat-icon` and constrains button icons to a tight `1.125rem` box, which can clip icon glyphs at 100% browser zoom due to subpixel rounding. Always ensure `mat-icon` inside buttons or custom-sized icon containers uses `overflow: visible; display: inline-flex; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0;` and matching integer `font-size`, `width`, and `height` (e.g., `20px`).
 - **Form Actions:** Primary action buttons in forms (e.g. "Save", "Cancel", "Send reset link") must be identically sized. Use the `.app-action-button` class to enforce `width: 100%` and a consistent `48px` height.
 - **Inputs (`mat-form-field`):** Use the `appearance="outline"` style exclusively. The outlines should be subtle, with soft focus rings.
 - **Elevation:** Do not use `mat-elevation-z*` classes. They look outdated. Use our custom soft shadow classes.
@@ -137,6 +142,7 @@ Inspired by Apple's Human Interface Guidelines: consistent margins, a predictabl
 - **Pill badges above every heading** ("✨ New", "Powered by AI", "Premium") and eyebrow labels on every section.
 - **Vague, superlative copy:** "Supercharge your workflow", "Seamless", "Next-generation", "Unleash", "Elevate", "Blazing fast", "Monumental", "Revolutionary". Copy must be specific: say what the feature does, with real names, numbers and constraints.
 - **Fake metrics & fake social proof** ("10x faster", "99.9% uptime", "Trusted by 10,000+ teams") that are not real data.
+- **No Em-Dashes (`—`) in UI Copy:** Never use long typographic em-dashes (`—`) in headings, descriptions, dialogs, or labels, as they are a recognizable AI-generated text cliché. Use a regular hyphen (`-`), colon (`:`), or separate sentences instead.
 - **Overly long hero headings split with colored spans and em dashes**, accented single words in headings, ALL-CAPS eyebrow labels above every section, and text centered everywhere. Left-align body content; center only short headings/hero statements.
 - **Shadow + border + gradient + blur on the same element**, **cards nested inside cards** with competing borders, and **"status-chip soup"** (more than 1–2 badges/chips per card or table row). Pick one primary means of separation (here: the unified 1px border, see §1) and keep shadows subtle.
 - **Predictable staggered entrance animations** on every scroll or section load.
