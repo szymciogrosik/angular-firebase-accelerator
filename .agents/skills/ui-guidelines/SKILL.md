@@ -60,13 +60,13 @@ The exact colors are defined and can be changed by the developer in `styles.scss
 - **Hover States:** Buttons and interactive cards must have a transition.
   - Cards & Sub-elements: The unified border (`var(--app-primary-color)`) is already applied permanently at all times. On hover (on desktop), intensify the `box-shadow` (`0 15px 35px -5px rgba(0,0,0,0.12)`). **ABSOLUTELY NO BOUNCING**: do NOT use `translateY` or any position-shifting transforms on hover for cards.
 - **Active States:** Buttons scale down subtly (`transform: scale(0.98)`).
-- **Toggle Controls & Selected State Bolding Standard:**
-  - **All toggles, segmented switches, and interactive selectable items** (theme toggle: Jasny / Ciemny, language switcher: 🇵🇱 Polski / 🇬🇧 English, pipeline step nodes, stage tabs, `mat-button-toggle`, tab buttons) **MUST be styled identically when selected** to maintain visual consistency across the entire application:
-    1. **Bold Label Text:** `font-weight: 800 !important;` (standard bolding for the active label).
-    2. **Distinct Background Fill / Tint:** `background-color: var(--app-accent-selected-bg) !important;` (subtle brand tint in light/dark mode).
-    3. **Accent Highlight Border:** `border: 2px solid var(--app-accent-color) !important;`.
-    4. **Halo Drop Shadow:** `box-shadow: 0 0 0 1px var(--app-accent-color), 0 8px 20px -6px rgba(79, 70, 229, 0.25) !important;` (or dark mode accent equivalent).
-    5. **Accent-Themed Nested Icons & Text:** Colorize active icons and key labels (`color: var(--app-accent-color) !important;`).
+- **Toggle Controls & Selected State Standard:**
+  - **All toggles, segmented switches, tabs, and interactive selectable items** (theme toggle: Jasny / Ciemny, auth mode switch, showcase stage tabs, section navigation links in popovers and mobile bottom sheets) **MUST be styled identically when selected** — matching `.sheet-seg-btn.active` in `navbar.component.scss`:
+    1. **Bold Label Text:** `font-weight: 800 !important;`
+    2. **Subtle Background Tint:** `background-color: var(--app-accent-selected-bg) !important;`
+    3. **Clean Accent Border:** `border: 2px solid var(--app-accent-color) !important;`
+    4. **Accent-Themed Nested Icons & Text:** `color: var(--app-accent-color) !important;`
+    5. **NO Extra Halo / Outer Ring Shadows:** NEVER add `box-shadow: 0 0 0 1px var(--app-accent-color)` or drop-shadow halos on selected items — that visually doubles the border thickness and makes controls look clunky and heavy. Keep selection crisp, flat, and consistent across the entire app.
 
 ## 6. Loading States (Skeletons)
 - **No Disappearing Content:** When loading data (e.g. fetching user details or waiting for a server response), do not use spinning loaders (`mat-spinner`) or completely hide/re-render the container.

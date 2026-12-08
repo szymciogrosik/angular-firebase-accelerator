@@ -1,8 +1,9 @@
-name: CD - gh-pages - Step 2 - Build and deploy to gh-pages
+name: CD - gh-pages - Build and deploy to gh-pages
 
 on:
   push:
-    branches: [release/gh-pages]
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -12,7 +13,7 @@ jobs:
 
     steps:
       - name: 🚚 Get latest code (checkout repo)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Replace scss variable properties
         run: cp -f ${GITHUB_WORKSPACE}/src/environments/gh-pages/variables.scss ${GITHUB_WORKSPACE}/src/environments/variables.scss
@@ -33,7 +34,7 @@ jobs:
           sed -i "s/BUILD_VERSION_TEMPLATE/${BUILD_VERSION}/g" src/environments/gh-pages/environment.ts
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
 
       - name: Install dependencies
         env:
