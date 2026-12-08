@@ -1,0 +1,29 @@
+<div class="bento-roles-container">
+  @if (isLoading()) {
+    <div class="bento-roles-grid">
+      <app-skeleton height="120px"></app-skeleton>
+      <app-skeleton height="120px"></app-skeleton>
+    </div>
+  } @else {
+    @if (currentUserRoles().length === 0) {
+      <div class="empty-roles-state">
+        <mat-icon class="empty-icon" aria-hidden="true">verified_user</mat-icon>
+        <p>{{ 'profile.roles.empty' | translate }}</p>
+      </div>
+    } @else {
+      <div class="bento-roles-grid">
+        @for (role of currentUserRoles(); track role.value) {
+          <mat-card class="bento-role-card">
+            <mat-card-header>
+              <mat-card-title>{{ role.viewKey | translate }}</mat-card-title>
+              <mat-icon color="primary" class="role-icon" aria-hidden="true">admin_panel_settings</mat-icon>
+            </mat-card-header>
+            <mat-card-content>
+              <p class="role-desc">{{ role.viewKey + '.desc' | translate }}</p>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+    }
+  }
+</div>

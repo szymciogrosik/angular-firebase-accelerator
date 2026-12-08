@@ -97,4 +97,27 @@
       </div>
     </div>
   </mat-card>
+
+  <!-- 3. Interactive Notifications & Dialogs Preview -->
+  <mat-card class="bento-card feedback-card">
+    <div class="feedback-header">
+      <h2>{{ copy().feedbackTitle }}</h2>
+      <p>{{ copy().feedbackSubtitle }}</p>
+    </div>
+
+    <div class="feedback-actions">
+      <button type="button" mat-stroked-button class="feedback-btn" (click)="showDemoSnackbar()">
+        <mat-icon aria-hidden="true">notifications_active</mat-icon>
+        <span>{{ copy().btnSnackbar }}</span>
+      </button>
+      <button type="button" mat-stroked-button class="feedback-btn" (click)="showConfirmDialog()">
+        <mat-icon aria-hidden="true">check_circle_outline</mat-icon>
+        <span>{{ copy().btnConfirmDialog }}</span>
+      </button>
+      <button type="button" mat-stroked-button color="warn" class="feedback-btn" (click)="showWarningDialog()">
+        <mat-icon aria-hidden="true">warning_amber</mat-icon>
+        <span>{{ copy().btnWarnDialog }}</span>
+      </button>
+    </div>
+  </mat-card>
 </div>
