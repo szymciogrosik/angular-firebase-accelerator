@@ -100,7 +100,7 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
     snackbarMessage: 'Zmiany zostały zapisane pomyślnie.',
     confirmTitle: 'Potwierdź akcję',
     confirmMessage: 'Tak wygląda standardowe okno potwierdzenia używane w całej aplikacji.',
-    warnTitle: 'Uwaga — akcja nieodwracalna',
+    warnTitle: 'Uwaga: akcja nieodwracalna',
     warnMessage: 'Tak wygląda okno ostrzegawcze używane np. przy usuwaniu konta lub archiwizacji.',
     dialogConfirmBtn: 'Rozumiem',
     dialogCancelBtn: 'Anuluj'
@@ -156,7 +156,7 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
     snackbarMessage: 'Changes have been saved successfully.',
     confirmTitle: 'Confirm action',
     confirmMessage: 'This is the standard confirmation dialog used across the application.',
-    warnTitle: 'Warning — irreversible action',
+    warnTitle: 'Warning: irreversible action',
     warnMessage: 'This is the warning dialog used for destructive actions such as deleting an account.',
     dialogConfirmBtn: 'Got it',
     dialogCancelBtn: 'Cancel'

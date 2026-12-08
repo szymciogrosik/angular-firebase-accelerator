@@ -83,6 +83,7 @@ The exact colors are defined and can be changed by the developer in `styles.scss
 - **Prevent Text Overflow:** ALWAYS assume that text (especially warning notes, banners, or long user-generated content) might be too long for mobile screens.
 - **Flexbox & Wraps:** When placing text inside a `display: flex;` container, always ensure it can wrap. Apply `word-break: break-word;` and `white-space: normal;` to `<span>` or text elements inside flex containers to prevent horizontal scrolling or cut-off text on phones.
 - **Card Width Overflow (100% vs Margins):** `mat-card` components have a global responsive margin (`margin: clamp(...)` in `styles.scss`). If you set `width: 100%` on a `mat-card`, it will exceed the viewport and get cut off on mobile devices. To fix this, always add `margin: 0 !important;` to the `mat-card` when forcing `width: 100%`, and use `padding` on the parent container instead.
+- **Full-Width Action Buttons on Mobile (`< 768px`):** On small mobile screens, primary/secondary CTA buttons, form action buttons, and button groups MUST stack vertically and span `width: 100%` of their container for easy thumb reach and visual consistency across the entire application.
 
 ## 9. Angular Material Integration
 When using Angular Material components:
@@ -137,6 +138,7 @@ Inspired by Apple's Human Interface Guidelines: consistent margins, a predictabl
 - **Pill badges above every heading** ("✨ New", "Powered by AI", "Premium") and eyebrow labels on every section.
 - **Vague, superlative copy:** "Supercharge your workflow", "Seamless", "Next-generation", "Unleash", "Elevate", "Blazing fast", "Monumental", "Revolutionary". Copy must be specific: say what the feature does, with real names, numbers and constraints.
 - **Fake metrics & fake social proof** ("10x faster", "99.9% uptime", "Trusted by 10,000+ teams") that are not real data.
+- **No Em-Dashes (`—`) in UI Copy:** Never use long typographic em-dashes (`—`) in headings, descriptions, dialogs, or labels, as they are a recognizable AI-generated text cliché. Use a regular hyphen (`-`), colon (`:`), or separate sentences instead.
 - **Overly long hero headings split with colored spans and em dashes**, accented single words in headings, ALL-CAPS eyebrow labels above every section, and text centered everywhere. Left-align body content; center only short headings/hero statements.
 - **Shadow + border + gradient + blur on the same element**, **cards nested inside cards** with competing borders, and **"status-chip soup"** (more than 1–2 badges/chips per card or table row). Pick one primary means of separation (here: the unified 1px border, see §1) and keep shadows subtle.
 - **Predictable staggered entrance animations** on every scroll or section load.
