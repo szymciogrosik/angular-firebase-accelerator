@@ -18,7 +18,7 @@
 .section-nav-heading {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -47,6 +47,7 @@
   margin: 0;
   font-size: 1.25rem;
   font-weight: 700;
+  line-height: 1.25;
   letter-spacing: -0.015em;
   color: var(--app-text-primary);
 }

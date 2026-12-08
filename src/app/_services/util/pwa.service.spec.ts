@@ -186,4 +186,24 @@ describe('PwaService', () => {
       });
     }
   });
+
+  it('should show install button on desktop when beforeinstallprompt fires and hide it after appinstalled', () => {
+    settingsSignal.set({
+      id: 'general',
+      allowForRegistering: true,
+      allowForProfilePictureChange: true,
+      allowDarkMode: true,
+      allowPwa: true
+    });
+
+    const service = TestBed.inject(PwaService);
+    expect(service.canShowInstallButton()).toBeFalse();
+
+    const promptEvent = new Event('beforeinstallprompt');
+    window.dispatchEvent(promptEvent);
+    expect(service.canShowInstallButton()).toBeTrue();
+
+    window.dispatchEvent(new Event('appinstalled'));
+    expect(service.canShowInstallButton()).toBeFalse();
+  });
 });

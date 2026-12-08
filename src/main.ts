@@ -14,6 +14,7 @@ import {provideTranslateHttpLoader} from "@ngx-translate/http-loader";
 import {AssetsService} from "./app/_services/util/assets.service";
 import {provideLuxonDateAdapter} from '@angular/material-luxon-adapter';
 import {MatPaginatorIntl} from '@angular/material/paginator';
+import {MAT_DIALOG_DEFAULT_OPTIONS} from '@angular/material/dialog';
 import {CustomPaginatorIntl} from './app/_services/util/custom-paginator-intl.service';
 
 import {APP_CONFIG} from './app/app.config.token';
@@ -59,6 +60,7 @@ bootstrapApplication(AppComponent, {
     provideFirestore(() => getFirestore()),
     provideAnalytics(() => getAnalytics()),
     {provide: MatPaginatorIntl, useClass: CustomPaginatorIntl},
+    {provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: {restoreFocus: false}},
   ]
 }).catch(error => {
   console.error("Init failed: " + error)

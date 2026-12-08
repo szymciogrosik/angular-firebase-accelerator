@@ -8,21 +8,41 @@ button:focus {
   flex: 1 1 auto;
 }
 
-@media (max-width: 760px) {
-  .full-menu {
-    display: none;
-  }
-}
-
-@media (min-width: 761px) {
-  .short-menu {
-    display: none;
-  }
-}
-
 .navbar-style {
+  position: relative;
+  overflow: hidden;
   color: $navbar-element-color;
   font-size: $navbar-font-size;
+}
+
+.navbar-brand-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.full-menu {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.short-menu {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.navbar-style.is-compact {
+  .full-menu {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .short-menu {
+    display: flex;
+  }
 }
 
 .navbar-button-burger-menu {
@@ -37,12 +57,18 @@ button:focus {
   box-shadow: 0 3px 5px -1px #0003, 0 6px 10px #00000024, 0 1px 18px #0000001f;
 }
 
+.navbar-brand-btn,
+.navbar-button {
+  display: inline-flex;
+  align-items: center;
+}
+
 .navbar-button {
   margin-left: 5px;
 }
 
 .navbar-brand-content {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
 }
