@@ -14,10 +14,31 @@ Everytime when in the following README file occur
 
 ## Stack
 
-- Angular (latest CLI)
-- Firebase Authentication + Firestore
+- Angular (latest CLI, Zoneless, Standalone)
+- Firebase Authentication + Firestore (with multi-tab Offline Persistence)
 - Cloudinary (free image hosting & CDN optimization for profile pictures)
-- GitHub Actions (deploy to GH Pages and Firebase)
+- GitHub Actions (CI quality gates + deploy to GH Pages and Firebase)
+
+---
+
+## Architecture & Security Notes
+
+- **Route Guards (`src/app/_services/guard/`)**:
+  - `authenticatedGuard` — requires login and preserves `returnUrl` (validated to local paths only in `LoginComponent`).
+  - `guestGuard` — redirects already logged-in users away from `/login`.
+  - `emailVerifiedGuard` — optional guard that blocks routes when `requireEmailVerification` is enabled and the user's email is unverified.
+  - `adminPageGuard` & `adminRoleGuard([AccessRole...])` — role-based admin access (waits for auth initialization before deciding).
+- **Firestore Security Rules (`firestore.rules`)**:
+  - `ADMIN_PAGE_ACCESS` grants read-only access to the admin panel and users list; `ADMIN_CORE_SETTINGS` is required to edit `public_settings` or create/update/delete users.
+  - Self-registration checks `public_settings/general.allowForRegistering != false` and enforces `roles: []` and `isDeleted: false`.
+  - **Adding new editable profile fields**: update the `affectedKeys().hasOnly([...])` whitelist in `firestore.rules` or Firestore will reject user profile updates with `permission-denied`.
+- **Firebase Hosting Security Headers (`firebase.json`)**:
+  - Includes `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Content-Security-Policy` (CSP). When integrating new third-party APIs, fonts, or image CDNs, allowlist their domains in the CSP header.
+- **Privacy & Offline Support (`src/main.ts`)**:
+  - Firestore uses `persistentLocalCache` (`persistentMultipleTabManager`) for offline resilience.
+  - Firebase Analytics is initialized only when `cookie_consent` is present in `localStorage`.
+- **Component Styling (`src/styles/_variables.scss`)**:
+  - Never `@use "src/styles.scss"` inside component `.scss` files (it duplicates ~180 kB of global Material styles per component). Use CSS variables (`var(--...)`) or `@use "src/styles/_variables.scss" as *;`.
 
 ---
 
