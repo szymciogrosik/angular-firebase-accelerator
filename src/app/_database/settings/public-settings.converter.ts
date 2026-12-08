@@ -14,7 +14,9 @@ export const publicSettingsConverter: FirestoreDataConverter<PublicSettings> = {
       allowForRegistering: data['allowForRegistering'] ?? false,
       allowForProfilePictureChange: data['allowForProfilePictureChange'] ?? false,
       allowDarkMode: data['allowDarkMode'] ?? false,
-      allowPwa: data['allowPwa'] ?? false
+      allowPwa: data['allowPwa'] ?? false,
+      requireEmailVerification: data['requireEmailVerification'] ?? false,
+      maintenanceMode: data['maintenanceMode'] ?? false
     } as PublicSettings;
   }
 };

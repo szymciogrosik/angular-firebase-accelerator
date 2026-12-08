@@ -1,14 +1,16 @@
-import {enableProdMode, importProvidersFrom, provideZonelessChangeDetection} from '@angular/core';
+import {enableProdMode, ErrorHandler, provideZonelessChangeDetection} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
-import {provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
+import {provideHttpClient, withInterceptors} from '@angular/common/http';
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
+import {provideRouter, TitleStrategy, withInMemoryScrolling} from '@angular/router';
 import {initializeApp, provideFirebaseApp} from '@angular/fire/app';
-import {getAuth, provideAuth} from '@angular/fire/auth';
-import {getFirestore, provideFirestore} from '@angular/fire/firestore';
+import {connectAuthEmulator, getAuth, provideAuth} from '@angular/fire/auth';
+import {connectFirestoreEmulator, getFirestore, provideFirestore} from '@angular/fire/firestore';
 import {getAnalytics, provideAnalytics} from '@angular/fire/analytics';
+import {initializeAppCheck, provideAppCheck, ReCaptchaV3Provider} from '@angular/fire/app-check';
 import {provideTranslateService} from '@ngx-translate/core';
 import {AppComponent} from './app/app.component';
-import {routing} from './app/app-routing.module';
+import {appRoutes} from './app/app.routes';
 import {environment} from './environments/environment';
 import {provideTranslateHttpLoader} from "@ngx-translate/http-loader";
 import {AssetsService} from "./app/_services/util/assets.service";
@@ -16,8 +18,10 @@ import {provideLuxonDateAdapter} from '@angular/material-luxon-adapter';
 import {MatPaginatorIntl} from '@angular/material/paginator';
 import {MAT_DIALOG_DEFAULT_OPTIONS} from '@angular/material/dialog';
 import {CustomPaginatorIntl} from './app/_services/util/custom-paginator-intl.service';
-
 import {APP_CONFIG} from './app/app.config.token';
+import {GlobalErrorHandler} from './app/_services/error/global-error-handler';
+import {httpErrorInterceptor} from './app/_services/http/http-error.interceptor';
+import {LocalizedTitleStrategy} from './app/_services/util/localized-title.strategy';
 
 const CUSTOM_DATE_FORMATS = {
   parse: {
@@ -38,11 +42,28 @@ if (environment.production) {
   enableProdMode();
 }
 
+const envConfig = environment as typeof environment & {
+  useEmulators?: boolean;
+  appCheckSiteKey?: string;
+};
+
+const optionalProviders = envConfig.appCheckSiteKey
+  ? [
+      provideAppCheck(() =>
+        initializeAppCheck(undefined, {
+          provider: new ReCaptchaV3Provider(envConfig.appCheckSiteKey!),
+          isTokenAutoRefreshEnabled: true
+        })
+      )
+    ]
+  : [];
+
 bootstrapApplication(AppComponent, {
   providers: [
     provideZonelessChangeDetection(),
     provideAnimationsAsync(),
-    provideHttpClient(withInterceptorsFromDi()),
+    provideHttpClient(withInterceptors([httpErrorInterceptor])),
+    {provide: ErrorHandler, useClass: GlobalErrorHandler},
     {provide: APP_CONFIG, useValue: environment},
     provideTranslateService({
       loader: provideTranslateHttpLoader({
@@ -52,16 +73,36 @@ bootstrapApplication(AppComponent, {
       fallbackLang: `${environment.default_language}`,
       lang: `${environment.default_language}`
     }),
-    importProvidersFrom(routing),
+    provideRouter(
+      appRoutes,
+      withInMemoryScrolling({
+        scrollPositionRestoration: 'top',
+        anchorScrolling: 'enabled'
+      })
+    ),
+    {provide: TitleStrategy, useClass: LocalizedTitleStrategy},
     provideLuxonDateAdapter(CUSTOM_DATE_FORMATS),
 
     provideFirebaseApp(() => initializeApp(environment.firebase)),
-    provideAuth(() => getAuth()),
-    provideFirestore(() => getFirestore()),
+    provideAuth(() => {
+      const auth = getAuth();
+      if (envConfig.useEmulators) {
+        connectAuthEmulator(auth, 'http://127.0.0.1:9099', {disableWarnings: true});
+      }
+      return auth;
+    }),
+    provideFirestore(() => {
+      const firestore = getFirestore();
+      if (envConfig.useEmulators) {
+        connectFirestoreEmulator(firestore, '127.0.0.1', 8080);
+      }
+      return firestore;
+    }),
     provideAnalytics(() => getAnalytics()),
+    ...optionalProviders,
     {provide: MatPaginatorIntl, useClass: CustomPaginatorIntl},
     {provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: {restoreFocus: false}},
   ]
 }).catch(error => {
-  console.error("Init failed: " + error)
+  console.error("Init failed: " + error);
 });

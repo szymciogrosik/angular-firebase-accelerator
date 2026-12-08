@@ -28,13 +28,13 @@ describe('PwaService', () => {
         {
           provide: SnackbarService,
           useValue: {
-            openForeverSnackBar: jasmine.createSpy('openForeverSnackBar')
+            openForeverSnackBar: vi.fn()
           }
         },
         {
           provide: DialogService,
           useValue: {
-            openConfirmDialogWithData: jasmine.createSpy('openConfirmDialogWithData')
+            openConfirmDialogWithData: vi.fn()
           }
         },
         {
@@ -90,7 +90,7 @@ describe('PwaService', () => {
     const originalServiceWorker = navigator.serviceWorker;
     const mockSwContainer = {
       controller: null,
-      addEventListener: jasmine.createSpy('addEventListener').and.callFake((type: string, cb: (event: MessageEvent) => void) => {
+      addEventListener: vi.fn().mockImplementation((type: string, cb: (event: MessageEvent) => void) => {
         if (type === 'message') {
           messageListener = cb;
         }
@@ -102,16 +102,20 @@ describe('PwaService', () => {
     });
 
     try {
-      const postMessageSpy = jasmine.createSpy('postMessage');
+      const postMessageSpy = vi.fn();
       const mockRegistration = {
         active: {postMessage: postMessageSpy},
         waiting: null,
         installing: null,
-        addEventListener: jasmine.createSpy('addEventListener'),
-        update: jasmine.createSpy('update').and.returnValue(Promise.resolve())
+        addEventListener: vi.fn(),
+        update: vi.fn().mockReturnValue(Promise.resolve())
       } as unknown as ServiceWorkerRegistration;
 
-      (service as unknown as {watchForUpdates: (reg: ServiceWorkerRegistration) => void}).watchForUpdates(mockRegistration);
+      (
+        service as unknown as {
+          watchForUpdates: (reg: ServiceWorkerRegistration) => void;
+        }
+      ).watchForUpdates(mockRegistration);
 
       expect(postMessageSpy).toHaveBeenCalledWith({action: 'CHECK_FOR_UPDATES'});
       expect(messageListener).toBeDefined();
@@ -129,12 +133,12 @@ describe('PwaService', () => {
   });
 
   it('should periodically check for updates while visible and stop when PWA is disabled', () => {
-    jasmine.clock().install();
+    vi.useFakeTimers();
     const originalServiceWorker = navigator.serviceWorker;
     const mockSwContainer = {
       controller: null,
-      addEventListener: jasmine.createSpy('addEventListener'),
-      getRegistrations: jasmine.createSpy('getRegistrations').and.returnValue(Promise.resolve([]))
+      addEventListener: vi.fn(),
+      getRegistrations: vi.fn().mockReturnValue(Promise.resolve([]))
     };
     Object.defineProperty(navigator, 'serviceWorker', {
       value: mockSwContainer,
@@ -152,19 +156,23 @@ describe('PwaService', () => {
       const service = TestBed.inject(PwaService);
       TestBed.flushEffects();
 
-      const postMessageSpy = jasmine.createSpy('postMessage');
+      const postMessageSpy = vi.fn();
       const mockRegistration = {
         active: {postMessage: postMessageSpy},
         waiting: null,
         installing: null,
-        addEventListener: jasmine.createSpy('addEventListener'),
-        update: jasmine.createSpy('update').and.returnValue(Promise.resolve())
+        addEventListener: vi.fn(),
+        update: vi.fn().mockReturnValue(Promise.resolve())
       } as unknown as ServiceWorkerRegistration;
 
-      (service as unknown as {watchForUpdates: (reg: ServiceWorkerRegistration) => void}).watchForUpdates(mockRegistration);
+      (
+        service as unknown as {
+          watchForUpdates: (reg: ServiceWorkerRegistration) => void;
+        }
+      ).watchForUpdates(mockRegistration);
       expect(postMessageSpy).toHaveBeenCalledTimes(1);
 
-      jasmine.clock().tick(15 * 60 * 1000);
+      vi.advanceTimersByTime(15 * 60 * 1000);
       expect(postMessageSpy).toHaveBeenCalledTimes(2);
 
       settingsSignal.set({
@@ -176,10 +184,10 @@ describe('PwaService', () => {
       });
       TestBed.flushEffects();
 
-      jasmine.clock().tick(15 * 60 * 1000);
+      vi.advanceTimersByTime(15 * 60 * 1000);
       expect(postMessageSpy).toHaveBeenCalledTimes(2);
     } finally {
-      jasmine.clock().uninstall();
+      vi.useRealTimers();
       Object.defineProperty(navigator, 'serviceWorker', {
         value: originalServiceWorker,
         configurable: true
@@ -197,13 +205,13 @@ describe('PwaService', () => {
     });
 
     const service = TestBed.inject(PwaService);
-    expect(service.canShowInstallButton()).toBeFalse();
+    expect(service.canShowInstallButton()).toBe(false);
 
     const promptEvent = new Event('beforeinstallprompt');
     window.dispatchEvent(promptEvent);
-    expect(service.canShowInstallButton()).toBeTrue();
+    expect(service.canShowInstallButton()).toBe(true);
 
     window.dispatchEvent(new Event('appinstalled'));
-    expect(service.canShowInstallButton()).toBeFalse();
+    expect(service.canShowInstallButton()).toBe(false);
   });
 });

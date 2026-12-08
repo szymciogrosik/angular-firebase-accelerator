@@ -1,25 +1,25 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LoginComponent } from './login.component';
-import { AuthService } from '../_services/auth/auth.service';
-import { PublicSettingsFacade } from '../_database/settings/public-settings.facade';
-import { CustomTranslateService } from '../_services/translate/custom-translate.service';
-import { SnackbarService } from '../_services/util/snackbar.service';
-import { Router, ActivatedRoute, provideRouter } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-import { provideTranslateService } from '@ngx-translate/core';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { signal } from '@angular/core';
-import { of, Subject } from 'rxjs';
-import { FirebaseError } from '@angular/fire/app';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {LoginComponent} from './login.component';
+import {AuthService} from '../_services/auth/auth.service';
+import {PublicSettingsFacade} from '../_database/settings/public-settings.facade';
+import {CustomTranslateService} from '../_services/translate/custom-translate.service';
+import {SnackbarService} from '../_services/util/snackbar.service';
+import {Router, ActivatedRoute, provideRouter} from '@angular/router';
+import {MatDialog} from '@angular/material/dialog';
+import {provideTranslateService} from '@ngx-translate/core';
+import {NoopAnimationsModule} from '@angular/platform-browser/animations';
+import {signal} from '@angular/core';
+import {of, Subject} from 'rxjs';
+import {FirebaseError} from '@angular/fire/app';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
   let fixture: ComponentFixture<LoginComponent>;
   let mockAuthService: any;
   let mockPublicSettingsFacade: any;
-  let mockTranslateService: jasmine.SpyObj<CustomTranslateService>;
-  let mockSnackbarService: jasmine.SpyObj<SnackbarService>;
-  let mockRouter: jasmine.SpyObj<Router>;
+  let mockTranslateService: any;
+  let mockSnackbarService: any;
+  let mockRouter: any;
   let authErrorLogoutSubject: Subject<void>;
 
   beforeEach(async () => {
@@ -27,38 +27,46 @@ describe('LoginComponent', () => {
     mockAuthService = {
       isLoading: signal(false),
       isLoggedIn: signal(false),
+      currentUser: signal(null),
       getAuthErrorLogout: () => authErrorLogoutSubject.asObservable(),
-      loginWithEmailAndPassword: jasmine.createSpy('loginWithEmailAndPassword').and.returnValue(Promise.resolve()),
-      registerUserWithDetails: jasmine.createSpy('registerUserWithDetails').and.returnValue(Promise.resolve()),
-      loginWithGoogleSso: jasmine.createSpy('loginWithGoogleSso').and.returnValue(Promise.resolve())
+      loginWithEmailAndPassword: vi.fn().mockReturnValue(Promise.resolve()),
+      registerUserWithDetails: vi.fn().mockReturnValue(Promise.resolve()),
+      loginWithGoogleSso: vi.fn().mockReturnValue(Promise.resolve())
     };
 
     mockPublicSettingsFacade = {
       allowForRegistering: signal(true),
-      settings: signal({ allowForRegistering: true })
+      maintenanceMode: signal(false),
+      settings: signal({allowForRegistering: true})
     };
 
-    mockTranslateService = jasmine.createSpyObj('CustomTranslateService', ['get']);
-    mockTranslateService.get.and.callFake((key: string) => key);
+    mockTranslateService = {
+      get: vi.fn().mockName('CustomTranslateService.get')
+    };
+    mockTranslateService.get.mockImplementation((key: string) => key);
 
-    mockSnackbarService = jasmine.createSpyObj('SnackbarService', ['openLongSnackBar']);
-    mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+    mockSnackbarService = {
+      openLongSnackBar: vi.fn().mockName('SnackbarService.openLongSnackBar')
+    };
+    mockRouter = {
+      navigate: vi.fn().mockName('Router.navigate')
+    };
 
     await TestBed.configureTestingModule({
       imports: [LoginComponent, NoopAnimationsModule],
       providers: [
         provideRouter([]),
         provideTranslateService(),
-        { provide: AuthService, useValue: mockAuthService },
-        { provide: PublicSettingsFacade, useValue: mockPublicSettingsFacade },
-        { provide: CustomTranslateService, useValue: mockTranslateService },
-        { provide: SnackbarService, useValue: mockSnackbarService },
-        { provide: Router, useValue: mockRouter },
+        {provide: AuthService, useValue: mockAuthService},
+        {provide: PublicSettingsFacade, useValue: mockPublicSettingsFacade},
+        {provide: CustomTranslateService, useValue: mockTranslateService},
+        {provide: SnackbarService, useValue: mockSnackbarService},
+        {provide: Router, useValue: mockRouter},
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { queryParams: { returnUrl: '/admin' } } }
+          useValue: {snapshot: {queryParams: {returnUrl: '/admin'}}}
         },
-        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(false) }) } }
+        {provide: MatDialog, useValue: {open: () => ({afterClosed: () => of(false)})}}
       ]
     }).compileComponents();
 
@@ -74,23 +82,23 @@ describe('LoginComponent', () => {
   });
 
   it('should validate loginForm required fields', () => {
-    component.loginForm.setValue({ email: '', password: '' });
+    component.loginForm.setValue({email: '', password: ''});
     expect(component.loginForm.valid).toBe(false);
 
-    component.loginForm.setValue({ email: 'user@example.com', password: 'Password123!' });
+    component.loginForm.setValue({email: 'user@example.com', password: 'Password123!'});
     expect(component.loginForm.valid).toBe(true);
   });
 
   it('should submit login when loginForm is valid', async () => {
-    component.loginForm.setValue({ email: 'user@example.com', password: 'Password123!' });
+    component.loginForm.setValue({email: 'user@example.com', password: 'Password123!'});
     component.onSubmitLogin();
 
     expect(mockAuthService.loginWithEmailAndPassword).toHaveBeenCalledWith('user@example.com', 'Password123!');
   });
 
   it('should handle login failure and display snackbar', async () => {
-    mockAuthService.loginWithEmailAndPassword.and.returnValue(Promise.reject('Login failed'));
-    component.loginForm.setValue({ email: 'user@example.com', password: 'Password123!' });
+    mockAuthService.loginWithEmailAndPassword.mockReturnValue(Promise.reject('Login failed'));
+    component.loginForm.setValue({email: 'user@example.com', password: 'Password123!'});
 
     component.onSubmitLogin();
     await fixture.whenStable();
@@ -110,7 +118,7 @@ describe('LoginComponent', () => {
     });
     expect(component.registerForm.valid).toBe(false);
 
-    component.registerForm.patchValue({ acceptTerms: true });
+    component.registerForm.patchValue({acceptTerms: true});
     expect(component.registerForm.valid).toBe(true);
   });
 
@@ -134,7 +142,7 @@ describe('LoginComponent', () => {
 
   it('should handle registration failure for already used email', async () => {
     const error = new FirebaseError('auth/email-already-in-use', 'Email already in use');
-    mockAuthService.registerUserWithDetails.and.returnValue(Promise.reject(error));
+    mockAuthService.registerUserWithDetails.mockReturnValue(Promise.reject(error));
 
     component.registerForm.setValue({
       firstName: 'John',

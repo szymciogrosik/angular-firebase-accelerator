@@ -22,11 +22,14 @@ describe('SectionNavLayoutComponent', () => {
     fixture.componentRef.setInput('activeItemId', 'details');
     fixture.detectChanges();
 
-    const selectedSpy = jasmine.createSpy('itemSelected');
+    const selectedSpy = vi.fn();
     fixture.componentInstance.itemSelected.subscribe(selectedSpy);
 
     const internal = fixture.componentInstance as unknown as {
-      desktopPopoverOpen: {(): boolean; set: (v: boolean) => void};
+      desktopPopoverOpen: {
+        (): boolean;
+        set: (v: boolean) => void;
+      };
       mobileNavRendered: () => boolean;
       mobileNavOpen: () => boolean;
       openMobileNav: () => void;
@@ -35,12 +38,12 @@ describe('SectionNavLayoutComponent', () => {
 
     internal.desktopPopoverOpen.set(true);
     internal.openMobileNav();
-    expect(internal.mobileNavRendered()).toBeTrue();
+    expect(internal.mobileNavRendered()).toBe(true);
 
     internal.onSelectItem(sampleTree[1]);
     expect(selectedSpy).toHaveBeenCalledWith('roles');
-    expect(internal.desktopPopoverOpen()).toBeFalse();
-    expect(internal.mobileNavOpen()).toBeFalse();
+    expect(internal.desktopPopoverOpen()).toBe(false);
+    expect(internal.mobileNavOpen()).toBe(false);
   });
 
   it('should close mobile sheet when dragged down past threshold', () => {
@@ -50,17 +53,26 @@ describe('SectionNavLayoutComponent', () => {
     fixture.detectChanges();
 
     const internal = fixture.componentInstance as unknown as {
-      mobileNavOpen: {(): boolean; set: (v: boolean) => void};
+      mobileNavOpen: {
+        (): boolean;
+        set: (v: boolean) => void;
+      };
       onSheetPointerDown: (e: PointerEvent) => void;
       onSheetPointerMove: (e: PointerEvent) => void;
       onSheetPointerUp: () => void;
     };
 
     internal.mobileNavOpen.set(true);
-    internal.onSheetPointerDown({button: 0, pointerType: 'touch', clientY: 100, target: null, currentTarget: null} as unknown as PointerEvent);
+    internal.onSheetPointerDown({
+      button: 0,
+      pointerType: 'touch',
+      clientY: 100,
+      target: null,
+      currentTarget: null
+    } as unknown as PointerEvent);
     internal.onSheetPointerMove({clientY: 220} as unknown as PointerEvent);
     internal.onSheetPointerUp();
 
-    expect(internal.mobileNavOpen()).toBeFalse();
+    expect(internal.mobileNavOpen()).toBe(false);
   });
 });

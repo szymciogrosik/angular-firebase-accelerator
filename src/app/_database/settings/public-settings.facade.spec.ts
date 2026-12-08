@@ -1,12 +1,12 @@
-import { TestBed } from '@angular/core/testing';
-import { PublicSettingsFacade } from './public-settings.facade';
-import { PublicSettingsService } from './public-settings.service';
-import { of } from 'rxjs';
-import { PublicSettings } from '../../_models/settings/public-settings';
+import {TestBed} from '@angular/core/testing';
+import {PublicSettingsFacade} from './public-settings.facade';
+import {PublicSettingsService} from './public-settings.service';
+import {of} from 'rxjs';
+import {PublicSettings} from '../../_models/settings/public-settings';
 
 describe('PublicSettingsFacade', () => {
   let facade: PublicSettingsFacade;
-  let mockSettingsDb: jasmine.SpyObj<PublicSettingsService>;
+  let mockSettingsDb: any;
 
   const sampleSettings: PublicSettings = {
     id: 'general',
@@ -16,14 +16,15 @@ describe('PublicSettingsFacade', () => {
   };
 
   beforeEach(() => {
-    mockSettingsDb = jasmine.createSpyObj('PublicSettingsService', ['getDocument', 'update', 'setDocument']);
-    mockSettingsDb.getDocument.and.returnValue(of(sampleSettings));
+    mockSettingsDb = {
+      getDocument: vi.fn().mockName('PublicSettingsService.getDocument'),
+      update: vi.fn().mockName('PublicSettingsService.update'),
+      setDocument: vi.fn().mockName('PublicSettingsService.setDocument')
+    };
+    mockSettingsDb.getDocument.mockReturnValue(of(sampleSettings));
 
     TestBed.configureTestingModule({
-      providers: [
-        PublicSettingsFacade,
-        { provide: PublicSettingsService, useValue: mockSettingsDb }
-      ]
+      providers: [PublicSettingsFacade, {provide: PublicSettingsService, useValue: mockSettingsDb}]
     });
 
     facade = TestBed.inject(PublicSettingsFacade);
@@ -40,23 +41,23 @@ describe('PublicSettingsFacade', () => {
   });
 
   it('should update settings successfully', async () => {
-    mockSettingsDb.update.and.returnValue(Promise.resolve());
+    mockSettingsDb.update.mockReturnValue(Promise.resolve());
 
     await facade.saveSettings(sampleSettings);
     expect(mockSettingsDb.update).toHaveBeenCalledWith('general', sampleSettings);
   });
 
   it('should fallback to setDocument if document is not-found', async () => {
-    mockSettingsDb.update.and.returnValue(Promise.reject({ code: 'not-found' }));
-    mockSettingsDb.setDocument.and.returnValue(Promise.resolve());
+    mockSettingsDb.update.mockReturnValue(Promise.reject({code: 'not-found'}));
+    mockSettingsDb.setDocument.mockReturnValue(Promise.resolve());
 
     await facade.saveSettings(sampleSettings);
     expect(mockSettingsDb.setDocument).toHaveBeenCalledWith('general', sampleSettings);
   });
 
   it('should rethrow any other errors', async () => {
-    mockSettingsDb.update.and.returnValue(Promise.reject({ code: 'permission-denied' }));
+    mockSettingsDb.update.mockReturnValue(Promise.reject({code: 'permission-denied'}));
 
-    await expectAsync(facade.saveSettings(sampleSettings)).toBeRejectedWith({ code: 'permission-denied' });
+    await expect(facade.saveSettings(sampleSettings)).rejects.toEqual({code: 'permission-denied'});
   });
 });

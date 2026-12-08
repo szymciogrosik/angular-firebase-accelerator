@@ -5,6 +5,18 @@
   "theme.light": "Light theme",
   "theme.dark": "Dark theme",
   "page.title": "Angular accelerator app",
+  "page.titles.status": "Status | Angular accelerator app",
+  "page.titles.login": "Sign in | Angular accelerator app",
+  "page.titles.admin": "Admin panel | Angular accelerator app",
+  "page.titles.adminUsers": "Users | Angular accelerator app",
+  "page.titles.adminSettings": "Settings | Angular accelerator app",
+  "page.titles.profile": "Profile | Angular accelerator app",
+  "page.titles.profileRoles": "Roles | Angular accelerator app",
+  "page.titles.privacy": "Privacy policy | Angular accelerator app",
+  "page.titles.terms": "Terms of service | Angular accelerator app",
+  "page.titles.cookies": "Cookie policy | Angular accelerator app",
+  "page.titles.accessDenied": "Access denied | Angular accelerator app",
+  "page.titles.notFound": "Page not found | Angular accelerator app",
   "datePicker.formatHint": "MM-DD-YYYY",
   "datePicker.chooseDate": "Select date",
   "datePicker.chooseDateAndTime": "Provide date and time",
@@ -138,6 +150,8 @@
   "admin.panel.settings.public.allowForProfilePictureChange": "Allow changing profile picture",
   "admin.panel.settings.public.allowDarkMode": "Allow dark mode",
   "admin.panel.settings.public.allowPwa": "Allow app installation (PWA)",
+  "admin.panel.settings.public.requireEmailVerification": "Require email verification banner",
+  "admin.panel.settings.public.maintenanceMode": "Maintenance mode (admins only)",
   "pwa.updateAvailable": "A new version of the app is available.",
   "pwa.reload": "Reload",
   "pwa.install": "Install",
@@ -173,32 +187,25 @@
   "admin.panel.table.paginator.lastPageLabel": "Last page",
   "admin.panel.table.paginator.of": "of",
   "admin.panel.table.noData": "No data",
-
   "footer.legal.privacy": "Privacy Policy",
   "footer.legal.terms": "Terms of Service",
   "footer.legal.cookies": "Cookie Policy",
-
   "cookie.banner.message": "We use necessary cookies and localStorage for the service to work. By using the service, you accept their use. More information:",
   "cookie.banner.privacyLink": "Privacy Policy",
   "cookie.banner.and": "and",
   "cookie.banner.cookieLink": "Cookie Policy",
   "cookie.banner.accept": "I understand and accept",
-
   "login.accept.terms": "I accept the",
   "login.accept.terms.termsLink": "Terms of Service",
   "login.accept.terms.and": "and",
   "login.accept.terms.privacyLink": "Privacy Policy",
   "login.accept.terms.error": "You must accept the Terms of Service to register",
-
   "legal.lastUpdated": "Last updated: October 18, 2026",
   "legal.backHome": "Back to home",
-
   "home.title": "Dummy title!",
   "home.subtitle": "Dummy subtitle!",
   "home.content": "Dummy card content.",
-
   "footer.copyrights": "© Szymon Gross 2026",
-
   "privacy.title": "Privacy Policy",
   "privacy.s1.title": "1. Data Controller",
   "privacy.s1.p1": "The controller of your personal data is <strong>Szymon Gross</strong>, an individual operating this website (hereinafter: \"Service\"). Contact: <a href=\"mailto:codefromheaven.dev@gmail.com\">codefromheaven.dev@gmail.com</a>",
@@ -235,7 +242,6 @@
   "privacy.s7.link": "Cookie Policy",
   "privacy.s8.title": "8. Changes to this Privacy Policy",
   "privacy.s8.p1": "We will notify you of any changes by updating the date at the top of this page. Continued use of the Service after changes means acceptance of them.",
-
   "terms.title": "Terms of Service",
   "terms.s1.title": "1. General Provisions",
   "terms.s1.p1": "These Terms of Service govern the use of the Service available at <strong>starter.codefromheaven.dev</strong> (hereinafter: \"Service\"), operated by <strong>Szymon Gross</strong> (hereinafter: \"Administrator\"). Contact: <a href=\"mailto:codefromheaven.dev@gmail.com\">codefromheaven.dev@gmail.com</a>",
@@ -273,7 +279,6 @@
   "terms.s8.p1": "Any complaints regarding the operation of the Service may be sent to: <a href=\"mailto:codefromheaven.dev@gmail.com\">codefromheaven.dev@gmail.com</a>. We will process complaints within 14 days.",
   "terms.s9.title": "9. Contact",
   "terms.s9.p1": "For matters related to these Terms, please contact: <a href=\"mailto:codefromheaven.dev@gmail.com\">codefromheaven.dev@gmail.com</a>",
-
   "cookies.title": "Cookie Policy",
   "cookies.s1.title": "1. What are cookies and localStorage?",
   "cookies.s1.p1": "Cookies are small text files saved on your device by the browser. <strong>localStorage</strong> is a mechanism for storing data directly in the browser without an expiry date. Both mechanisms are used exclusively for technical purposes necessary for the Service to function.",
@@ -300,5 +305,49 @@
   "cookies.s4.title": "4. How to manage cookies in your browser",
   "cookies.s4.p1": "You can block or delete cookies at any time in your browser settings. Please note that blocking essential cookies may prevent logging in and using the Service. Instructions for popular browsers:",
   "cookies.s5.title": "5. Contact",
-  "cookies.s5.p1": "For cookie-related matters: <a href=\"mailto:codefromheaven.dev@gmail.com\">codefromheaven.dev@gmail.com</a>"
+  "cookies.s5.p1": "For cookie-related matters: <a href=\"mailto:codefromheaven.dev@gmail.com\">codefromheaven.dev@gmail.com</a>",
+  "network": {
+    "offlineBanner": "You are currently offline. Some features may be unavailable.",
+    "dismissOfflineBanner": "Dismiss offline notification"
+  },
+  "maintenance": {
+    "title": "Scheduled Maintenance",
+    "message": "We are currently performing scheduled maintenance. Please check back shortly.",
+    "adminLogin": "Administrator login"
+  },
+  "reauth": {
+    "title": "Confirm your identity",
+    "description": "For your security, please re-authenticate before continuing.",
+    "passwordLabel": "Current password",
+    "confirmButton": "Confirm",
+    "googleButton": "Continue with Google",
+    "error": {
+      "wrongPassword": "Incorrect password. Please try again.",
+      "generic": "Re-authentication failed. Please try again."
+    }
+  },
+  "auth": {
+    "emailVerification": {
+      "banner": "Please verify your email address to unlock all features.",
+      "resend": "Resend email",
+      "sent": "Verification email sent!",
+      "error": "Could not send verification email. Please try again later."
+    }
+  },
+  "error": {
+    "unexpected": "An unexpected error occurred. Please try again.",
+    "network": "Network error. Please check your internet connection.",
+    "server": "Server error. Please try again later.",
+    "backHome": "Back to home",
+    "goBack": "Go back",
+    "notFound": {
+      "title": "Page not found",
+      "message": "The page you are looking for does not exist or has been moved.",
+      "requestedPath": "Requested path"
+    },
+    "accessDenied": {
+      "title": "Access denied",
+      "message": "You do not have permission to view this page."
+    }
+  }
 }

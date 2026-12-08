@@ -1,18 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PublicSettingsComponent } from './public-settings.component';
-import { PublicSettingsFacade } from '../../../../_database/settings/public-settings.facade';
-import { SnackbarService } from '../../../../_services/util/snackbar.service';
-import { CustomTranslateService } from '../../../../_services/translate/custom-translate.service';
-import { provideTranslateService } from '@ngx-translate/core';
-import { provideZonelessChangeDetection, signal } from '@angular/core';
-import { PublicSettings } from '../../../../_models/settings/public-settings';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {PublicSettingsComponent} from './public-settings.component';
+import {PublicSettingsFacade} from '../../../../_database/settings/public-settings.facade';
+import {SnackbarService} from '../../../../_services/util/snackbar.service';
+import {CustomTranslateService} from '../../../../_services/translate/custom-translate.service';
+import {provideTranslateService} from '@ngx-translate/core';
+import {provideZonelessChangeDetection, signal} from '@angular/core';
+import {PublicSettings} from '../../../../_models/settings/public-settings';
 
 describe('PublicSettingsComponent', () => {
   let component: PublicSettingsComponent;
   let fixture: ComponentFixture<PublicSettingsComponent>;
   let mockFacade: any;
-  let mockSnackbarService: jasmine.SpyObj<SnackbarService>;
-  let mockTranslateService: jasmine.SpyObj<CustomTranslateService>;
+  let mockSnackbarService: any;
+  let mockTranslateService: any;
   const settingsSignal = signal<PublicSettings | undefined | null>(undefined);
 
   beforeEach(async () => {
@@ -25,21 +25,26 @@ describe('PublicSettingsComponent', () => {
 
     mockFacade = {
       settings: settingsSignal,
-      saveSettings: jasmine.createSpy('saveSettings').and.resolveTo()
+      saveSettings: vi.fn().mockResolvedValue(undefined)
     };
 
-    mockSnackbarService = jasmine.createSpyObj('SnackbarService', ['openSnackBar', 'openLongSnackBar']);
-    mockTranslateService = jasmine.createSpyObj('CustomTranslateService', ['get']);
-    mockTranslateService.get.and.callFake((k: string) => k);
+    mockSnackbarService = {
+      openSnackBar: vi.fn().mockName('SnackbarService.openSnackBar'),
+      openLongSnackBar: vi.fn().mockName('SnackbarService.openLongSnackBar')
+    };
+    mockTranslateService = {
+      get: vi.fn().mockName('CustomTranslateService.get')
+    };
+    mockTranslateService.get.mockImplementation((k: string) => k);
 
     await TestBed.configureTestingModule({
       imports: [PublicSettingsComponent],
       providers: [
         provideTranslateService(),
         provideZonelessChangeDetection(),
-        { provide: PublicSettingsFacade, useValue: mockFacade },
-        { provide: SnackbarService, useValue: mockSnackbarService },
-        { provide: CustomTranslateService, useValue: mockTranslateService }
+        {provide: PublicSettingsFacade, useValue: mockFacade},
+        {provide: SnackbarService, useValue: mockSnackbarService},
+        {provide: CustomTranslateService, useValue: mockTranslateService}
       ]
     }).compileComponents();
 
@@ -69,13 +74,15 @@ describe('PublicSettingsComponent', () => {
       allowForRegistering: false,
       allowForProfilePictureChange: true,
       allowDarkMode: false,
-      allowPwa: false
+      allowPwa: false,
+      requireEmailVerification: false,
+      maintenanceMode: false
     });
     expect(mockSnackbarService.openSnackBar).toHaveBeenCalled();
   });
 
   it('should handle save error and display error snackbar', async () => {
-    mockFacade.saveSettings.and.rejectWith(new Error('Network error'));
+    mockFacade.saveSettings.mockRejectedValue(new Error('Network error'));
 
     await component.saveSettings();
 

@@ -1,25 +1,24 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UserFormComponent } from './user-form.component';
-import { CustomTranslateService } from '../../_services/translate/custom-translate.service';
-import { provideTranslateService } from '@ngx-translate/core';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { AccessRole } from '../../_models/user/access-role';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {UserFormComponent} from './user-form.component';
+import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
+import {provideTranslateService} from '@ngx-translate/core';
+import {NoopAnimationsModule} from '@angular/platform-browser/animations';
+import {AccessRole} from '../../_models/user/access-role';
 
 describe('UserFormComponent', () => {
   let component: UserFormComponent;
   let fixture: ComponentFixture<UserFormComponent>;
-  let mockTranslateService: jasmine.SpyObj<CustomTranslateService>;
+  let mockTranslateService: any;
 
   beforeEach(async () => {
-    mockTranslateService = jasmine.createSpyObj('CustomTranslateService', ['get']);
-    mockTranslateService.get.and.callFake((key: string) => key);
+    mockTranslateService = {
+      get: vi.fn().mockName('CustomTranslateService.get')
+    };
+    mockTranslateService.get.mockImplementation((key: string) => key);
 
     await TestBed.configureTestingModule({
       imports: [UserFormComponent, NoopAnimationsModule],
-      providers: [
-        provideTranslateService(),
-        { provide: CustomTranslateService, useValue: mockTranslateService }
-      ]
+      providers: [provideTranslateService(), {provide: CustomTranslateService, useValue: mockTranslateService}]
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserFormComponent);
@@ -49,7 +48,7 @@ describe('UserFormComponent', () => {
   });
 
   it('should trim email and emit formSubmit when form is valid', () => {
-    spyOn(component.formSubmit, 'emit');
+    vi.spyOn(component.formSubmit, 'emit');
 
     component.userForm.patchValue({
       email: 'test@example.com',
@@ -62,16 +61,18 @@ describe('UserFormComponent', () => {
 
     component.submitForm();
 
-    expect(component.formSubmit.emit).toHaveBeenCalledWith(jasmine.objectContaining({
-      email: 'test@example.com',
-      firstName: 'Jan',
-      lastName: 'Kowalski',
-      roles: [AccessRole.ADMIN_PAGE_ACCESS]
-    }));
+    expect(component.formSubmit.emit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'test@example.com',
+        firstName: 'Jan',
+        lastName: 'Kowalski',
+        roles: [AccessRole.ADMIN_PAGE_ACCESS]
+      })
+    );
   });
 
   it('should not emit formSubmit if form is invalid', () => {
-    spyOn(component.formSubmit, 'emit');
+    vi.spyOn(component.formSubmit, 'emit');
 
     component.userForm.patchValue({
       email: '',

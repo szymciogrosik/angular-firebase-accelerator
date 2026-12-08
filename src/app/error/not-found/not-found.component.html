@@ -1,0 +1,13 @@
+<div class="app-page-container">
+  <mat-card class="app-card-medium not-found-card">
+    <div class="not-found-inner">
+      <img src="assets/brand-icon.svg" alt="" class="brand-logo" aria-hidden="true" />
+      <h1 class="error-title">{{ 'error.notFound.title' | translate }}</h1>
+      <p class="error-message">{{ 'error.notFound.message' | translate }}</p>
+      <a routerLink="/" class="home-link">
+        <span>{{ 'error.backHome' | translate }}</span>
+        <span class="chevron" aria-hidden="true">&#8250;</span>
+      </a>
+    </div>
+  </mat-card>
+</div>

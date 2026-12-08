@@ -1,4 +1,4 @@
-import {Injectable, effect, inject} from '@angular/core';
+import {DestroyRef, Injectable, effect, inject} from '@angular/core';
 import {BehaviorSubject} from 'rxjs';
 import {PublicSettingsFacade} from '../../_database/settings/public-settings.facade';
 
@@ -16,10 +16,23 @@ export class ThemeService {
   public isDarkTheme$ = this.isDarkTheme.asObservable();
 
   private facade = inject(PublicSettingsFacade);
+  private destroyRef = inject(DestroyRef);
 
   constructor() {
     // Always start in light mode immediately
     this.applyTheme(false);
+
+    const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (mediaQuery?.addEventListener) {
+      const listener = (event: MediaQueryListEvent) => {
+        if (this.allowDarkMode.value && localStorage.getItem(this.THEME_KEY) === null) {
+          this.isDarkTheme.next(event.matches);
+          this.applyTheme(event.matches);
+        }
+      };
+      mediaQuery.addEventListener('change', listener);
+      this.destroyRef.onDestroy(() => mediaQuery.removeEventListener('change', listener));
+    }
 
     effect(() => {
       const settings = this.facade.settings();
@@ -29,7 +42,9 @@ export class ThemeService {
 
         if (allow) {
           const savedTheme = localStorage.getItem(this.THEME_KEY);
-          const isDark = savedTheme !== null ? JSON.parse(savedTheme) : false;
+          const isDark = savedTheme !== null
+            ? JSON.parse(savedTheme)
+            : (window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false);
           this.isDarkTheme.next(isDark);
           this.applyTheme(isDark);
         } else {

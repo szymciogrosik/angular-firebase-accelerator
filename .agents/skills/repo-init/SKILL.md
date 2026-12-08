@@ -17,6 +17,7 @@ Before editing any files, ask the user for the following details (group them int
    - **Application Name** (display name & slug, e.g. `My Awesome App` / `my-awesome-app`)
    - **GitHub Repository** (`owner/repo-name`, e.g. `szymciogrosik/my-awesome-app`)
    - **Firebase Project ID / Hosting Domain** (from Firebase Console, e.g. `my-awesome-app-12345`)
+   - **Production Base URL** *(for SEO `robots.txt` & `sitemap.xml`)* — e.g. `https://myapp.com` (defaults to `https://<FIREBASE_PROJECT_ID>.web.app` if no custom domain)
    - **GitHub Service Account Secret Name** *(optional if `firebase init` hasn't been run yet)* — e.g. `FIREBASE_SERVICE_ACCOUNT_MY_AWESOME_APP_12345`
 
 2. **Firebase Web Config** *(from Firebase Console → Project Settings → General → Your apps → Web)*
@@ -59,6 +60,7 @@ Once the user provides the details, perform the following updates systematically
   - `package.json` (`name`, build scripts if they reference the repo name)
   - `angular.json` (project name / output paths if needed — be careful not to break `firebase.json` `public` path `./docs/browser/`)
   - `src/index.html` (`<title>` and meta tags)
+  - `src/robots.txt` and `src/sitemap.xml` (replace `https://starter.codefromheaven.dev` with the project's `<PRODUCTION_BASE_URL>`)
   - `README.md` (title, Live links to GitHub Pages and Firebase Hosting, `APPLICATION_NAME` / `REPO_NAME` notes)
 
 ### 4. Environment Files

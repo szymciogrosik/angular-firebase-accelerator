@@ -16,6 +16,7 @@ import {DialogService} from '../../_services/util/dialog.service';
 import {DialogType} from '../../_models/dialog/dialog-type';
 import {StorageService} from '../../_services/storage/storage.service';
 import {ChangePasswordDialogComponent} from '../change-password-dialog/change-password-dialog.component';
+import {ReauthenticateDialogComponent} from '../reauthenticate-dialog/reauthenticate-dialog.component';
 import {ImageCropperData, ImageCropperDialogComponent} from '../image-cropper-dialog/image-cropper-dialog.component';
 import {ImagePreviewData, ImagePreviewDialogComponent} from '../image-preview-dialog/image-preview-dialog.component';
 
@@ -167,7 +168,20 @@ export class ProfileDetailsComponent {
 
     try {
       this.isLoading.set(true);
-      const result = await this.authService.deleteCurrentUserAccount();
+      let result = await this.authService.deleteCurrentUserAccount();
+      if (result === 'requires-recent-login') {
+        this.isLoading.set(false);
+        const reauthRef = this.dialog.open(ReauthenticateDialogComponent, {
+          width: '450px'
+        });
+        const reauthenticated = await firstValueFrom(reauthRef.afterClosed());
+        if (!reauthenticated) {
+          return;
+        }
+        this.isLoading.set(true);
+        result = await this.authService.deleteCurrentUserAccount();
+      }
+
       if (result === 'deleted') {
         this.snackbarService.openSnackBar(this.translateService.get('profile.deleteAccount.success'));
       } else if (result === 'requires-recent-login') {

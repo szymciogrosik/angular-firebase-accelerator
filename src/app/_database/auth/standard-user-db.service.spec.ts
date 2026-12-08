@@ -1,13 +1,13 @@
-import { TestBed } from '@angular/core/testing';
-import { StandardUserDbService } from './standard-user-db.service';
-import { UserDbService } from './user-db-service.service';
-import { of, firstValueFrom } from 'rxjs';
-import { CustomUser } from '../../_models/user/custom-user';
-import { AccessRole } from '../../_models/user/access-role';
+import {TestBed} from '@angular/core/testing';
+import {StandardUserDbService} from './standard-user-db.service';
+import {UserDbService} from './user-db-service.service';
+import {of, firstValueFrom} from 'rxjs';
+import {CustomUser} from '../../_models/user/custom-user';
+import {AccessRole} from '../../_models/user/access-role';
 
 describe('StandardUserDbService', () => {
   let service: StandardUserDbService;
-  let mockUserDbService: jasmine.SpyObj<UserDbService>;
+  let mockUserDbService: any;
 
   const mockUser: CustomUser = {
     id: 'uid123',
@@ -20,13 +20,13 @@ describe('StandardUserDbService', () => {
   };
 
   beforeEach(() => {
-    mockUserDbService = jasmine.createSpyObj('UserDbService', ['getUser', 'create']);
+    mockUserDbService = {
+      getUser: vi.fn().mockName('UserDbService.getUser'),
+      create: vi.fn().mockName('UserDbService.create')
+    };
 
     TestBed.configureTestingModule({
-      providers: [
-        StandardUserDbService,
-        { provide: UserDbService, useValue: mockUserDbService }
-      ]
+      providers: [StandardUserDbService, {provide: UserDbService, useValue: mockUserDbService}]
     });
 
     service = TestBed.inject(StandardUserDbService);
@@ -37,7 +37,7 @@ describe('StandardUserDbService', () => {
   });
 
   it('should watch user and emit CustomUser when found', async () => {
-    mockUserDbService.getUser.and.returnValue(of(mockUser));
+    mockUserDbService.getUser.mockReturnValue(of(mockUser));
 
     const emitted = await firstValueFrom(service.watchUser('uid123'));
     expect(mockUserDbService.getUser).toHaveBeenCalledWith('uid123');
@@ -45,7 +45,7 @@ describe('StandardUserDbService', () => {
   });
 
   it('should watch user and map undefined to null when not found', async () => {
-    mockUserDbService.getUser.and.returnValue(of(undefined));
+    mockUserDbService.getUser.mockReturnValue(of(undefined));
 
     const emitted = await firstValueFrom(service.watchUser('nonexistent_uid'));
     expect(mockUserDbService.getUser).toHaveBeenCalledWith('nonexistent_uid');
@@ -53,7 +53,7 @@ describe('StandardUserDbService', () => {
   });
 
   it('should delegate create call to UserDbService', async () => {
-    mockUserDbService.create.and.returnValue(Promise.resolve());
+    mockUserDbService.create.mockReturnValue(Promise.resolve());
 
     await service.create(mockUser);
     expect(mockUserDbService.create).toHaveBeenCalledWith(mockUser);

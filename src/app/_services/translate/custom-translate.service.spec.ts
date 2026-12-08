@@ -1,15 +1,15 @@
-import { TestBed } from '@angular/core/testing';
-import { CustomTranslateService } from './custom-translate.service';
-import { TranslateService } from '@ngx-translate/core';
-import { APP_CONFIG } from '../../app.config.token';
-import { DateAdapter } from '@angular/material/core';
-import { of } from 'rxjs';
-import { LanguageEnum } from './language-enum';
+import {TestBed} from '@angular/core/testing';
+import {CustomTranslateService} from './custom-translate.service';
+import {TranslateService} from '@ngx-translate/core';
+import {APP_CONFIG} from '../../app.config.token';
+import {DateAdapter} from '@angular/material/core';
+import {of} from 'rxjs';
+import {LanguageEnum} from './language-enum';
 
 describe('CustomTranslateService', () => {
   let service: CustomTranslateService;
-  let mockTranslateService: jasmine.SpyObj<TranslateService>;
-  let mockDateAdapter: jasmine.SpyObj<DateAdapter<any>>;
+  let mockTranslateService: any;
+  let mockDateAdapter: any;
 
   const mockAppConfig = {
     selected_language_key: 'app_selected_lang',
@@ -17,15 +17,21 @@ describe('CustomTranslateService', () => {
   };
 
   beforeEach(() => {
-    mockTranslateService = jasmine.createSpyObj('TranslateService', ['use', 'instant', 'get']);
-    mockDateAdapter = jasmine.createSpyObj('DateAdapter', ['setLocale']);
+    mockTranslateService = {
+      use: vi.fn().mockName('TranslateService.use'),
+      instant: vi.fn().mockName('TranslateService.instant'),
+      get: vi.fn().mockName('TranslateService.get')
+    };
+    mockDateAdapter = {
+      setLocale: vi.fn().mockName('DateAdapter.setLocale')
+    };
 
     TestBed.configureTestingModule({
       providers: [
         CustomTranslateService,
-        { provide: APP_CONFIG, useValue: mockAppConfig },
-        { provide: TranslateService, useValue: mockTranslateService },
-        { provide: DateAdapter, useValue: mockDateAdapter }
+        {provide: APP_CONFIG, useValue: mockAppConfig},
+        {provide: TranslateService, useValue: mockTranslateService},
+        {provide: DateAdapter, useValue: mockDateAdapter}
       ]
     });
 
@@ -42,14 +48,14 @@ describe('CustomTranslateService', () => {
   });
 
   it('should return instant translation from get()', () => {
-    mockTranslateService.instant.and.returnValue('Translated Text');
+    mockTranslateService.instant.mockReturnValue('Translated Text');
     const result = service.get('test.key');
     expect(mockTranslateService.instant).toHaveBeenCalledWith('test.key');
     expect(result).toBe('Translated Text');
   });
 
   it('should return translation promise from getPromise()', async () => {
-    mockTranslateService.get.and.returnValue(of('Promise Translated'));
+    mockTranslateService.get.mockReturnValue(of('Promise Translated'));
     const result = await service.getPromise('test.promiseKey');
     expect(mockTranslateService.get).toHaveBeenCalledWith('test.promiseKey');
     expect(result).toBe('Promise Translated');
@@ -64,8 +70,6 @@ describe('CustomTranslateService', () => {
   });
 
   it('should throw error for unsupported language', () => {
-    expect(() => service.setLanguage('unsupported_lang')).toThrowError(
-      "Language 'unsupported_lang' is not supported"
-    );
+    expect(() => service.setLanguage('unsupported_lang')).toThrowError("Language 'unsupported_lang' is not supported");
   });
 });

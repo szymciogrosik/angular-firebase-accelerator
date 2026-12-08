@@ -1,24 +1,28 @@
-import { TestBed } from '@angular/core/testing';
-import { DialogService } from './dialog.service';
-import { MatDialog } from '@angular/material/dialog';
-import { CustomTranslateService } from '../translate/custom-translate.service';
-import { DialogComponent } from '../../_shared-components/dialog/dialog.component';
+import {TestBed} from '@angular/core/testing';
+import {DialogService} from './dialog.service';
+import {MatDialog} from '@angular/material/dialog';
+import {CustomTranslateService} from '../translate/custom-translate.service';
+import {DialogComponent} from '../../_shared-components/dialog/dialog.component';
 
 describe('DialogService', () => {
   let service: DialogService;
-  let mockDialog: jasmine.SpyObj<MatDialog>;
-  let mockTranslateService: jasmine.SpyObj<CustomTranslateService>;
+  let mockDialog: any;
+  let mockTranslateService: any;
 
   beforeEach(() => {
-    mockDialog = jasmine.createSpyObj('MatDialog', ['open']);
-    mockTranslateService = jasmine.createSpyObj('CustomTranslateService', ['get']);
-    mockTranslateService.get.and.callFake((k: string) => `translated_${k}`);
+    mockDialog = {
+      open: vi.fn().mockName('MatDialog.open')
+    };
+    mockTranslateService = {
+      get: vi.fn().mockName('CustomTranslateService.get')
+    };
+    mockTranslateService.get.mockImplementation((k: string) => `translated_${k}`);
 
     TestBed.configureTestingModule({
       providers: [
         DialogService,
-        { provide: MatDialog, useValue: mockDialog },
-        { provide: CustomTranslateService, useValue: mockTranslateService }
+        {provide: MatDialog, useValue: mockDialog},
+        {provide: CustomTranslateService, useValue: mockTranslateService}
       ]
     });
 
@@ -34,9 +38,9 @@ describe('DialogService', () => {
 
     expect(mockDialog.open).toHaveBeenCalledWith(
       DialogComponent,
-      jasmine.objectContaining({
+      expect.objectContaining({
         disableClose: true,
-        data: jasmine.objectContaining({
+        data: expect.objectContaining({
           message: 'translated_my.warning.key',
           title: 'translated_admin.panel.settings.warning.popupWarning'
         })
@@ -57,7 +61,7 @@ describe('DialogService', () => {
 
     expect(mockDialog.open).toHaveBeenCalledWith(
       DialogComponent,
-      jasmine.objectContaining({
+      expect.objectContaining({
         disableClose: true,
         data: customData
       })

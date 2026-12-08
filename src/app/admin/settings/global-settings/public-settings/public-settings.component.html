@@ -40,6 +40,22 @@
             <app-skeleton width="60px" height="14px" borderRadius="10px" style="margin-left: 15px;"></app-skeleton>
           }
         </div>
+        <div style="display: flex; align-items: center; width: 100%;">
+          <mat-slide-toggle formControlName="requireEmailVerification" color="accent" (change)="saveSettings()">
+            {{ 'admin.panel.settings.public.requireEmailVerification' | translate }}
+          </mat-slide-toggle>
+          @if (saving()) {
+            <app-skeleton width="60px" height="14px" borderRadius="10px" style="margin-left: 15px;"></app-skeleton>
+          }
+        </div>
+        <div style="display: flex; align-items: center; width: 100%;">
+          <mat-slide-toggle formControlName="maintenanceMode" color="accent" (change)="saveSettings()">
+            {{ 'admin.panel.settings.public.maintenanceMode' | translate }}
+          </mat-slide-toggle>
+          @if (saving()) {
+            <app-skeleton width="60px" height="14px" borderRadius="10px" style="margin-left: 15px;"></app-skeleton>
+          }
+        </div>
       </div>
     </form>
   }

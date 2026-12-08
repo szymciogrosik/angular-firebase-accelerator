@@ -6,22 +6,19 @@ Every time you modify existing code, add new features, refactor components/servi
 2. **Error paths**: Handling failed promises, HTTP/Firebase network failures, thrown errors, and validation rejections.
 3. **Edge cases**: Empty strings, `null`, `undefined`, boundary numeric values, special characters, whitespace, unauthorized access, and unexpected inputs.
 
-**Never finish a task without running `npm run test:ci` and ensuring 100% of tests pass.**
+**Never finish a task without running `npm run check:all` (ESLint + Vitest + Build) and ensuring 100% of checks pass.**
 
 ---
 
 ## Testing Principles in this Repository
 
-### 1. Zoneless Angular Architecture
-- This application uses `provideZonelessChangeDetection()`.
-- **DO NOT** use `fakeAsync()` or `tick()` from `@angular/core/testing` because `zone.js/testing` is intentionally absent.
-- For timer or async delays, use Jasmine clocks:
-  ```typescript
-  jasmine.clock().install();
-  // trigger action
-  jasmine.clock().tick(1000);
-  jasmine.clock().uninstall();
-  ```
+### 1. Zoneless Angular + Vitest Architecture
+- This application uses `provideZonelessChangeDetection()` and **Vitest** (`@angular/build:unit-test`).
+- **DO NOT** use Jasmine APIs (`jasmine.createSpyObj`, `jasmine.clock()`, `expectAsync`, `.toBeTrue()`, `.toBeFalse()`) or `fakeAsync()` / `tick()`.
+- Use Vitest APIs instead:
+  - Mocks & spies: `vi.fn()`, `vi.spyOn(obj, 'method')`
+  - Timers: `vi.useFakeTimers()`, `vi.setSystemTime(...)`, `vi.advanceTimersByTime(...)`, `vi.useRealTimers()`
+  - Async rejections: `await expect(promise).rejects.toThrow(...)`
 - Trigger change detection explicitly when testing DOM updates: `fixture.detectChanges()`.
 
 ### 2. Angular Signals & Facades
@@ -31,9 +28,9 @@ Every time you modify existing code, add new features, refactor components/servi
   ```
 
 ### 3. Mocking Dependencies
-- Always mock Firebase services (`Auth`, `Firestore`, `Storage`) and routing (`Router`, `ActivatedRoute`) using Jasmine spies or spy objects:
+- Mock Firebase services (`Auth`, `Firestore`, `Storage`) and routing (`Router`, `ActivatedRoute`) with plain objects + `vi.fn()`:
   ```typescript
-  const authMock = jasmine.createSpyObj('Auth', ['signOut']);
+  const authMock = { signOut: vi.fn().mockResolvedValue(undefined) };
   TestBed.configureTestingModule({
     providers: [
       { provide: Auth, useValue: authMock },
@@ -41,11 +38,15 @@ Every time you modify existing code, add new features, refactor components/servi
     ]
   });
   ```
-- For `@ngx-translate/core`, provide `provideTranslateService()`.
+- For `@ngx-translate/core`, provide `provideTranslateService()` and import `TranslatePipe` (not `TranslateModule`) in standalone components.
 
-### 4. Continuous Integration Verification
+### 4. Firestore Rules & E2E Tests
+- Whenever you add or modify collections in `firestore.rules`, add corresponding tests in `firestore-rules-tests/firestore.rules.spec.ts` (`npm run test:rules`).
+- For critical user journeys, add Playwright E2E tests in `e2e/` (`npm run e2e`, which auto-starts Firebase Emulators and seeds default users via `scripts/seed-emulators.mjs`).
+
+### 5. Continuous Integration Verification
 - Always execute:
   ```bash
-  npm run test:ci
+  npm run check:all
   ```
-- Tests must exit with code 0 and 0 failures. The CI pipeline (`.github/workflows/ci-pr-tests.yaml`) strictly blocks merging into `main`, `release/firebase`, or `release/gh-pages` if any test fails.
+- ESLint (`npm run lint`), Vitest (`npm run test:ci`), and `npm run build` must exit with code 0 and 0 failures. The CI pipeline (`.github/workflows/ci-pr-tests.yaml`) blocks merging into `main` if lint or unit tests fail.

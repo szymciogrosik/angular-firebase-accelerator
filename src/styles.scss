@@ -739,3 +739,8 @@ input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
   display: none !important;
 }
+
+.dialog-temporarily-hidden {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

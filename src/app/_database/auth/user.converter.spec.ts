@@ -1,7 +1,7 @@
-import { userConverter } from './user.converter';
-import { CustomUser } from '../../_models/user/custom-user';
-import { AccessRole } from '../../_models/user/access-role';
-import { QueryDocumentSnapshot } from '@angular/fire/firestore';
+import {userConverter} from './user.converter';
+import {CustomUser} from '../../_models/user/custom-user';
+import {AccessRole} from '../../_models/user/access-role';
+import {QueryDocumentSnapshot} from '@angular/fire/firestore';
 
 describe('userConverter', () => {
   describe('toFirestore', () => {
@@ -32,7 +32,7 @@ describe('userConverter', () => {
     it('should map snapshot.id to both id and uid as single source of truth', () => {
       const mockSnapshot = {
         id: 'user_auth_uid_999',
-        data: jasmine.createSpy('data').and.returnValue({
+        data: vi.fn().mockReturnValue({
           email: 'jane@example.com',
           firstName: 'Jane',
           lastName: 'Doe',
@@ -55,7 +55,7 @@ describe('userConverter', () => {
     it('should provide default values when snapshot fields are missing', () => {
       const mockSnapshot = {
         id: 'minimal_user_id',
-        data: jasmine.createSpy('data').and.returnValue({})
+        data: vi.fn().mockReturnValue({})
       } as unknown as QueryDocumentSnapshot;
 
       const result = userConverter.fromFirestore(mockSnapshot, {});

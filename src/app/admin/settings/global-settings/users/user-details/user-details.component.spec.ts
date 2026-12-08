@@ -1,55 +1,69 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UserDetailsComponent } from './user-details.component';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { UserDetailsPopupData } from '../../../../../_models/dialog/user-details/user-details-popup-data';
-import { UserDetailsType } from '../../../../../_models/dialog/user-details/user-details-type';
-import { CustomTranslateService } from '../../../../../_services/translate/custom-translate.service';
-import { AuthService } from '../../../../../_services/auth/auth.service';
-import { SnackbarService } from '../../../../../_services/util/snackbar.service';
-import { DialogService } from '../../../../../_services/util/dialog.service';
-import { provideTranslateService } from '@ngx-translate/core';
-import { provideZonelessChangeDetection } from '@angular/core';
-import { of } from 'rxjs';
-import { AccessRole } from '../../../../../_models/user/access-role';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {UserDetailsComponent} from './user-details.component';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {UserDetailsPopupData} from '../../../../../_models/dialog/user-details/user-details-popup-data';
+import {UserDetailsType} from '../../../../../_models/dialog/user-details/user-details-type';
+import {CustomTranslateService} from '../../../../../_services/translate/custom-translate.service';
+import {AuthService} from '../../../../../_services/auth/auth.service';
+import {SnackbarService} from '../../../../../_services/util/snackbar.service';
+import {DialogService} from '../../../../../_services/util/dialog.service';
+import {provideTranslateService} from '@ngx-translate/core';
+import {provideZonelessChangeDetection} from '@angular/core';
+import {of} from 'rxjs';
+import {AccessRole} from '../../../../../_models/user/access-role';
 
 describe('UserDetailsComponent', () => {
   let component: UserDetailsComponent;
   let fixture: ComponentFixture<UserDetailsComponent>;
-  let mockDialogRef: jasmine.SpyObj<MatDialogRef<UserDetailsComponent>>;
-  let mockAuthService: jasmine.SpyObj<AuthService>;
-  let mockSnackbarService: jasmine.SpyObj<SnackbarService>;
-  let mockDialogService: jasmine.SpyObj<DialogService>;
-  let mockTranslateService: jasmine.SpyObj<CustomTranslateService>;
+  let mockDialogRef: any;
+  let mockAuthService: any;
+  let mockSnackbarService: any;
+  let mockDialogService: any;
+  let mockTranslateService: any;
 
-  const mockData = new UserDetailsPopupData({
-    id: 'user123',
-    uid: 'user123',
-    email: 'test@example.com',
-    firstName: 'Jan',
-    lastName: 'Kowalski',
-    roles: [AccessRole.ADMIN_PAGE_ACCESS],
-    isDeleted: false
-  }, UserDetailsType.UPDATE);
+  const mockData = new UserDetailsPopupData(
+    {
+      id: 'user123',
+      uid: 'user123',
+      email: 'test@example.com',
+      firstName: 'Jan',
+      lastName: 'Kowalski',
+      roles: [AccessRole.ADMIN_PAGE_ACCESS],
+      isDeleted: false
+    },
+    UserDetailsType.UPDATE
+  );
 
   beforeEach(async () => {
-    mockDialogRef = jasmine.createSpyObj('MatDialogRef', ['close']);
-    mockAuthService = jasmine.createSpyObj('AuthService', ['sendPasswordResetLink']);
-    mockSnackbarService = jasmine.createSpyObj('SnackbarService', ['openSnackBar', 'openLongSnackBar']);
-    mockDialogService = jasmine.createSpyObj('DialogService', ['openConfirmDialogWithData']);
-    mockTranslateService = jasmine.createSpyObj('CustomTranslateService', ['get']);
-    mockTranslateService.get.and.callFake((k: string) => k);
+    mockDialogRef = {
+      close: vi.fn().mockName('MatDialogRef.close')
+    };
+    mockAuthService = {
+      sendPasswordResetLink: vi.fn().mockName('AuthService.sendPasswordResetLink')
+    };
+    mockSnackbarService = {
+      openSnackBar: vi.fn().mockName('SnackbarService.openSnackBar'),
+      openLongSnackBar: vi.fn().mockName('SnackbarService.openLongSnackBar')
+    };
+    mockDialogService = {
+      openConfirmDialogWithData: vi.fn().mockName('DialogService.openConfirmDialogWithData')
+    };
+    mockTranslateService = {
+      get: vi.fn().mockName('CustomTranslateService.get')
+    };
+    mockTranslateService.get.mockImplementation((k: string) => k);
 
     await TestBed.configureTestingModule({
       imports: [UserDetailsComponent],
       providers: [
         provideTranslateService(),
         provideZonelessChangeDetection(),
-        { provide: MatDialogRef, useValue: mockDialogRef },
-        { provide: MAT_DIALOG_DATA, useValue: mockData },
-        { provide: AuthService, useValue: mockAuthService },
-        { provide: SnackbarService, useValue: mockSnackbarService },
-        { provide: DialogService, useValue: mockDialogService },
-        { provide: CustomTranslateService, useValue: mockTranslateService }
+        {provide: MatDialogRef, useValue: mockDialogRef},
+        {provide: MAT_DIALOG_DATA, useValue: mockData},
+        {provide: AuthService, useValue: mockAuthService},
+        {provide: SnackbarService, useValue: mockSnackbarService},
+        {provide: DialogService, useValue: mockDialogService},
+        {provide: CustomTranslateService, useValue: mockTranslateService}
       ]
     }).compileComponents();
 
@@ -68,7 +82,7 @@ describe('UserDetailsComponent', () => {
   });
 
   it('should close dialog with payload on form submit', () => {
-    const payload = { email: 'updated@example.com', firstName: 'Jan' };
+    const payload = {email: 'updated@example.com', firstName: 'Jan'};
     (component as any).onFormSubmit(payload);
     expect(mockDialogRef.close).toHaveBeenCalledWith(payload);
   });
@@ -77,8 +91,8 @@ describe('UserDetailsComponent', () => {
     const dialogRefMock = {
       afterClosed: () => of(true)
     };
-    mockDialogService.openConfirmDialogWithData.and.returnValue(dialogRefMock as any);
-    mockAuthService.sendPasswordResetLink.and.resolveTo();
+    mockDialogService.openConfirmDialogWithData.mockReturnValue(dialogRefMock as any);
+    mockAuthService.sendPasswordResetLink.mockResolvedValue();
 
     await (component as any).onSendResetEmail();
 
@@ -90,7 +104,7 @@ describe('UserDetailsComponent', () => {
     const dialogRefMock = {
       afterClosed: () => of(false)
     };
-    mockDialogService.openConfirmDialogWithData.and.returnValue(dialogRefMock as any);
+    mockDialogService.openConfirmDialogWithData.mockReturnValue(dialogRefMock as any);
 
     await (component as any).onSendResetEmail();
 

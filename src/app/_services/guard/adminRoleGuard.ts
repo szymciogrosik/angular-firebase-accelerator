@@ -18,8 +18,7 @@ export function adminRoleGuard(roles: AccessRole[]): CanActivateFn {
         if (results.some(Boolean)) {
           return true;
         }
-        router.navigate([RedirectionEnum.HOME]);
-        return false;
+        return router.createUrlTree([RedirectionEnum.ACCESS_DENIED]);
       })
     );
   };

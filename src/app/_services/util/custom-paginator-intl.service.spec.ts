@@ -1,16 +1,18 @@
-import { TestBed } from '@angular/core/testing';
-import { CustomPaginatorIntl } from './custom-paginator-intl.service';
-import { CustomTranslateService } from '../translate/custom-translate.service';
-import { TranslateService, provideTranslateService } from '@ngx-translate/core';
-import { provideZonelessChangeDetection } from '@angular/core';
+import {TestBed} from '@angular/core/testing';
+import {CustomPaginatorIntl} from './custom-paginator-intl.service';
+import {CustomTranslateService} from '../translate/custom-translate.service';
+import {TranslateService, provideTranslateService} from '@ngx-translate/core';
+import {provideZonelessChangeDetection} from '@angular/core';
 
 describe('CustomPaginatorIntl', () => {
   let paginatorIntl: CustomPaginatorIntl;
-  let mockCustomTranslateService: jasmine.SpyObj<CustomTranslateService>;
+  let mockCustomTranslateService: any;
 
   beforeEach(() => {
-    mockCustomTranslateService = jasmine.createSpyObj('CustomTranslateService', ['get']);
-    mockCustomTranslateService.get.and.callFake((key: string) => {
+    mockCustomTranslateService = {
+      get: vi.fn().mockName('CustomTranslateService.get')
+    };
+    mockCustomTranslateService.get.mockImplementation((key: string) => {
       const dict: Record<string, string> = {
         'admin.panel.table.paginator.itemsPerPageLabel': 'Pozycji na stronę:',
         'admin.panel.table.paginator.nextPageLabel': 'Następna strona',
@@ -27,7 +29,7 @@ describe('CustomPaginatorIntl', () => {
         CustomPaginatorIntl,
         provideTranslateService(),
         provideZonelessChangeDetection(),
-        { provide: CustomTranslateService, useValue: mockCustomTranslateService }
+        {provide: CustomTranslateService, useValue: mockCustomTranslateService}
       ]
     });
 
@@ -63,7 +65,7 @@ describe('CustomPaginatorIntl', () => {
     });
 
     it('should fallback to "of" if translation returns empty', () => {
-      mockCustomTranslateService.get.and.returnValue('');
+      mockCustomTranslateService.get.mockReturnValue('');
       expect(paginatorIntl.getRangeLabel(0, 10, 5)).toBe('1 - 5 of 5');
     });
   });

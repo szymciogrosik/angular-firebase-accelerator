@@ -31,11 +31,30 @@ npm install
 ng serve
 # open http://localhost:4200
 
-# run tests (interactive watch mode)
+# run tests (interactive watch mode - Vitest)
 npm test
 
-# run tests once headlessly with coverage
-npm run test:ci
+# run lint + unit tests with coverage + build
+npm run check:all
+
+# first-time setup for Playwright E2E browsers (run once per machine)
+npx playwright install chromium
+
+# run E2E tests (auto-starts Auth & Firestore emulators + seeds default users)
+npm run e2e
+
+# run Firestore security rules unit tests (requires Firebase CLI + Java)
+npm run test:rules
+
+# run everything (lint + unit tests + build + rules tests + E2E)
+npm run check:full
+
+# local development with Firebase Emulators (without touching production)
+# Terminal 1:
+npm run emulators
+# Terminal 2:
+npm run seed:emulators
+npm run start:emulator
 ```
 
 ---

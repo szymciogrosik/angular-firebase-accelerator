@@ -27,14 +27,14 @@
             "assets": [
               "src/favicon.ico",
               "src/manifest.webmanifest",
+              "src/robots.txt",
+              "src/sitemap.xml",
               "src/assets"
             ],
             "styles": [
               "src/styles.scss"
             ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.min.js"
-            ],
+            "scripts": [],
             "browser": "src/main.ts",
             "stylePreprocessorOptions": {
               "includePaths": [
@@ -114,6 +114,18 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
+            },
+            "emulator": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/emulator/environment.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "local"
@@ -132,6 +144,9 @@
             },
             "local": {
               "buildTarget": "angular-firebase-accelerator:build:local"
+            },
+            "emulator": {
+              "buildTarget": "angular-firebase-accelerator:build:emulator"
             }
           },
           "defaultConfiguration": "local"
@@ -144,23 +159,11 @@
           }
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "karmaConfig": "karma.conf.js",
-            "polyfills": [],
             "tsConfig": "tsconfig.spec.json",
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              "src/favicon.ico",
-              "src/manifest.webmanifest",
-              "src/assets"
-            ],
-            "styles": [
-              "src/styles.scss"
-            ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.min.js"
-            ]
+            "buildTarget": ":build:local",
+            "runner": "vitest"
           }
         }
       }

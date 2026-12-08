@@ -1,0 +1,97 @@
+.not-found-card {
+  width: 100%;
+  margin: 0 !important;
+  border: 1px solid var(--app-primary-color) !important;
+  background-color: var(--app-surface-color);
+}
+
+.not-found-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(32px, 6vw, 64px) clamp(16px, 4vw, 32px);
+  gap: 16px;
+}
+
+.brand-logo {
+  width: clamp(64px, 10vw, 88px);
+  height: clamp(64px, 10vw, 88px);
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+
+.error-title {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--app-text-primary);
+  word-break: break-word;
+}
+
+.error-message {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(0.95rem, 1.5vw, 1.0625rem);
+  line-height: 1.6;
+  color: var(--app-text-secondary);
+  word-break: break-word;
+}
+
+.home-link {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--app-accent-color);
+  text-decoration: none;
+  border-radius: 8px;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-accent-color);
+    outline-offset: 2px;
+  }
+
+  .chevron {
+    font-size: 1.25em;
+    line-height: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  :host {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 100%;
+  }
+
+  .app-page-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .not-found-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .not-found-inner {
+    flex: 1;
+    justify-content: center;
+  }
+}

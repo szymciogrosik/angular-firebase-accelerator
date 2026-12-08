@@ -1,22 +1,41 @@
-import {ChangeDetectionStrategy, Component, inject, ViewChild, ElementRef, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {CustomTranslateService} from './_services/translate/custom-translate.service';
 import {FooterComponent} from './footer/footer.component';
 import {NavbarComponent} from './navbar/navbar.component';
-import {Title} from '@angular/platform-browser';
-import {RouterModule, Router, NavigationEnd} from '@angular/router';
+import {Router, RouterModule, NavigationEnd} from '@angular/router';
 import {APP_CONFIG} from './app.config.token';
 import {MatDatepickerIntl} from '@angular/material/datepicker';
 import {CustomDatepickerIntl} from './_services/util/custom-datepicker-intl.service';
 import {filter} from 'rxjs/operators';
 import {CookieConsentComponent} from './_shared-components/cookie-consent/cookie-consent.component';
 import {PwaService} from './_services/util/pwa.service';
+import {OfflineBannerComponent} from './_shared-components/offline-banner/offline-banner.component';
+import {MaintenanceComponent} from './maintenance/maintenance.component';
+import {PublicSettingsFacade} from './_database/settings/public-settings.facade';
+import {AuthService} from './_services/auth/auth.service';
+import {AccessRole} from './_models/user/access-role';
+import {RedirectionEnum} from '../utils/redirection.enum';
+import {SnackbarService} from './_services/util/snackbar.service';
+import {TranslatePipe} from '@ngx-translate/core';
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: true,
-  imports: [FooterComponent, NavbarComponent, RouterModule, CookieConsentComponent],
+  imports: [
+    FooterComponent,
+    NavbarComponent,
+    RouterModule,
+    CookieConsentComponent,
+    OfflineBannerComponent,
+    MaintenanceComponent,
+    TranslatePipe,
+    MatButtonModule,
+    MatIconModule
+  ],
   providers: [
     {provide: MatDatepickerIntl, useClass: CustomDatepickerIntl}
   ],
@@ -24,31 +43,78 @@ import {PwaService} from './_services/util/pwa.service';
 })
 export class AppComponent implements OnInit {
   private readonly translateService = inject(CustomTranslateService);
-  private readonly titleService = inject(Title);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly router = inject(Router);
   private readonly pwaService = inject(PwaService);
+  private readonly publicSettings = inject(PublicSettingsFacade);
+  private readonly authService = inject(AuthService);
+  private readonly snackbarService = inject(SnackbarService);
 
   @ViewChild('scrollContainer') scrollContainer!: ElementRef;
+
+  private readonly currentUrl = signal<string>(this.router.url);
+  public readonly resendingVerification = signal<boolean>(false);
+
+  public readonly isAdmin = computed(() => {
+    const roles = this.authService.currentUser()?.roles ?? [];
+    return roles.includes(AccessRole.ADMIN_PAGE_ACCESS) || roles.includes(AccessRole.ADMIN_CORE_SETTINGS);
+  });
+
+  public readonly showMaintenanceScreen = computed(() => {
+    if (!this.publicSettings.maintenanceMode()) {
+      return false;
+    }
+    if (this.isAdmin()) {
+      return false;
+    }
+    const url = this.currentUrl();
+    return !url.startsWith(`/${RedirectionEnum.LOGIN}`);
+  });
+
+  public readonly isMaintenanceLoginMode = computed(() => {
+    return (
+      this.publicSettings.maintenanceMode() &&
+      !this.isAdmin() &&
+      this.currentUrl().startsWith(`/${RedirectionEnum.LOGIN}`)
+    );
+  });
+
+  public readonly showEmailVerificationBanner = computed(() => {
+    return (
+      this.authService.isLoggedIn() &&
+      this.publicSettings.requireEmailVerification() &&
+      !this.authService.isEmailVerified()
+    );
+  });
 
   constructor() {
     const savedLang = localStorage.getItem(this.appConfig.selected_language_key) || this.appConfig.default_language;
     this.translateService.setLanguage(savedLang);
-
-    this.translateService.getPromise('page.title')
-      .then(value => this.titleService.setTitle(value))
-      .catch(err => console.error(err));
   }
 
   ngOnInit() {
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe(() => {
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd)
+    ).subscribe((event) => {
+      this.currentUrl.set(event.urlAfterRedirects);
       if (this.scrollContainer && this.scrollContainer.nativeElement) {
         this.scrollContainer.nativeElement.scrollTop = 0;
       }
     });
   }
 
+  public async resendVerificationEmail(): Promise<void> {
+    if (this.resendingVerification()) {
+      return;
+    }
+    this.resendingVerification.set(true);
+    try {
+      await this.authService.resendVerificationEmail();
+      this.snackbarService.openSnackBar(this.translateService.get('auth.emailVerification.sent'));
+    } catch {
+      this.snackbarService.openLongSnackBar(this.translateService.get('auth.emailVerification.error'));
+    } finally {
+      setTimeout(() => this.resendingVerification.set(false), 30000);
+    }
+  }
 }
-

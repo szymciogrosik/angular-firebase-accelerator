@@ -39,7 +39,9 @@ export class PublicSettingsComponent implements OnInit, OnDestroy {
       allowForRegistering: [false],
       allowForProfilePictureChange: [false],
       allowDarkMode: [false],
-      allowPwa: [false]
+      allowPwa: [false],
+      requireEmailVerification: [false],
+      maintenanceMode: [false]
     });
 
     effect(() => {
@@ -49,7 +51,9 @@ export class PublicSettingsComponent implements OnInit, OnDestroy {
             allowForRegistering: false,
             allowForProfilePictureChange: false,
             allowDarkMode: false,
-            allowPwa: false
+            allowPwa: false,
+            requireEmailVerification: false,
+            maintenanceMode: false
          });
          this.loading.set(false);
       }
@@ -73,7 +77,9 @@ export class PublicSettingsComponent implements OnInit, OnDestroy {
         allowForRegistering: this.settingsForm.getRawValue().allowForRegistering,
         allowForProfilePictureChange: this.settingsForm.getRawValue().allowForProfilePictureChange,
         allowDarkMode: this.settingsForm.getRawValue().allowDarkMode,
-        allowPwa: this.settingsForm.getRawValue().allowPwa
+        allowPwa: this.settingsForm.getRawValue().allowPwa,
+        requireEmailVerification: this.settingsForm.getRawValue().requireEmailVerification,
+        maintenanceMode: this.settingsForm.getRawValue().maintenanceMode
       };
 
       await this.facade.saveSettings({
@@ -81,7 +87,9 @@ export class PublicSettingsComponent implements OnInit, OnDestroy {
          allowForRegistering: payload.allowForRegistering ?? false,
          allowForProfilePictureChange: payload.allowForProfilePictureChange ?? false,
          allowDarkMode: payload.allowDarkMode ?? false,
-         allowPwa: payload.allowPwa ?? false
+         allowPwa: payload.allowPwa ?? false,
+         requireEmailVerification: payload.requireEmailVerification ?? false,
+         maintenanceMode: payload.maintenanceMode ?? false
       });
       this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.public.savedSuccessfully'));
     } catch (err) {

@@ -1,8 +1,10 @@
 export const environment = {
   production: false,
-  buildVersion: 'BUILD_VERSION_TEMPLATE',
-  default_language: 'pl',
-  selected_language_key: 'Language',
+  useEmulators: false,
+  appCheckSiteKey: "",
+  buildVersion: "BUILD_VERSION_TEMPLATE",
+  default_language: "pl",
+  selected_language_key: "Language",
   firebase: {
     apiKey: "FIREBASE_API_KEY",
     authDomain: "angular-firebase-accelerator.firebaseapp.com",

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin-panel
+Disallow: /profile
+Disallow: /login
+Disallow: /access-denied
+Disallow: /not-found
+
+Sitemap: https://starter.codefromheaven.dev/sitemap.xml

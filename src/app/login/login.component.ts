@@ -20,6 +20,7 @@ import {MatInputModule} from '@angular/material/input';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {SkeletonComponent} from '../_shared-components/skeleton/skeleton.component';
 import {RedirectionEnum} from '../../utils/redirection.enum';
+import {AccessRole} from '../_models/user/access-role';
 import {firstValueFrom} from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 
@@ -63,15 +64,19 @@ export class LoginComponent {
   private readonly publicSettingsFacade = inject(PublicSettingsFacade);
 
   readonly checkingIfUserIsAlreadyLoggedIn = this.authService.isLoading;
-  readonly allowForRegistering = this.publicSettingsFacade.allowForRegistering;
+  readonly allowForRegistering = computed(
+    () => !this.publicSettingsFacade.maintenanceMode() && this.publicSettingsFacade.allowForRegistering()
+  );
   readonly fetchingSettings = computed(() => this.publicSettingsFacade.settings() === undefined);
 
   constructor() {
     this.createForms();
 
     effect(() => {
-      if (this.authService.isLoggedIn()) {
-        this.router.navigate(['/' + RedirectionEnum.ADMIN]);
+      const user = this.authService.currentUser();
+      if (user) {
+        const isAdmin = user.roles?.includes(AccessRole.ADMIN_PAGE_ACCESS);
+        this.router.navigate(['/' + (isAdmin ? RedirectionEnum.ADMIN : RedirectionEnum.HOME)]);
       }
     });
 

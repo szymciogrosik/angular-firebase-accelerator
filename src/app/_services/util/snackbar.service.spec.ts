@@ -1,23 +1,27 @@
-import { TestBed } from '@angular/core/testing';
-import { SnackbarService } from './snackbar.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { CustomTranslateService } from '../translate/custom-translate.service';
+import {TestBed} from '@angular/core/testing';
+import {SnackbarService} from './snackbar.service';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {CustomTranslateService} from '../translate/custom-translate.service';
 
 describe('SnackbarService', () => {
   let service: SnackbarService;
-  let mockSnackBar: jasmine.SpyObj<MatSnackBar>;
-  let mockTranslateService: jasmine.SpyObj<CustomTranslateService>;
+  let mockSnackBar: any;
+  let mockTranslateService: any;
 
   beforeEach(() => {
-    mockSnackBar = jasmine.createSpyObj('MatSnackBar', ['open']);
-    mockTranslateService = jasmine.createSpyObj('CustomTranslateService', ['get']);
-    mockTranslateService.get.and.returnValue('Dismiss');
+    mockSnackBar = {
+      open: vi.fn().mockName('MatSnackBar.open')
+    };
+    mockTranslateService = {
+      get: vi.fn().mockName('CustomTranslateService.get')
+    };
+    mockTranslateService.get.mockReturnValue('Dismiss');
 
     TestBed.configureTestingModule({
       providers: [
         SnackbarService,
-        { provide: MatSnackBar, useValue: mockSnackBar },
-        { provide: CustomTranslateService, useValue: mockTranslateService }
+        {provide: MatSnackBar, useValue: mockSnackBar},
+        {provide: CustomTranslateService, useValue: mockTranslateService}
       ]
     });
 
@@ -30,7 +34,7 @@ describe('SnackbarService', () => {
 
   it('should open custom snackbar with specified parameters', () => {
     service.openCustomSnackBar('Custom message', 'OK', 1234);
-    expect(mockSnackBar.open).toHaveBeenCalledWith('Custom message', 'OK', { duration: 1234 });
+    expect(mockSnackBar.open).toHaveBeenCalledWith('Custom message', 'OK', {duration: 1234});
   });
 
   it('should open standard snackbar with medium duration', () => {

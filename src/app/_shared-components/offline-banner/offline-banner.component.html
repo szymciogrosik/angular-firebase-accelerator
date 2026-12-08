@@ -1,0 +1,16 @@
+@if (visible()) {
+  <div class="offline-banner" role="status" aria-live="polite">
+    <div class="offline-banner-content">
+      <mat-icon class="offline-icon" aria-hidden="true">wifi_off</mat-icon>
+      <span class="offline-message">{{ 'network.offlineBanner' | translate }}</span>
+    </div>
+    <button
+      mat-icon-button
+      type="button"
+      class="dismiss-btn"
+      (click)="dismiss()"
+      [attr.aria-label]="'network.dismissOfflineBanner' | translate">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </div>
+}

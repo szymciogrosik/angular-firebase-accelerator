@@ -12,5 +12,7 @@ export enum RedirectionEnum {
   PRIVACY_POLICY = 'privacy-policy',
   TERMS = 'terms-of-service',
   COOKIES = 'cookie-policy',
+  ACCESS_DENIED = 'access-denied',
+  NOT_FOUND = 'not-found',
 }
 

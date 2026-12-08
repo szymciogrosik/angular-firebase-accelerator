@@ -4,4 +4,6 @@ export interface PublicSettings {
   readonly allowForProfilePictureChange: boolean;
   readonly allowDarkMode: boolean;
   readonly allowPwa?: boolean;
+  readonly requireEmailVerification?: boolean;
+  readonly maintenanceMode?: boolean;
 }

@@ -1,14 +1,14 @@
-import { TestBed } from '@angular/core/testing';
-import { UserFacade } from './user.facade';
-import { UserDbService } from './user-db-service.service';
-import { AuthService } from '../../_services/auth/auth.service';
-import { of, BehaviorSubject } from 'rxjs';
-import { CustomUser } from '../../_models/user/custom-user';
-import { AccessRole } from '../../_models/user/access-role';
+import {TestBed} from '@angular/core/testing';
+import {UserFacade} from './user.facade';
+import {UserDbService} from './user-db-service.service';
+import {AuthService} from '../../_services/auth/auth.service';
+import {of, BehaviorSubject} from 'rxjs';
+import {CustomUser} from '../../_models/user/custom-user';
+import {AccessRole} from '../../_models/user/access-role';
 
 describe('UserFacade', () => {
   let facade: UserFacade;
-  let mockUserDb: jasmine.SpyObj<UserDbService>;
+  let mockUserDb: any;
   let userSubject: BehaviorSubject<CustomUser | null>;
 
   const activeUserA: CustomUser = {
@@ -43,8 +43,14 @@ describe('UserFacade', () => {
 
   beforeEach(() => {
     userSubject = new BehaviorSubject<CustomUser | null>(activeUserA);
-    mockUserDb = jasmine.createSpyObj('UserDbService', ['getAll', 'getUserByEmail', 'create', 'update', 'delete']);
-    mockUserDb.getAll.and.returnValue(of([deletedUser, activeUserB, activeUserA]));
+    mockUserDb = {
+      getAll: vi.fn().mockName('UserDbService.getAll'),
+      getUserByEmail: vi.fn().mockName('UserDbService.getUserByEmail'),
+      create: vi.fn().mockName('UserDbService.create'),
+      update: vi.fn().mockName('UserDbService.update'),
+      delete: vi.fn().mockName('UserDbService.delete')
+    };
+    mockUserDb.getAll.mockReturnValue(of([deletedUser, activeUserB, activeUserA]));
 
     const mockAuthService = {
       loggedUser: () => userSubject.asObservable()
@@ -53,8 +59,8 @@ describe('UserFacade', () => {
     TestBed.configureTestingModule({
       providers: [
         UserFacade,
-        { provide: UserDbService, useValue: mockUserDb },
-        { provide: AuthService, useValue: mockAuthService }
+        {provide: UserDbService, useValue: mockUserDb},
+        {provide: AuthService, useValue: mockAuthService}
       ]
     });
 
@@ -88,26 +94,26 @@ describe('UserFacade', () => {
   });
 
   it('should delegate getUserByEmailAsync', async () => {
-    mockUserDb.getUserByEmail.and.returnValue(of([activeUserA]));
+    mockUserDb.getUserByEmail.mockReturnValue(of([activeUserA]));
     const result = await facade.getUserByEmailAsync('adam@example.com');
     expect(mockUserDb.getUserByEmail).toHaveBeenCalledWith('adam@example.com');
     expect(result).toEqual([activeUserA]);
   });
 
   it('should delegate createUser', async () => {
-    mockUserDb.create.and.returnValue(Promise.resolve());
+    mockUserDb.create.mockReturnValue(Promise.resolve());
     await facade.createUser(activeUserB);
     expect(mockUserDb.create).toHaveBeenCalledWith(activeUserB);
   });
 
   it('should delegate updateUser', async () => {
-    mockUserDb.update.and.returnValue(Promise.resolve());
-    await facade.updateUser('1', { firstName: 'Updated' });
-    expect(mockUserDb.update).toHaveBeenCalledWith('1', { firstName: 'Updated' });
+    mockUserDb.update.mockReturnValue(Promise.resolve());
+    await facade.updateUser('1', {firstName: 'Updated'});
+    expect(mockUserDb.update).toHaveBeenCalledWith('1', {firstName: 'Updated'});
   });
 
   it('should delegate deleteUser', async () => {
-    mockUserDb.delete.and.returnValue(Promise.resolve());
+    mockUserDb.delete.mockReturnValue(Promise.resolve());
     await facade.deleteUser('3');
     expect(mockUserDb.delete).toHaveBeenCalledWith('3');
   });

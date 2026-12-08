@@ -17,16 +17,16 @@
         {{ 'navbar.tab.button.adminPanel' | translate }}
       </button>
     }
-    <!-- Choose language tab -->
-    <button mat-button class="navbar-button" [matMenuTriggerFor]="languageMenu">
-      <mat-icon style="margin: 0;">language</mat-icon>
-    </button>
     @if (pwaService.canShowInstallButton()) {
       <button mat-button class="navbar-button" (click)="pwaService.promptInstall()">
         <mat-icon>download</mat-icon>
         <span>{{ 'pwa.install' | translate }}</span>
       </button>
     }
+    <!-- Choose language tab -->
+    <button mat-button class="navbar-button" [matMenuTriggerFor]="languageMenu">
+      <mat-icon style="margin: 0;">language</mat-icon>
+    </button>
     <!-- Theme Toggle -->
     @if (allowDarkMode()) {
       <button mat-button class="navbar-button" (click)="themeService.toggleTheme()">

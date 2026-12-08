@@ -20,6 +20,8 @@ export class PublicSettingsFacade {
   public readonly allowForProfilePictureChange = computed(() => this.settings()?.allowForProfilePictureChange ?? false);
   public readonly allowDarkMode = computed(() => this.settings()?.allowDarkMode ?? false);
   public readonly allowPwa = computed(() => this.settings()?.allowPwa ?? false);
+  public readonly requireEmailVerification = computed(() => this.settings()?.requireEmailVerification ?? false);
+  public readonly maintenanceMode = computed(() => this.settings()?.maintenanceMode ?? false);
 
   public async saveSettings(payload: PublicSettings): Promise<void> {
     try {

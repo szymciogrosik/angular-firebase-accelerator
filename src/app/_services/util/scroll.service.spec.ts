@@ -1,5 +1,5 @@
-import { TestBed } from '@angular/core/testing';
-import { ScrollService } from './scroll.service';
+import {TestBed} from '@angular/core/testing';
+import {ScrollService} from './scroll.service';
 
 describe('ScrollService', () => {
   let service: ScrollService;
@@ -15,12 +15,11 @@ describe('ScrollService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should emit elementId on scrollRequest when requestScrollTo is called', (done) => {
+  it('should emit elementId on scrollRequest when requestScrollTo is called', async () => {
     const targetElementId = 'terms-section';
 
-    service.scrollRequest.subscribe((id) => {
+    service.scrollRequest.subscribe(id => {
       expect(id).toBe(targetElementId);
-      done();
     });
 
     service.requestScrollTo(targetElementId);

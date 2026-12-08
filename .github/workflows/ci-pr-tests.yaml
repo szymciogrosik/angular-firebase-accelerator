@@ -47,6 +47,9 @@ jobs:
           NODE_OPTIONS: "--max_old_space_size=4096"
         run: npm install
 
+      - name: 🔍 Run ESLint
+        run: npm run lint
+
       - name: 🧪 Run Unit Tests with Coverage
         id: run_tests
         run: |
@@ -93,13 +96,14 @@ jobs:
               logContent = 'Log file not found.';
             }
 
-            // Extract summary info
-            const totalMatch = logContent.match(/TOTAL: (.*)/);
-            const totalLine = totalMatch ? totalMatch[0] : 'N/A';
+            // Extract Vitest summary info
+            const cleanLog = logContent.replace(/\u001b\[[0-9;]*m/g, '');
+            const testsMatch = cleanLog.match(/Tests\s+([^\r\n]+)/);
+            const totalLine = testsMatch ? testsMatch[1].trim() : 'N/A';
 
-            // Extract Coverage Summary block
-            const covMatch = logContent.match(/=+ Coverage summary =+([\s\S]*?)=+/);
-            const coverageBlock = covMatch ? covMatch[1].trim() : 'Coverage report unavailable.';
+            // Extract Vitest V8 Coverage Summary table
+            const covMatch = cleanLog.match(/File\s+\|\s+% Stmts[\s\S]*?All files[^\r\n]*/);
+            const coverageBlock = covMatch ? covMatch[0].trim() : 'Coverage report unavailable.';
 
             const reportMarkdown = `
             <!-- pr-test-report -->

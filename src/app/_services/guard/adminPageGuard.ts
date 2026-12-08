@@ -14,8 +14,7 @@ export const adminPageGuard: CanActivateFn = (next: ActivatedRouteSnapshot) => {
       if (isAuthenticated) {
         return true;
       } else {
-        router.navigate([RedirectionEnum.HOME]);
-        return false;
+        return router.createUrlTree([RedirectionEnum.ACCESS_DENIED]);
       }
     })
   );

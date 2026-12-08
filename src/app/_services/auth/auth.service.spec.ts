@@ -1,25 +1,25 @@
-import { TestBed } from '@angular/core/testing';
-import { AuthService } from './auth.service';
-import { Auth } from '@angular/fire/auth';
-import { Router } from '@angular/router';
-import { SnackbarService } from '../util/snackbar.service';
-import { StandardUserDbService } from '../../_database/auth/standard-user-db.service';
-import { UserDbService } from '../../_database/auth/user-db-service.service';
-import { CustomTranslateService } from '../translate/custom-translate.service';
-import { of, firstValueFrom } from 'rxjs';
-import { CustomUser } from '../../_models/user/custom-user';
-import { AccessRole } from '../../_models/user/access-role';
-import { RedirectionEnum } from '../../../utils/redirection.enum';
-import { provideZonelessChangeDetection } from '@angular/core';
+import {TestBed} from '@angular/core/testing';
+import {AuthService} from './auth.service';
+import {Auth} from '@angular/fire/auth';
+import {Router} from '@angular/router';
+import {SnackbarService} from '../util/snackbar.service';
+import {StandardUserDbService} from '../../_database/auth/standard-user-db.service';
+import {UserDbService} from '../../_database/auth/user-db-service.service';
+import {CustomTranslateService} from '../translate/custom-translate.service';
+import {of, firstValueFrom} from 'rxjs';
+import {CustomUser} from '../../_models/user/custom-user';
+import {AccessRole} from '../../_models/user/access-role';
+import {RedirectionEnum} from '../../../utils/redirection.enum';
+import {provideZonelessChangeDetection} from '@angular/core';
 
 describe('AuthService', () => {
   let service: AuthService;
   let mockAuth: any;
-  let mockRouter: jasmine.SpyObj<Router>;
-  let mockSnackbarService: jasmine.SpyObj<SnackbarService>;
-  let mockStandardUserDbService: jasmine.SpyObj<StandardUserDbService>;
-  let mockUserDbService: jasmine.SpyObj<UserDbService>;
-  let mockTranslateService: jasmine.SpyObj<CustomTranslateService>;
+  let mockRouter: any;
+  let mockSnackbarService: any;
+  let mockStandardUserDbService: any;
+  let mockUserDbService: any;
+  let mockTranslateService: any;
 
   const sampleUser: CustomUser = {
     id: 'uid100',
@@ -33,33 +33,45 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     mockAuth = {
-      app: { options: {} },
+      app: {options: {}},
       currentUser: null,
-      signOut: jasmine.createSpy('signOut').and.returnValue(Promise.resolve()),
-      onAuthStateChanged: jasmine.createSpy('onAuthStateChanged').and.callFake((cb: any) => {
+      signOut: vi.fn().mockReturnValue(Promise.resolve()),
+      onAuthStateChanged: vi.fn().mockImplementation((cb: any) => {
         return () => {};
       })
     };
 
-    mockRouter = jasmine.createSpyObj('Router', ['navigate']);
-    mockSnackbarService = jasmine.createSpyObj('SnackbarService', ['openLongSnackBar', 'openSnackBar']);
-    mockStandardUserDbService = jasmine.createSpyObj('StandardUserDbService', ['watchUser', 'create']);
-    mockStandardUserDbService.watchUser.and.returnValue(of(sampleUser));
-    mockUserDbService = jasmine.createSpyObj('UserDbService', ['delete']);
-    mockUserDbService.delete.and.resolveTo();
-    mockTranslateService = jasmine.createSpyObj('CustomTranslateService', ['get']);
-    mockTranslateService.get.and.callFake((k: string) => `translated_${k}`);
+    mockRouter = {
+      navigate: vi.fn().mockName('Router.navigate')
+    };
+    mockSnackbarService = {
+      openLongSnackBar: vi.fn().mockName('SnackbarService.openLongSnackBar'),
+      openSnackBar: vi.fn().mockName('SnackbarService.openSnackBar')
+    };
+    mockStandardUserDbService = {
+      watchUser: vi.fn().mockName('StandardUserDbService.watchUser'),
+      create: vi.fn().mockName('StandardUserDbService.create')
+    };
+    mockStandardUserDbService.watchUser.mockReturnValue(of(sampleUser));
+    mockUserDbService = {
+      delete: vi.fn().mockName('UserDbService.delete')
+    };
+    mockUserDbService.delete.mockResolvedValue();
+    mockTranslateService = {
+      get: vi.fn().mockName('CustomTranslateService.get')
+    };
+    mockTranslateService.get.mockImplementation((k: string) => `translated_${k}`);
 
     TestBed.configureTestingModule({
       providers: [
         AuthService,
         provideZonelessChangeDetection(),
-        { provide: Auth, useValue: mockAuth },
-        { provide: Router, useValue: mockRouter },
-        { provide: SnackbarService, useValue: mockSnackbarService },
-        { provide: StandardUserDbService, useValue: mockStandardUserDbService },
-        { provide: UserDbService, useValue: mockUserDbService },
-        { provide: CustomTranslateService, useValue: mockTranslateService }
+        {provide: Auth, useValue: mockAuth},
+        {provide: Router, useValue: mockRouter},
+        {provide: SnackbarService, useValue: mockSnackbarService},
+        {provide: StandardUserDbService, useValue: mockStandardUserDbService},
+        {provide: UserDbService, useValue: mockUserDbService},
+        {provide: CustomTranslateService, useValue: mockTranslateService}
       ]
     });
 
@@ -79,14 +91,14 @@ describe('AuthService', () => {
     (service as any).userSubject.next(sampleUser);
     expect(service.currentUser()?.firstName).toBe('Jan');
 
-    service.updateLocalUser({ firstName: 'Adam' });
+    service.updateLocalUser({firstName: 'Adam'});
     expect(service.currentUser()?.firstName).toBe('Adam');
     expect(service.currentUser()?.email).toBe('test@example.com');
   });
 
   it('should not update local user when current user is null', () => {
     (service as any).userSubject.next(null);
-    service.updateLocalUser({ firstName: 'Adam' });
+    service.updateLocalUser({firstName: 'Adam'});
     expect(service.currentUser()).toBeNull();
   });
 
@@ -108,10 +120,9 @@ describe('AuthService', () => {
     expect(service.currentUser()).toBeNull();
   });
 
-  it('should emit on authErrorLogoutSubject', (done) => {
+  it('should emit on authErrorLogoutSubject', async () => {
     service.getAuthErrorLogout().subscribe(() => {
       expect(true).toBe(true);
-      done();
     });
 
     (service as any).authErrorLogoutSubject.next();
@@ -122,7 +133,7 @@ describe('AuthService', () => {
       mockAuth.currentUser = null;
       try {
         await service.updateAuthPassword('NewPassword123!');
-        fail('Expected updateAuthPassword to throw');
+        throw new Error('Expected updateAuthPassword to throw');
       } catch (err: any) {
         expect(err.message).toBe('No user currently logged in.');
       }
@@ -135,6 +146,37 @@ describe('AuthService', () => {
       service.logout(false);
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(service.currentUser()).toBeNull();
+    });
+  });
+
+  describe('email verification and reauthentication helpers', () => {
+    it('should default isEmailVerified to true', () => {
+      expect(service.isEmailVerified()).toBe(true);
+    });
+
+    it('should return password from getAuthProviderId when no currentUser', () => {
+      mockAuth.currentUser = null;
+      expect(service.getAuthProviderId()).toBe('password');
+    });
+
+    it('should return providerId from currentUser.providerData', () => {
+      mockAuth.currentUser = {providerData: [{providerId: 'google.com'}]};
+      expect(service.getAuthProviderId()).toBe('google.com');
+    });
+
+    it('should throw in resendVerificationEmail when no user is logged in', async () => {
+      mockAuth.currentUser = null;
+      await expect(service.resendVerificationEmail()).rejects.toThrowError('No user currently logged in.');
+    });
+
+    it('should throw in reauthenticateWithPassword when no user is logged in', async () => {
+      mockAuth.currentUser = null;
+      await expect(service.reauthenticateWithPassword('pass')).rejects.toThrowError('No user currently logged in.');
+    });
+
+    it('should throw in reauthenticateWithGoogle when no user is logged in', async () => {
+      mockAuth.currentUser = null;
+      await expect(service.reauthenticateWithGoogle()).rejects.toThrowError('No user currently logged in.');
     });
   });
 });

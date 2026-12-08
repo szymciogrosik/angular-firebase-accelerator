@@ -1,8 +1,26 @@
 <div class="fullscreen" #scrollContainer>
-  <app-navbar></app-navbar>
-  <div class="main-content">
-    <router-outlet></router-outlet>
-  </div>
-  <app-cookie-consent></app-cookie-consent>
-  <app-footer></app-footer>
+  <app-offline-banner></app-offline-banner>
+  @if (showMaintenanceScreen()) {
+    <app-maintenance></app-maintenance>
+  } @else {
+    @if (!isMaintenanceLoginMode()) {
+      <app-navbar></app-navbar>
+    }
+    @if (showEmailVerificationBanner()) {
+      <div class="verification-banner" role="status">
+        <mat-icon aria-hidden="true">mark_email_unread</mat-icon>
+        <span>{{ 'auth.emailVerification.banner' | translate }}</span>
+        <button mat-flat-button color="primary" [disabled]="resendingVerification()" (click)="resendVerificationEmail()">
+          {{ 'auth.emailVerification.resend' | translate }}
+        </button>
+      </div>
+    }
+    <div class="main-content">
+      <router-outlet></router-outlet>
+    </div>
+    @if (!isMaintenanceLoginMode()) {
+      <app-cookie-consent></app-cookie-consent>
+      <app-footer></app-footer>
+    }
+  }
 </div>

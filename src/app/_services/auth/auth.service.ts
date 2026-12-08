@@ -2,9 +2,13 @@ import {computed, inject, Injectable, Injector, runInInjectionContext, signal} f
 import {
   Auth,
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
   getAdditionalUserInfo,
   GoogleAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -49,6 +53,7 @@ export class AuthService {
   public readonly currentUser = toSignal(this.user$, {initialValue: null});
   public readonly isLoggedIn = computed(() => !!this.currentUser());
   public readonly isLoading = signal(true);
+  public readonly isEmailVerified = signal<boolean>(true);
 
   constructor() {
     this.listenForAuthChanges();
@@ -57,6 +62,7 @@ export class AuthService {
   private listenForAuthChanges() {
     onAuthStateChanged(this.auth, (firebaseUser: User | null) => {
       this.isLoading.set(true);
+      this.isEmailVerified.set(firebaseUser ? firebaseUser.emailVerified : true);
       this.userSubscription?.unsubscribe();
 
       if (firebaseUser) {
@@ -135,7 +141,40 @@ export class AuthService {
       lastName: lastName,
       roles: []
     };
-    await createUserWithEmailAndPassword(this.auth, email, password);
+    const userCredential = await createUserWithEmailAndPassword(this.auth, email, password);
+    try {
+      await sendEmailVerification(userCredential.user);
+    } catch (err) {
+      console.error('Failed to send verification email', err);
+    }
+  }
+
+  public async resendVerificationEmail(): Promise<void> {
+    if (!this.auth.currentUser) {
+      throw new Error('No user currently logged in.');
+    }
+    await sendEmailVerification(this.auth.currentUser);
+  }
+
+  public getAuthProviderId(): string {
+    return this.auth.currentUser?.providerData?.[0]?.providerId || 'password';
+  }
+
+  public async reauthenticateWithPassword(password: string): Promise<void> {
+    const user = this.auth.currentUser;
+    if (!user || !user.email) {
+      throw new Error('No user currently logged in.');
+    }
+    const credential = EmailAuthProvider.credential(user.email, password);
+    await reauthenticateWithCredential(user, credential);
+  }
+
+  public async reauthenticateWithGoogle(): Promise<void> {
+    const user = this.auth.currentUser;
+    if (!user) {
+      throw new Error('No user currently logged in.');
+    }
+    await reauthenticateWithPopup(user, new GoogleAuthProvider());
   }
 
   public async loginWithEmailAndPassword(email: string, password: string): Promise<void> {

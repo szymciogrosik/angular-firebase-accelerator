@@ -1,5 +1,5 @@
-import { TestBed } from '@angular/core/testing';
-import { PromiseTimoutService } from './promise-timout.service';
+import {TestBed} from '@angular/core/testing';
+import {PromiseTimoutService} from './promise-timout.service';
 
 describe('PromiseTimoutService', () => {
   let service: PromiseTimoutService;
@@ -25,7 +25,7 @@ describe('PromiseTimoutService', () => {
     const slowPromise = new Promise(resolve => setTimeout(() => resolve('slow'), 200));
     try {
       await service.promiseTimeout(30, slowPromise);
-      fail('Expected promise to reject with timeout error');
+      throw new Error('Expected promise to reject with timeout error');
     } catch (err: any) {
       expect(err).toBeInstanceOf(Error);
       expect(err.message).toBe(service.timoutMessage);
@@ -36,7 +36,7 @@ describe('PromiseTimoutService', () => {
     const failingPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Original failure')), 10));
     try {
       await service.promiseTimeout(100, failingPromise);
-      fail('Expected promise to reject');
+      throw new Error('Expected promise to reject');
     } catch (err: any) {
       expect(err.message).toBe('Original failure');
     }

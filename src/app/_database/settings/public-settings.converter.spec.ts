@@ -1,6 +1,6 @@
-import { publicSettingsConverter } from './public-settings.converter';
-import { PublicSettings } from '../../_models/settings/public-settings';
-import { QueryDocumentSnapshot } from '@angular/fire/firestore';
+import {publicSettingsConverter} from './public-settings.converter';
+import {PublicSettings} from '../../_models/settings/public-settings';
+import {QueryDocumentSnapshot} from '@angular/fire/firestore';
 
 describe('publicSettingsConverter', () => {
   describe('toFirestore', () => {
@@ -25,7 +25,7 @@ describe('publicSettingsConverter', () => {
     it('should map snapshot data and preserve Document ID', () => {
       const mockSnapshot = {
         id: 'general',
-        data: jasmine.createSpy('data').and.returnValue({
+        data: vi.fn().mockReturnValue({
           allowForRegistering: true,
           allowForProfilePictureChange: true,
           allowDarkMode: false
@@ -43,7 +43,7 @@ describe('publicSettingsConverter', () => {
     it('should fallback to false for missing boolean fields', () => {
       const mockSnapshot = {
         id: 'general',
-        data: jasmine.createSpy('data').and.returnValue({})
+        data: vi.fn().mockReturnValue({})
       } as unknown as QueryDocumentSnapshot;
 
       const result = publicSettingsConverter.fromFirestore(mockSnapshot, {});

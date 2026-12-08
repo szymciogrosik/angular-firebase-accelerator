@@ -7,12 +7,17 @@ import {AccessRole} from '../../_models/user/access-role';
 import {RedirectionEnum} from '../../../utils/redirection.enum';
 
 describe('adminRoleGuard', () => {
-  let accessRoleServiceSpy: jasmine.SpyObj<AccessRoleService>;
-  let routerSpy: jasmine.SpyObj<Router>;
+  let accessRoleServiceSpy: any;
+  let routerSpy: any;
 
   beforeEach(() => {
-    accessRoleServiceSpy = jasmine.createSpyObj<AccessRoleService>('AccessRoleService', ['isAuthorized']);
-    routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    accessRoleServiceSpy = {
+      isAuthorized: vi.fn().mockName('AccessRoleService.isAuthorized')
+    };
+    routerSpy = {
+      navigate: vi.fn().mockName('Router.navigate'),
+      createUrlTree: vi.fn().mockName('Router.createUrlTree').mockReturnValue({} as any)
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -23,28 +28,24 @@ describe('adminRoleGuard', () => {
   });
 
   it('should allow activation when user has at least one required role', async () => {
-    accessRoleServiceSpy.isAuthorized.and.resolveTo(true);
+    accessRoleServiceSpy.isAuthorized.mockResolvedValue(true);
 
     const guard = adminRoleGuard([AccessRole.ADMIN_CORE_SETTINGS]);
-    const result = TestBed.runInInjectionContext(() =>
-      guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
-    );
+    const result = TestBed.runInInjectionContext(() => guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
     const allowed = isObservable(result) ? await firstValueFrom(result) : await result;
 
-    expect(allowed).toBeTrue();
+    expect(allowed).toBe(true);
     expect(routerSpy.navigate).not.toHaveBeenCalled();
   });
 
   it('should redirect to HOME when user lacks required roles', async () => {
-    accessRoleServiceSpy.isAuthorized.and.resolveTo(false);
+    accessRoleServiceSpy.isAuthorized.mockResolvedValue(false);
 
     const guard = adminRoleGuard([AccessRole.ADMIN_CORE_SETTINGS]);
-    const result = TestBed.runInInjectionContext(() =>
-      guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
-    );
+    const result = TestBed.runInInjectionContext(() => guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
     const allowed = isObservable(result) ? await firstValueFrom(result) : await result;
 
-    expect(allowed).toBeFalse();
-    expect(routerSpy.navigate).toHaveBeenCalledWith([RedirectionEnum.HOME]);
+    expect(routerSpy.createUrlTree).toHaveBeenCalledWith([RedirectionEnum.ACCESS_DENIED]);
+    expect(allowed).not.toBe(true);
   });
 });

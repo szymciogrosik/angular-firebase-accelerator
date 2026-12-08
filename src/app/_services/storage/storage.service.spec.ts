@@ -9,8 +9,8 @@ import {CustomTranslateService} from '../translate/custom-translate.service';
 describe('StorageService', () => {
   let service: StorageService;
   let httpMock: HttpTestingController;
-  let snackbarSpy: jasmine.SpyObj<SnackbarService>;
-  let translateSpy: jasmine.SpyObj<CustomTranslateService>;
+  let snackbarSpy: any;
+  let translateSpy: any;
 
   const mockConfig: AppConfig = {
     production: false,
@@ -32,9 +32,13 @@ describe('StorageService', () => {
   };
 
   const setupTestBed = (config: AppConfig = mockConfig) => {
-    snackbarSpy = jasmine.createSpyObj('SnackbarService', ['openLongSnackBar']);
-    translateSpy = jasmine.createSpyObj('CustomTranslateService', ['get']);
-    translateSpy.get.and.callFake((key: string) => key);
+    snackbarSpy = {
+      openLongSnackBar: vi.fn().mockName('SnackbarService.openLongSnackBar')
+    };
+    translateSpy = {
+      get: vi.fn().mockName('CustomTranslateService.get')
+    };
+    translateSpy.get.mockImplementation((key: string) => key);
 
     TestBed.configureTestingModule({
       providers: [
@@ -94,26 +98,24 @@ describe('StorageService', () => {
     });
 
     const blob = new Blob(['test'], {type: 'image/webp'});
-    await expectAsync(service.uploadFile('users/1', blob)).toBeRejectedWithError(
-      /Cloudinary is not configured/
-    );
+    await expect(service.uploadFile('users/1', blob)).rejects.toThrowError(/Cloudinary is not configured/);
   });
 
   it('should validate allowed image MIME types and file size', () => {
     setupTestBed();
 
     const validFile = new File(['valid-image'], 'avatar.png', {type: 'image/png'});
-    expect(service.validateFile(validFile)).toBeTrue();
+    expect(service.validateFile(validFile)).toBe(true);
     expect(snackbarSpy.openLongSnackBar).not.toHaveBeenCalled();
 
     const invalidTypeFile = new File(['bad-type'], 'doc.pdf', {type: 'application/pdf'});
-    expect(service.validateFile(invalidTypeFile)).toBeFalse();
+    expect(service.validateFile(invalidTypeFile)).toBe(false);
     expect(snackbarSpy.openLongSnackBar).toHaveBeenCalledWith('profile.photo.error.invalidFormat');
 
     const oversizedFile = new File([new ArrayBuffer(StorageService.MAX_FILE_SIZE_BYTES + 1)], 'huge.jpg', {
       type: 'image/jpeg'
     });
-    expect(service.validateFile(oversizedFile)).toBeFalse();
+    expect(service.validateFile(oversizedFile)).toBe(false);
     expect(snackbarSpy.openLongSnackBar).toHaveBeenCalledWith('profile.photo.error.fileTooLarge');
   });
 });

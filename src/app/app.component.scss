@@ -16,3 +16,30 @@
 .main-content {
   flex-grow: 1;
 }
+
+.verification-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px var(--app-page-gutter);
+  margin-top: calc(var(--app-page-block) / 2);
+  margin-bottom: calc(var(--app-page-block) / -2);
+  font-size: 0.9rem;
+  color: var(--app-text-primary);
+  text-align: center;
+
+  mat-icon {
+    color: var(--app-accent-color);
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  span {
+    word-break: break-word;
+    white-space: normal;
+  }
+}

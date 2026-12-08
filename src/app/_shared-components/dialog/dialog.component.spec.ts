@@ -1,13 +1,13 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DialogComponent } from './dialog.component';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { DialogData } from '../../_models/dialog/dialog-data';
-import { provideZonelessChangeDetection } from '@angular/core';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {DialogComponent} from './dialog.component';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {DialogData} from '../../_models/dialog/dialog-data';
+import {provideZonelessChangeDetection} from '@angular/core';
 
 describe('DialogComponent', () => {
   let component: DialogComponent;
   let fixture: ComponentFixture<DialogComponent>;
-  let mockDialogRef: jasmine.SpyObj<MatDialogRef<DialogComponent>>;
+  let mockDialogRef: any;
 
   const mockData: DialogData = {
     title: 'Potwierdzenie',
@@ -18,14 +18,16 @@ describe('DialogComponent', () => {
   };
 
   beforeEach(async () => {
-    mockDialogRef = jasmine.createSpyObj('MatDialogRef', ['close']);
+    mockDialogRef = {
+      close: vi.fn().mockName('MatDialogRef.close')
+    };
 
     await TestBed.configureTestingModule({
       imports: [DialogComponent],
       providers: [
         provideZonelessChangeDetection(),
-        { provide: MatDialogRef, useValue: mockDialogRef },
-        { provide: MAT_DIALOG_DATA, useValue: mockData }
+        {provide: MatDialogRef, useValue: mockDialogRef},
+        {provide: MAT_DIALOG_DATA, useValue: mockData}
       ]
     }).compileComponents();
 
