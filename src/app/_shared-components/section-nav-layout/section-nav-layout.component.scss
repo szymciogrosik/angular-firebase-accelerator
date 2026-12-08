@@ -154,12 +154,15 @@
   gap: 8px;
   padding: 6px 8px 4px;
   color: var(--app-text-secondary);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+
+  &.is-sheet {
+    font-size: 0.92rem;
+  }
 
   &.is-root {
-    font-size: 0.82rem;
     color: var(--app-text-primary);
   }
 
@@ -217,7 +220,7 @@
 
   &.is-sheet {
     min-height: 48px;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
   }
 
   &:hover {

@@ -105,6 +105,7 @@
       <div class="section-nav-group">
         <div
           class="section-nav-group-header"
+          [class.is-sheet]="isSheet"
           [class.is-root]="depth === 0"
           [class.is-branch-active]="isBranchActive(node)"
         >
