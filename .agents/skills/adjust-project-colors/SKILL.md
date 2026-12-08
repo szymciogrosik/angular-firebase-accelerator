@@ -11,20 +11,20 @@ Always use this skill together with [`ui-guidelines`](../ui-guidelines/SKILL.md)
 
 ---
 
-## 1. Core Architecture: Single Source of Truth (`src/styles.scss`)
+## 1. Core Architecture: Single Source of Truth (`src/styles/_variables.scss` & `src/styles.scss`)
 
-All colors in the application flow from `src/styles.scss` through three synchronized layers:
+All colors in the application flow from `src/styles/_variables.scss` and `src/styles.scss` through three synchronized layers:
 
-1. **Layer 1 – SCSS Brand & Theme Variables** (top of `src/styles.scss`):
+1. **Layer 1 – SCSS Brand & Theme Variables** (`src/styles/_variables.scss` — pure variables, zero CSS output, safe to `@use` in components):
    - Primary, Accent, Warn, and status (`$app-green-color`, `$app-red-color`) colors.
    - Light Mode surfaces, backgrounds, text, and borders.
    - Dark Mode surfaces, backgrounds, text, borders, tabs, and inputs (harmonized with the brand hue).
    - Skeleton shimmer colors and alert banner tokens for both modes.
-2. **Layer 2 – Angular Material M2 Palettes (`$main-palette`, `$accent-palette`, `$warn-palette`)**:
+2. **Layer 2 – Angular Material M2 Palettes (`$main-palette`, `$accent-palette`, `$warn-palette`)** (`src/styles.scss`):
    - Full `50`–`900` + `A100`–`A700` shade ramps derived mathematically from `$app-primary-color`, `$app-accent-color`, and `$app-warn-color`.
-3. **Layer 3 – CSS Custom Properties (`:root` and `.dark-theme`)**:
+3. **Layer 3 – CSS Custom Properties (`:root` and `.dark-theme`)** (`src/styles.scss`):
    - Bound to SCSS variables via interpolation (`--variable-name: #{$scss-variable};`).
-   - Consumed by all component `.scss` files (`var(--variable-name)`).
+   - Consumed by all component `.scss` files (`var(--variable-name)`). **Never `@use "src/styles.scss"` in component stylesheets** (it duplicates ~180 kB of global CSS per component); use `var(--...)` or `@use "src/styles/_variables.scss" as *;`.
 
 ---
 
@@ -39,8 +39,8 @@ Keep the entire application strictly within **4 color roles** so every view, dia
 
 ---
 
-### Step 2: Harmonize Standard (Light) Mode Tokens in `src/styles.scss`
-Update the Light Mode SCSS variables in `src/styles.scss` so they complement the brand colors while maintaining extreme cleanliness and WCAG AA contrast:
+### Step 2: Harmonize Standard (Light) Mode Tokens in `src/styles/_variables.scss`
+Update the Light Mode SCSS variables in `src/styles/_variables.scss` so they complement the brand colors while maintaining extreme cleanliness and WCAG AA contrast:
 
 ```scss
 // Brand Core
@@ -62,7 +62,7 @@ $app-mobile-border-color: rgba(<ACCENT_R>, <ACCENT_G>, <ACCENT_B>, 0.35); // Tin
 
 ---
 
-### Step 3: Derive Cohesive Dark Mode Tokens from Brand Hue in `src/styles.scss`
+### Step 3: Derive Cohesive Dark Mode Tokens from Brand Hue in `src/styles/_variables.scss`
 Dark mode must **NOT** use generic pure black (`#000000`) or unrelated grays if the project has a distinct primary hue. Tint the dark surfaces subtly with the hue of `$app-primary-color` (around 8%–18% saturation, 8%–16% lightness):
 
 ```scss

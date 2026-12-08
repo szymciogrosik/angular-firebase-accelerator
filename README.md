@@ -23,13 +23,25 @@ Everytime when in the following README file occur
 
 ## Quick start
 
+> Requires **Node.js 22+** (see `.nvmrc`).
+
 ```bash
 # install deps
 npm install
 
+# initialize local environment files (copies environment-example.ts if missing)
+npm run setup
+
 # run locally
 ng serve
 # open http://localhost:4200
+
+# production build (default configuration)
+npm run build
+
+# code formatting (Prettier)
+npm run format:check
+npm run format
 
 # run tests (interactive watch mode - Vitest)
 npm test
