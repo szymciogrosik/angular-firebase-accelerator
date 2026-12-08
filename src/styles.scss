@@ -279,7 +279,15 @@ mat-card-content {
 }
 
 // Buttons
-.mat-mdc-button, .mat-mdc-raised-button, .mat-mdc-unelevated-button, .mat-mdc-stroked-button {
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-outlined-button,
+.mat-mdc-stroked-button {
+  --mdc-text-button-container-shape: 12px;
+  --mdc-protected-button-container-shape: 12px;
+  --mdc-filled-button-container-shape: 12px;
+  --mdc-outlined-button-container-shape: 12px;
   border-radius: 12px !important;
   font-weight: 600 !important;
   letter-spacing: 0.3px !important;
@@ -292,6 +300,16 @@ mat-card-content {
     justify-content: center;
     line-height: 1;
     flex-shrink: 0;
+  }
+
+  // Prevent stuck "clicked/focused" highlight after mouse/touch clicks or closing popups,
+  // while keeping focus ring visible for keyboard (Tab) navigation.
+  &.cdk-mouse-focused,
+  &.cdk-touch-focused,
+  &.cdk-program-focused {
+    .mat-mdc-button-persistent-ripple::before {
+      opacity: 0 !important;
+    }
   }
 }
 .mat-mdc-raised-button, .mat-mdc-unelevated-button {
@@ -394,7 +412,28 @@ mat-hint, mat-error { font-size: 0.85rem; }
   box-shadow: 0 4px 20px -5px rgba(0,0,0,0.04);
 }
 
-// Dialogs
+// Dialogs & Popups
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-shape: 20px;
+
+  .mdc-dialog__surface {
+    border-radius: 20px !important;
+  }
+}
+
+.mat-mdc-menu-panel,
+.mat-mdc-select-panel {
+  border-radius: 16px !important;
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-shape: 14px;
+
+  .mdc-snackbar__surface {
+    border-radius: 14px !important;
+  }
+}
+
 .dialog-font { font-size: 0.92rem; }
 .dialog-title {
   margin-top: 5px;

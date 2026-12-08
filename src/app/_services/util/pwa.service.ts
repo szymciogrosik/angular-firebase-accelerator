@@ -28,7 +28,6 @@ export class PwaService {
   private readonly deferredPrompt = signal<BeforeInstallPromptEvent | null>(null);
   private readonly isStandalone = signal<boolean>(this.detectStandalone());
   private readonly isIosDevice = this.detectIos();
-  private readonly isAndroidDevice = this.detectAndroid();
 
   private updateListenerAttached = false;
   private updateSnackbarShown = false;
@@ -42,10 +41,7 @@ export class PwaService {
     if (this.isIosDevice) {
       return true;
     }
-    if (this.isAndroidDevice) {
-      return this.deferredPrompt() !== null;
-    }
-    return false;
+    return this.deferredPrompt() !== null;
   });
 
   constructor() {
@@ -117,11 +113,6 @@ export class PwaService {
     const isClassicIos = /iPhone|iPad|iPod/i.test(ua);
     const isIpadOs = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
     return isClassicIos || isIpadOs;
-  }
-
-  private detectAndroid(): boolean {
-    if (typeof navigator === 'undefined') return false;
-    return /Android/i.test(navigator.userAgent || '');
   }
 
   private enablePwa(): void {

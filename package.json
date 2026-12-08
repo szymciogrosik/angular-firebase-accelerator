@@ -55,5 +55,21 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "^2.3.0",
     "typescript": "^5.9.2"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "tar": "^8.1.5",
+    "@npmcli/package-json": {
+      "minimatch": "^11.0.11"
+    },
+    "@tufjs/models": {
+      "minimatch": "^11.0.11"
+    },
+    "cacache": {
+      "minimatch": "^11.0.11"
+    },
+    "ignore-walk": {
+      "minimatch": "^11.0.11"
+    }
   }
 }

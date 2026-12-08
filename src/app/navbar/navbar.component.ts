@@ -1,4 +1,16 @@
-import {ChangeDetectionStrategy, Component, computed, HostListener, inject, signal} from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  HostListener,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 import {RedirectionEnum} from '../../utils/redirection.enum';
 import {CustomTranslateService} from '../_services/translate/custom-translate.service';
 import {LanguageEnum} from '../_services/translate/language-enum';
@@ -32,10 +44,15 @@ import {toSignal} from '@angular/core/rxjs-interop';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class NavbarComponent {
+export class NavbarComponent implements AfterViewInit {
   protected readonly LanguageEnum = LanguageEnum;
   protected readonly rp = RedirectionEnum;
 
+  private readonly toolbarRef = viewChild('toolbarRef', {read: ElementRef});
+  private readonly brandRef = viewChild('brandRef', {read: ElementRef});
+  private readonly fullMenuRef = viewChild<ElementRef<HTMLElement>>('fullMenuRef');
+
+  private readonly destroyRef = inject(DestroyRef);
   protected translateService = inject(CustomTranslateService);
   protected authService = inject(AuthService);
   private accessService = inject(AccessRoleService);
@@ -48,6 +65,7 @@ export class NavbarComponent {
   protected isDarkTheme = toSignal(this.themeService.isDarkTheme$);
   protected allowDarkMode = toSignal(this.themeService.allowDarkMode$);
   protected isAuthenticated = this.authService.isLoggedIn;
+  protected isCompactMenu = signal<boolean>(false);
   protected mobileMenuOpen = signal<boolean>(false);
   protected mobileLangExpanded = signal<boolean>(false);
   protected isDraggingSheet = signal<boolean>(false);
@@ -55,6 +73,78 @@ export class NavbarComponent {
 
   private dragStartY: number | null = null;
   private readonly dragDismissThresholdPx = 80;
+  private readonly compactBufferPx = 24;
+  private resizeObserver: ResizeObserver | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = null;
+    });
+
+    effect(() => {
+      // Re-measure whenever navbar items or language change
+      this.isAdmin();
+      this.isAuthenticated();
+      this.currentUser();
+      this.allowDarkMode();
+      this.pwaService.canShowInstallButton();
+      this.translateService.selectedLanguage();
+      this.scheduleOverflowCheck();
+    });
+  }
+
+  ngAfterViewInit(): void {
+    const toolbarEl = this.toolbarRef()?.nativeElement;
+    const brandEl = this.brandRef()?.nativeElement;
+    const fullMenuEl = this.fullMenuRef()?.nativeElement;
+
+    if (typeof ResizeObserver !== 'undefined' && toolbarEl) {
+      this.resizeObserver = new ResizeObserver(() => this.updateCompactMode());
+      this.resizeObserver.observe(toolbarEl);
+      if (brandEl) this.resizeObserver.observe(brandEl);
+      if (fullMenuEl) this.resizeObserver.observe(fullMenuEl);
+    }
+
+    this.scheduleOverflowCheck();
+  }
+
+  private scheduleOverflowCheck(): void {
+    if (typeof requestAnimationFrame !== 'undefined') {
+      requestAnimationFrame(() => this.updateCompactMode());
+    } else {
+      this.updateCompactMode();
+    }
+  }
+
+  private updateCompactMode(): void {
+    const toolbarEl = this.toolbarRef()?.nativeElement;
+    const brandEl = this.brandRef()?.nativeElement;
+    const fullMenuEl = this.fullMenuRef()?.nativeElement;
+    if (!toolbarEl || !brandEl || !fullMenuEl) {
+      return;
+    }
+
+    const toolbarWidth = toolbarEl.clientWidth;
+    if (toolbarWidth <= 0) {
+      return;
+    }
+
+    const style = typeof getComputedStyle !== 'undefined' ? getComputedStyle(toolbarEl) : null;
+    const horizontalPadding = style
+      ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0)
+      : 32;
+    const availableWidth = toolbarWidth - horizontalPadding;
+    const requiredWidth = brandEl.scrollWidth + fullMenuEl.scrollWidth + this.compactBufferPx;
+    const shouldCollapse = availableWidth < requiredWidth;
+
+    if (this.isCompactMenu() !== shouldCollapse) {
+      this.isCompactMenu.set(shouldCollapse);
+      if (!shouldCollapse && this.mobileMenuOpen()) {
+        this.closeMobileMenu();
+      }
+    }
+  }
 
   protected readonly sheetTransform = computed<string | null>(() => {
     const y = this.sheetDragY();
