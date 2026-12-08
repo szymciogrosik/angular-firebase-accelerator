@@ -1,5 +1,5 @@
 export const environment = {
-  production: false,
+  production: true,
   useEmulators: false,
   appCheckSiteKey: "",
   buildVersion: "BUILD_VERSION_TEMPLATE",

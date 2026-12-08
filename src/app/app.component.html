@@ -15,9 +15,9 @@
         </button>
       </div>
     }
-    <div class="main-content">
+    <main id="main-content" class="main-content">
       <router-outlet></router-outlet>
-    </div>
+    </main>
     @if (!isMaintenanceLoginMode()) {
       <app-cookie-consent></app-cookie-consent>
       <app-footer></app-footer>

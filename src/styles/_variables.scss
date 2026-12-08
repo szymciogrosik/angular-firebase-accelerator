@@ -1,0 +1,59 @@
+// Pure SCSS variables only — this partial MUST NOT emit any CSS rules.
+// Safe to @use in component stylesheets without duplicating global styles or Angular Material themes.
+@forward "src/environments/variables.scss";
+
+$app-red-color: #ef4444;
+$app-green-color: #10b981;
+
+$app-primary-color: #123836;
+$app-on-primary-color: #ffffff;
+$app-accent-color: #0f766e;
+$app-on-accent-color: #ffffff;
+$app-warn-color: #f43f5e;
+$app-on-warn-color: #ffffff;
+
+// Light Theme Backgrounds
+$app-background-color: #f8fafc;
+$app-surface-color: #ffffff;
+$app-on-background-color: #0f172a;
+$app-text-secondary: #64748b;
+$app-border-color: rgba(15, 23, 42, 0.05);
+$app-mobile-border-color: rgba(15, 118, 110, 0.35);
+
+$navbar-element-color: $app-on-primary-color;
+$footer-element-color: $app-on-primary-color;
+$main-font-color: $app-on-background-color;
+
+// --- DARK THEME VARIABLES ---
+$dark-background: #141e1e;
+$dark-surface: #1a2727;
+$dark-text-primary: #f8fafc;
+$dark-text-secondary: #94a3b8;
+$dark-border-primary: rgba(255, 255, 255, 0.08);
+$dark-border-secondary: rgba(255, 255, 255, 0.12);
+$dark-border-hover: rgba(255, 255, 255, 0.2);
+$dark-mobile-border: rgba(77, 182, 172, 0.4);
+$dark-error: #fb7185;
+$dark-tab-background: #233535;
+$dark-input-bg: #233535;
+
+// Skeletons
+$skeleton-light-1: #e2e8f0;
+$skeleton-light-2: #f1f5f9;
+$skeleton-light-3: #e2e8f0;
+
+$dark-skeleton-1: #233535;
+$dark-skeleton-2: #2a4040;
+
+// Alerts
+$alert-warning-bg: #fef3c7;
+$alert-warning-text: #92400e;
+$alert-warning-accent: #f59e0b;
+$alert-warning-border: #fde68a;
+$dark-alert-warning-bg: #1c1917; // Neutral dark zinc/stone background
+$dark-alert-warning-text: #fef9c3; // Crisp high-contrast light warm yellow
+$dark-alert-warning-border: rgba(245, 158, 11, 0.5);
+$dark-alert-warning-accent: #f59e0b;
+
+$navbar-font-size: clamp(1rem, 5cqi, 1.1rem);
+$footer-font-size: 14px; // Matches mat-button size in navbar

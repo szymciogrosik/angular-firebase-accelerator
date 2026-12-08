@@ -4,7 +4,7 @@
       <h1>{{ 'status.lastBuildTime' | translate }}</h1>
       <p>
         @if (lastDeployTime()) {
-          <div [innerHTML]="lastDeployTime()" style="text-align: center;"></div>
+          <div style="text-align: center;">{{ lastDeployTime() }}</div>
         }
         @if (!lastDeployTime()) {
           <div style="display: flex; justify-content: center;">

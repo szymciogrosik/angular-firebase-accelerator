@@ -166,6 +166,7 @@
   "roles.adminCoreSettings": "Global settings",
   "roles.adminCoreSettings.desc": "Allows modification of global configuration settings, including registration and interface.",
   "admin.panel.settings.public.savedSuccessfully": "Successfully updated global settings.",
+  "admin.panel.settings.public.saveFailed": "Failed to save settings.",
   "login.error.accountDeleted": "Account has been deleted.",
   "dialog.cancel": "Cancel",
   "dialog.save": "Save",

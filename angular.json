@@ -43,6 +43,30 @@
             }
           },
           "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "3mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "16kb",
+                  "maximumError": "32kb"
+                }
+              ],
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json"
+            },
             "ftp": {
               "fileReplacements": [
                 {
@@ -128,11 +152,14 @@
               ]
             }
           },
-          "defaultConfiguration": "local"
+          "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
+            "production": {
+              "buildTarget": "angular-firebase-accelerator:build:production"
+            },
             "ftp": {
               "buildTarget": "angular-firebase-accelerator:build:ftp"
             },

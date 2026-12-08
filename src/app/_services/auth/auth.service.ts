@@ -119,12 +119,21 @@ export class AuthService {
   public async registerUser(email: string, password: string): Promise<string> {
     const cleanEmail = email?.trim() || '';
     const { initializeApp, getApps } = await import('firebase/app');
-    const { getAuth, createUserWithEmailAndPassword: createSecondaryUser, signOut: signSecondaryOut } = await import('firebase/auth');
+    const {
+      getAuth,
+      connectAuthEmulator,
+      createUserWithEmailAndPassword: createSecondaryUser,
+      signOut: signSecondaryOut
+    } = await import('firebase/auth');
 
     const secondaryAppName = 'SecondaryAuthApp';
-    const secondaryApp = getApps().find(app => app.name === secondaryAppName)
-      || initializeApp(this.auth.app.options, secondaryAppName);
+    const existingApp = getApps().find(app => app.name === secondaryAppName);
+    const secondaryApp = existingApp || initializeApp(this.auth.app.options, secondaryAppName);
     const secondaryAuth = getAuth(secondaryApp);
+
+    if (!existingApp && (this.auth as unknown as {emulatorConfig?: unknown}).emulatorConfig) {
+      connectAuthEmulator(secondaryAuth, 'http://127.0.0.1:9099', {disableWarnings: true});
+    }
 
     try {
       const userCredential = await createSecondaryUser(secondaryAuth, cleanEmail, password);
@@ -141,11 +150,16 @@ export class AuthService {
       lastName: lastName,
       roles: []
     };
-    const userCredential = await createUserWithEmailAndPassword(this.auth, email, password);
     try {
-      await sendEmailVerification(userCredential.user);
+      const userCredential = await createUserWithEmailAndPassword(this.auth, email, password);
+      try {
+        await sendEmailVerification(userCredential.user);
+      } catch (err) {
+        console.error('Failed to send verification email', err);
+      }
     } catch (err) {
-      console.error('Failed to send verification email', err);
+      this.pendingRegistrationInfo = null;
+      throw err;
     }
   }
 
@@ -180,43 +194,55 @@ export class AuthService {
   public async loginWithEmailAndPassword(email: string, password: string): Promise<void> {
     try {
       await signInWithEmailAndPassword(this.auth, email, password);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      if (err instanceof FirebaseError || err?.code) {
-        if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
-          throw this.translateService.get('login.error.invalidCredentials');
-        }
+      const code = err instanceof FirebaseError ? err.code : (err as {code?: string})?.code;
+      if (code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password') {
+        throw this.translateService.get('login.error.invalidCredentials');
       }
       throw this.translateService.get('login.error.internal');
     }
   }
 
   public async loginWithGoogleSso(isRegistration: boolean = false): Promise<void> {
+    if (isRegistration) {
+      this.pendingRegistrationInfo = {
+        firstName: '',
+        lastName: '',
+        roles: []
+      };
+    }
+
     try {
       const provider = new GoogleAuthProvider();
       const userCredential = await signInWithPopup(this.auth, provider);
 
       const additionalInfo = getAdditionalUserInfo(userCredential);
       if (isRegistration && additionalInfo?.isNewUser) {
-        // New user from Google
-        const profile = additionalInfo.profile as any;
-        this.pendingRegistrationInfo = {
-          firstName: profile?.given_name || profile?.name || '',
-          lastName: profile?.family_name || '',
-          roles: []
-        };
+        const profile = additionalInfo.profile as {given_name?: string; name?: string; family_name?: string} | null;
+        const firstName = profile?.given_name || profile?.name || '';
+        const lastName = profile?.family_name || '';
+        if (this.pendingRegistrationInfo) {
+          this.pendingRegistrationInfo = {
+            firstName,
+            lastName,
+            roles: []
+          };
+        } else if (firstName || lastName) {
+          await this.userDbService.update(userCredential.user.uid, {firstName, lastName});
+        }
       } else if (isRegistration && !additionalInfo?.isNewUser) {
-        // They clicked "Register with Google" but already have an account. We continue as standard login (don't override).
-        // If we wanted to treat it differently we could, but letting it login is common behavior.
+        this.pendingRegistrationInfo = null;
       } else if (!isRegistration && additionalInfo?.isNewUser) {
-        // Logged in with Google, but it's fundamentally a new user and it wasn't a registration intent
-        // We delete the user from Firebase Auth to prevent creating a record.
+        this.pendingRegistrationInfo = null;
         await deleteUser(userCredential.user);
         await signOut(this.auth);
         throw this.translateService.get('login.error.invalidUser');
       }
-    } catch (err: any) {
-      if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
+    } catch (err: unknown) {
+      this.pendingRegistrationInfo = null;
+      const code = err instanceof FirebaseError ? err.code : (err as {code?: string})?.code;
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         throw err;
       }
       console.error(err);
@@ -313,14 +339,23 @@ export class AuthService {
     this.userSubscription?.unsubscribe();
     this.userSubscription = null;
 
+    let cleanedUp = false;
     try {
       await this.cleanupUserData(currentUser);
+      cleanedUp = true;
       await deleteUser(firebaseUser);
       this.userSubject.next(null);
       await this.router.navigate([RedirectionEnum.HOME]);
       return 'deleted';
     } catch (error) {
       console.error('Failed to delete user account', error);
+      if (cleanedUp) {
+        try {
+          await this.userDbService.create(currentUser);
+        } catch (restoreError) {
+          console.error('Failed to restore user data after failed account deletion', restoreError);
+        }
+      }
       if (error instanceof FirebaseError && error.code === 'auth/requires-recent-login') {
         return 'requires-recent-login';
       }

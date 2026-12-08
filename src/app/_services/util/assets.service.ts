@@ -12,8 +12,8 @@ export class AssetsService {
 
   constructor() {}
 
-  public getResource(resourcePath: string): Observable<any> {
-    return this.httpClient.get(AssetsService.BASE_PATH + resourcePath);
+  public getResource<T = unknown>(resourcePath: string): Observable<T> {
+    return this.httpClient.get<T>(AssetsService.BASE_PATH + resourcePath);
   }
 
 }

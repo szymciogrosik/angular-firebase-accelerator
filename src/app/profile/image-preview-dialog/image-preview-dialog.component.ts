@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
@@ -12,7 +12,8 @@ export interface ImagePreviewData {
   standalone: true,
   imports: [MatButtonModule, MatIconModule],
   templateUrl: './image-preview-dialog.component.html',
-  styleUrls: ['./image-preview-dialog.component.scss']
+  styleUrls: ['./image-preview-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ImagePreviewDialogComponent {
   public dialogRef = inject<MatDialogRef<ImagePreviewDialogComponent>>(MatDialogRef);

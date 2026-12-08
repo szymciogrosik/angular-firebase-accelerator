@@ -1,4 +1,5 @@
-import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {CustomTranslateService} from './_services/translate/custom-translate.service';
 import {FooterComponent} from './footer/footer.component';
 import {NavbarComponent} from './navbar/navbar.component';
@@ -49,8 +50,9 @@ export class AppComponent implements OnInit {
   private readonly publicSettings = inject(PublicSettingsFacade);
   private readonly authService = inject(AuthService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  @ViewChild('scrollContainer') scrollContainer!: ElementRef;
+  readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
 
   private readonly currentUrl = signal<string>(this.router.url);
   public readonly resendingVerification = signal<boolean>(false);
@@ -94,11 +96,13 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd)
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe((event) => {
       this.currentUrl.set(event.urlAfterRedirects);
-      if (this.scrollContainer && this.scrollContainer.nativeElement) {
-        this.scrollContainer.nativeElement.scrollTop = 0;
+      const container = this.scrollContainer();
+      if (container?.nativeElement) {
+        container.nativeElement.scrollTop = 0;
       }
     });
   }

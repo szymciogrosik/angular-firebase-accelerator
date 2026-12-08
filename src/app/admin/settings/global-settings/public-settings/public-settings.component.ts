@@ -1,10 +1,9 @@
-import {Component, effect, OnDestroy, OnInit, signal, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, effect, signal, inject} from '@angular/core';
 import {PublicSettingsFacade} from '../../../../_database/settings/public-settings.facade';
 import {FormBuilder, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {SnackbarService} from '../../../../_services/util/snackbar.service';
 import {CustomTranslateService} from '../../../../_services/translate/custom-translate.service';
-import {Subscription} from 'rxjs';
-import {MatSlideToggle, MatSlideToggleModule} from '@angular/material/slide-toggle';
+import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {SkeletonComponent} from '../../../../_shared-components/skeleton/skeleton.component';
@@ -14,20 +13,19 @@ import {SkeletonComponent} from '../../../../_shared-components/skeleton/skeleto
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    MatSlideToggle,
     MatProgressSpinnerModule,
     MatSlideToggleModule,
     SkeletonComponent,
     TranslatePipe
   ],
   templateUrl: './public-settings.component.html',
-  styleUrl: './public-settings.component.scss'
+  styleUrl: './public-settings.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PublicSettingsComponent implements OnInit, OnDestroy {
+export class PublicSettingsComponent {
   settingsForm: FormGroup;
   loading = signal<boolean>(true);
   saving = signal<boolean>(false);
-  private settingsSub?: Subscription;
 
   private formBuilder = inject(FormBuilder);
   private facade = inject(PublicSettingsFacade);
@@ -60,15 +58,6 @@ export class PublicSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnInit(): void {
-  }
-
-  ngOnDestroy(): void {
-    if (this.settingsSub) {
-      this.settingsSub.unsubscribe();
-    }
-  }
-
   async saveSettings(): Promise<void> {
     this.saving.set(true);
     this.settingsForm.disable();
@@ -94,7 +83,7 @@ export class PublicSettingsComponent implements OnInit, OnDestroy {
       this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.public.savedSuccessfully'));
     } catch (err) {
       console.error(err);
-      this.snackbarService.openLongSnackBar('Failed to save settings.');
+      this.snackbarService.openLongSnackBar(this.translateService.get('admin.panel.settings.public.saveFailed'));
     } finally {
       this.saving.set(false);
       this.settingsForm.enable();

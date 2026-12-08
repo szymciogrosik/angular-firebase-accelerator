@@ -75,8 +75,12 @@ export class LoginComponent {
     effect(() => {
       const user = this.authService.currentUser();
       if (user) {
-        const isAdmin = user.roles?.includes(AccessRole.ADMIN_PAGE_ACCESS);
-        this.router.navigate(['/' + (isAdmin ? RedirectionEnum.ADMIN : RedirectionEnum.HOME)]);
+        if (this.returnUrl && this.returnUrl !== '/') {
+          this.router.navigateByUrl(this.returnUrl);
+        } else {
+          const isAdmin = user.roles?.includes(AccessRole.ADMIN_PAGE_ACCESS);
+          this.router.navigate(['/' + (isAdmin ? RedirectionEnum.ADMIN : RedirectionEnum.HOME)]);
+        }
       }
     });
 
@@ -87,7 +91,11 @@ export class LoginComponent {
         this.loginForm.enable();
       });
 
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+    const rawReturnUrl = this.route.snapshot.queryParams['returnUrl'];
+    this.returnUrl =
+      typeof rawReturnUrl === 'string' && rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//') && !rawReturnUrl.startsWith('/' + RedirectionEnum.LOGIN)
+        ? rawReturnUrl
+        : '/';
   }
 
   readonly termsRoute = '/' + RedirectionEnum.TERMS;

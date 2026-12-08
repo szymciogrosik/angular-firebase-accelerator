@@ -3,6 +3,7 @@ import {RedirectionEnum} from '../utils/redirection.enum';
 import {authenticatedGuard} from './_services/guard/authenticatedGuard';
 import {adminPageGuard} from './_services/guard/adminPageGuard';
 import {adminRoleGuard} from './_services/guard/adminRoleGuard';
+import {guestGuard} from './_services/guard/guestGuard';
 import {AccessRole} from './_models/user/access-role';
 
 export const appRoutes: Routes = [
@@ -19,6 +20,7 @@ export const appRoutes: Routes = [
   {
     path: RedirectionEnum.LOGIN,
     title: 'page.titles.login',
+    canActivate: [guestGuard],
     loadComponent: () => import('./login/login.component').then(m => m.LoginComponent)
   },
   {

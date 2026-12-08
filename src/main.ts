@@ -5,8 +5,15 @@ import {provideAnimationsAsync} from '@angular/platform-browser/animations/async
 import {provideRouter, TitleStrategy, withInMemoryScrolling} from '@angular/router';
 import {initializeApp, provideFirebaseApp} from '@angular/fire/app';
 import {connectAuthEmulator, getAuth, provideAuth} from '@angular/fire/auth';
-import {connectFirestoreEmulator, getFirestore, provideFirestore} from '@angular/fire/firestore';
+import {
+  connectFirestoreEmulator,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  provideFirestore
+} from '@angular/fire/firestore';
 import {getAnalytics, provideAnalytics} from '@angular/fire/analytics';
+import {getApp} from 'firebase/app';
 import {initializeAppCheck, provideAppCheck, ReCaptchaV3Provider} from '@angular/fire/app-check';
 import {provideTranslateService} from '@ngx-translate/core';
 import {AppComponent} from './app/app.component';
@@ -47,16 +54,21 @@ const envConfig = environment as typeof environment & {
   appCheckSiteKey?: string;
 };
 
-const optionalProviders = envConfig.appCheckSiteKey
-  ? [
-      provideAppCheck(() =>
-        initializeAppCheck(undefined, {
-          provider: new ReCaptchaV3Provider(envConfig.appCheckSiteKey!),
-          isTokenAutoRefreshEnabled: true
-        })
-      )
-    ]
-  : [];
+const hasCookieConsent = typeof window !== 'undefined' && !!localStorage.getItem('cookie_consent');
+
+const optionalProviders = [
+  ...(envConfig.appCheckSiteKey
+    ? [
+        provideAppCheck(() =>
+          initializeAppCheck(undefined, {
+            provider: new ReCaptchaV3Provider(envConfig.appCheckSiteKey!),
+            isTokenAutoRefreshEnabled: true
+          })
+        )
+      ]
+    : []),
+  ...(hasCookieConsent ? [provideAnalytics(() => getAnalytics())] : [])
+];
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -92,13 +104,16 @@ bootstrapApplication(AppComponent, {
       return auth;
     }),
     provideFirestore(() => {
-      const firestore = getFirestore();
+      const firestore = initializeFirestore(getApp(), {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager()
+        })
+      });
       if (envConfig.useEmulators) {
         connectFirestoreEmulator(firestore, '127.0.0.1', 8080);
       }
       return firestore;
     }),
-    provideAnalytics(() => getAnalytics()),
     ...optionalProviders,
     {provide: MatPaginatorIntl, useClass: CustomPaginatorIntl},
     {provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: {restoreFocus: false}},

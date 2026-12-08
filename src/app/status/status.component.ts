@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {catchError, map, of} from 'rxjs';
 import {AssetsService} from "../_services/util/assets.service";
@@ -13,6 +13,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
   styleUrls: ['./status.component.scss'],
   standalone: true,
   imports: [TranslatePipe, MatCardModule, MatProgressSpinnerModule, SkeletonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class StatusComponent {
   private STATUS_URL: string = 'status/status.json';
@@ -20,8 +21,8 @@ export class StatusComponent {
   private readAssetsService = inject(AssetsService);
 
   lastDeployTime = toSignal(
-    this.readAssetsService.getResource(this.STATUS_URL).pipe(
-      map((data: any) => data?.lastDeployTime || ''),
+    this.readAssetsService.getResource<{lastDeployTime?: string}>(this.STATUS_URL).pipe(
+      map(data => data?.lastDeployTime || ''),
       catchError(error => {
         console.error(error);
         return of('');

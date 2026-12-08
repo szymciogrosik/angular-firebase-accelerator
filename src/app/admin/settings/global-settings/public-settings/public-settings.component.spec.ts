@@ -86,7 +86,7 @@ describe('PublicSettingsComponent', () => {
 
     await component.saveSettings();
 
-    expect(mockSnackbarService.openLongSnackBar).toHaveBeenCalledWith('Failed to save settings.');
+    expect(mockSnackbarService.openLongSnackBar).toHaveBeenCalledWith('admin.panel.settings.public.saveFailed');
     expect(component.saving()).toBe(false);
     expect(component.settingsForm.enabled).toBe(true);
   });

@@ -3,6 +3,7 @@ import {toSignal} from '@angular/core/rxjs-interop';
 import {firstValueFrom, of, switchMap} from 'rxjs';
 import {UserDbService} from './user-db-service.service';
 import {CustomUser} from '../../_models/user/custom-user';
+import {AccessRole} from '../../_models/user/access-role';
 import {AuthService} from '../../_services/auth/auth.service';
 
 @Injectable({
@@ -15,7 +16,10 @@ export class UserFacade {
   public readonly allUsers = toSignal(
     this.authService.loggedUser().pipe(
       switchMap(user => {
-        if (user) {
+        const isAdmin =
+          user?.roles?.includes(AccessRole.ADMIN_CORE_SETTINGS) ||
+          user?.roles?.includes(AccessRole.ADMIN_PAGE_ACCESS);
+        if (isAdmin) {
           return this.userDb.getAll();
         } else {
           return of([]);

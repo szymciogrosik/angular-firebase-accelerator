@@ -24,12 +24,13 @@
       </button>
     }
     <!-- Choose language tab -->
-    <button mat-button class="navbar-button" [matMenuTriggerFor]="languageMenu">
+    <button mat-button class="navbar-button" [matMenuTriggerFor]="languageMenu" [attr.aria-label]="'language.name' | translate">
       <mat-icon style="margin: 0;">language</mat-icon>
     </button>
     <!-- Theme Toggle -->
     @if (allowDarkMode()) {
-      <button mat-button class="navbar-button" (click)="themeService.toggleTheme()">
+      <button mat-button class="navbar-button" (click)="themeService.toggleTheme()"
+              [attr.aria-label]="isDarkTheme() ? ('theme.light' | translate) : ('theme.dark' | translate)">
         <mat-icon style="margin: 0;">{{ isDarkTheme() ? 'light_mode' : 'dark_mode' }}</mat-icon>
       </button>
     }
@@ -94,9 +95,9 @@
   <div class="sheet-scroll-body">
     <!-- User Header (when logged in) -->
     @if (currentUser(); as user) {
-      <div class="sheet-user-card" (click)="navigateToProfile()">
+      <button type="button" class="sheet-user-card" (click)="navigateToProfile()">
         @if (user.photoUrl) {
-          <img [src]="user.photoUrl" class="sheet-avatar-img" alt="Avatar">
+          <img [src]="user.photoUrl" class="sheet-avatar-img" [alt]="'navbar.tab.button.profile' | translate">
         } @else {
           <div class="sheet-avatar-initials">
             {{ user.firstName.charAt(0) || '' }}{{ user.lastName.charAt(0) || '' }}
@@ -106,7 +107,7 @@
           <strong>{{ user.firstName }} {{ user.lastName }}</strong>
           <span>{{ user.email }}</span>
         </div>
-      </div>
+      </button>
     }
 
     <!-- Navigation Links -->

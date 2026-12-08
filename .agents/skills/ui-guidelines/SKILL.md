@@ -72,10 +72,14 @@ The exact colors are defined and can be changed by the developer in `styles.scss
 - **No Disappearing Content:** When loading data (e.g. fetching user details or waiting for a server response), do not use spinning loaders (`mat-spinner`) or completely hide/re-render the container.
 - **Always Use Skeletons:** Use a blurred layout skeleton (`<app-skeleton>`) that mirrors the shape of the incoming content. Reference the animation on the `login` page for the expected behavior. This prevents layout shifts and gives a premium, seamless feel.
 
-## 7. Theming and Colors (CSS Variables)
+## 7. Theming and Colors (CSS Variables & SCSS Imports)
+- **NEVER `@use "src/styles.scss"` in Component Stylesheets:** Importing `src/styles.scss` inside a component `.scss` file duplicates the entire global stylesheet and Angular Material theme (~180 kB) into that component's bundle!
+  - Prefer CSS custom properties (`var(--name)`) directly in component SCSS (no import needed at all).
+  - If you need SCSS variables (`$app-primary-color`, `$dark-*`, `$navbar-font-size`, etc.), import ONLY the zero-CSS-output partial: `@use "src/styles/_variables.scss" as *;`.
+  - Keep `src/styles/_variables.scss` strictly free of CSS rules (variables/mixins/forwards only).
 - **No Hardcoded Colors in Components:** Never hardcode colors (HEX, RGB, etc.) in component SCSS files (e.g. `login.component.scss`).
 - **Use Global Variables:** All colors must be defined as CSS custom properties (`var(--name)`) in `styles.scss` (inside `:root` and `.dark-theme`). Components should only consume these variables.
-- **Bind CSS Variables to SCSS Variables:** Do not hardcode HEX values directly into CSS variables (e.g. `--color: #ffffff;`). Instead, define them as SCSS variables at the top of the file (e.g. `$app-surface-color: #ffffff;`) and bind them using interpolation: `--app-surface-color: #{$app-surface-color};`. This ensures a single source of truth for the entire application palette.
+- **Bind CSS Variables to SCSS Variables:** Do not hardcode HEX values directly into CSS variables (e.g. `--color: #ffffff;`). Instead, define them as SCSS variables in `src/styles/_variables.scss` (e.g. `$app-surface-color: #ffffff;`) and bind them using interpolation in `styles.scss`: `--app-surface-color: #{$app-surface-color};`. This ensures a single source of truth for the entire application palette.
 
 ## 8. Responsiveness and Overflow (Mobile First)
 - **Unified Permanent Borders on Main & Sub-Elements:** All cards/Bento tiles, tables, and structured sub-elements must display their unified primary theme border (`1px solid var(--app-primary-color) !important;`) permanently across all viewports (desktop, tablet, mobile).

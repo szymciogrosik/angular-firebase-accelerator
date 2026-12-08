@@ -18,7 +18,7 @@ export class FooterComponent {
   protected readonly rp = RedirectionEnum;
 
   protected openLink(link: string) {
-    window.open(link, '_blank');
+    window.open(link, '_blank', 'noopener,noreferrer');
   }
 
 }

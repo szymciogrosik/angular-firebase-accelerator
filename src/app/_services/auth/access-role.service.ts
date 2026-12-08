@@ -1,13 +1,15 @@
-import {computed, inject, Injectable, Signal} from '@angular/core';
+import {computed, inject, Injectable, Injector, Signal} from '@angular/core';
+import {toObservable} from '@angular/core/rxjs-interop';
 import {AuthService} from './auth.service';
 import {AccessRole} from '../../_models/user/access-role';
-import {firstValueFrom} from 'rxjs';
+import {filter, firstValueFrom, take} from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AccessRoleService {
   private readonly authService = inject(AuthService);
+  private readonly injector = inject(Injector);
 
   public isAuthorizedSignal(requestedRole: AccessRole): Signal<boolean> {
     return computed(() => {
@@ -26,7 +28,17 @@ export class AccessRoleService {
 
   public async isAuthorized(requestedRole: AccessRole): Promise<boolean> {
     try {
-      const user = await firstValueFrom(this.authService.loggedUser());
+      if (typeof this.authService.isLoading === 'function' && this.authService.isLoading()) {
+        await firstValueFrom(
+          toObservable(this.authService.isLoading, {injector: this.injector}).pipe(
+            filter(loading => !loading),
+            take(1)
+          )
+        );
+      }
+      const user =
+        (typeof this.authService.currentUser === 'function' ? this.authService.currentUser() : null) ??
+        (await firstValueFrom(this.authService.loggedUser()));
       return !!user?.roles.includes(requestedRole);
     } catch {
       return false;

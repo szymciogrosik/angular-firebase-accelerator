@@ -9,6 +9,10 @@ permissions:
   contents: read
   pull-requests: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: 🧪 Unit Tests & Code Coverage
@@ -32,23 +36,26 @@ jobs:
       - name: 🟩 Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 26
+          node-version-file: '.nvmrc'
 
       - name: ⚡ Cache npm dependencies
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package.json') }}
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-node-
 
       - name: 📦 Install dependencies
         env:
           NODE_OPTIONS: "--max_old_space_size=4096"
-        run: npm install
+        run: npm ci
 
       - name: 🔍 Run ESLint
         run: npm run lint
+
+      - name: 🏗️ Production Build
+        run: npm run build
 
       - name: 🧪 Run Unit Tests with Coverage
         id: run_tests
@@ -61,16 +68,7 @@ jobs:
 
           cat test-output.log
 
-          # Extract test results and coverage details
-          TOTAL_TESTS=$(grep -o -E "TOTAL: [0-9]+ SUCCESS" test-output.log | head -1 || echo "")
-          FAILED_TESTS=$(grep -o -E "[0-9]+ FAILED" test-output.log | head -1 || echo "")
-
-          # Extract coverage summary table
-          COVERAGE_SUMMARY=$(awk '/Coverage summary/{flag=1; next} /=======/{if(flag){flag=0; print; next}} flag' test-output.log | sed -E 's/^[=]+//; s/[=]+$//' || echo "")
-
           echo "TEST_EXIT_CODE=${TEST_EXIT_CODE}" >> $GITHUB_ENV
-          echo "TOTAL_TESTS=${TOTAL_TESTS}" >> $GITHUB_ENV
-          echo "FAILED_TESTS=${FAILED_TESTS}" >> $GITHUB_ENV
 
           # Fail step if tests failed
           if [ ${TEST_EXIT_CODE} -ne 0 ]; then

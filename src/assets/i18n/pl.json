@@ -166,6 +166,7 @@
   "roles.adminCoreSettings": "Ustawienia globalne",
   "roles.adminCoreSettings.desc": "Pozwala na modyfikację globalnych ustawień konfiguracyjnych, w tym procesem rejestracji oraz interfejsem.",
   "admin.panel.settings.public.savedSuccessfully": "Pomyślnie zaktualizowano ustawienia.",
+  "admin.panel.settings.public.saveFailed": "Nie udało się zapisać ustawień.",
   "login.error.accountDeleted": "Konto zostało usunięte.",
   "dialog.cancel": "Anuluj",
   "dialog.save": "Zapisz",

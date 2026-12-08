@@ -11,17 +11,15 @@
       <a [routerLink]="rp.SEP + rp.COOKIES" class="legal-link">{{ 'footer.legal.cookies' | translate }}</a>
     </div>
     <span class="icons-container">
-      <button mat-icon-button aria-label="Instagram link"
-              (click)="this.openLink('https://www.instagram.com/szymciogrosik/')">
+      <a mat-icon-button aria-label="Instagram" href="https://www.instagram.com/szymciogrosik/" target="_blank" rel="noopener noreferrer">
         <img class="instagram-icon" src="assets/icon/socialmedia/instagram_white.svg" alt="Instagram">
-      </button>
-      <button mat-icon-button aria-label="Facebook link"
-              (click)="this.openLink('https://www.facebook.com/szymciogrosik')">
+      </a>
+      <a mat-icon-button aria-label="Facebook" href="https://www.facebook.com/szymciogrosik" target="_blank" rel="noopener noreferrer">
         <mat-icon>facebook</mat-icon>
-      </button>
-      <button mat-icon-button aria-label="GitHub link" (click)="this.openLink('https://github.com/szymciogrosik')">
+      </a>
+      <a mat-icon-button aria-label="GitHub" href="https://github.com/szymciogrosik" target="_blank" rel="noopener noreferrer">
         <mat-icon>developer_mode_tv</mat-icon>
-      </button>
+      </a>
     </span>
   </div>
 </mat-toolbar>
