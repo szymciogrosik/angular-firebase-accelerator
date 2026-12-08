@@ -45,13 +45,13 @@ Once the user provides the details, perform the following updates systematically
   - Ensure `"firestore": { "rules": "firestore.rules" }` is present and `"hosting.site"` remains `"SITE_NAME"` (replaced dynamically during CD).
 
 ### 2. GitHub Actions CD Workflows
-- **`.github/workflows/CD - firebase - Step 2 - Build and deploy to firebase-release.yaml`**:
+- **`.github/workflows/CD - firebase - Build and deploy to firebase.yaml`**:
   - Replace `angular-firebase-accelerator` with `<FIREBASE_PROJECT_ID>` in **all 3 places**:
     1. `sed -i "s/SITE_NAME/<FIREBASE_PROJECT_ID>/g" firebase.json`
     2. `projectId: <FIREBASE_PROJECT_ID>` in the `FirebaseExtended/action-hosting-deploy@v0` step
     3. `--project <FIREBASE_PROJECT_ID>` in the `🔒 Deploy Firestore rules` step
   - If the user provided a new `FIREBASE_SERVICE_ACCOUNT_*` secret name, update it in **both** the Hosting deploy step and the Firestore rules deploy step.
-- **`.github/workflows/CD - gh-pages - Step 2 - Build and deploy to gh-pages.yaml`** (and `package.json` `build-gh-pages` / `base-href` if applicable):
+- **`.github/workflows/CD - gh-pages - Build and deploy to gh-pages.yaml`** (and `package.json` `build-gh-pages` / `base-href` if applicable):
   - Replace `angular-firebase-accelerator` with `<REPO_NAME>`.
 
 ### 3. Application Metadata & README
@@ -92,7 +92,6 @@ If the user requested custom brand colors:
 1. Run `npm run build` to confirm the application compiles cleanly without errors.
 2. Summarize all files updated.
 3. Give the user a short checklist of the **manual steps** still required in external consoles (referencing `README.md`):
-   - Creating `release/gh-pages` and `release/firebase` branches (if not yet created).
    - Running `firebase init` (Hosting + GitHub integration) if not yet done.
    - Granting **Firebase Rules Admin** (*Administrator reguł Firebase*) to the GitHub Service Account in Google Cloud IAM so CD can deploy `firestore.rules`.
-   - Adding GitHub Environment secrets (`FIREBASE_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET`).
+   - Adding GitHub Environment secrets (`FIREBASE_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET`) and ensuring `main` is allowed in the `github-pages` (and `firebase`) Environment deployment branches.

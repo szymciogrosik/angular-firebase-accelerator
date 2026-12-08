@@ -4,11 +4,6 @@ on:
   pull_request:
     branches:
       - main
-      - release/firebase
-      - release/gh-pages
-#  push:
-#    branches:
-#      - main
 
 permissions:
   contents: read

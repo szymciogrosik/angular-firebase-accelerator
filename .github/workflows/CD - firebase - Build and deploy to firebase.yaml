@@ -1,9 +1,10 @@
-name: CD - firebase - Step 2 - Build and deploy to firebase
+name: CD - firebase - Build and deploy to firebase
 
 on:
   push:
     branches:
-      - release/firebase
+      - main
+  workflow_dispatch:
 
 jobs:
   build_and_deploy:
