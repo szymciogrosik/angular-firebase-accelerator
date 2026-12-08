@@ -284,6 +284,15 @@ mat-card-content {
   font-weight: 600 !important;
   letter-spacing: 0.3px !important;
   transition: all 0.2s ease !important;
+
+  .mat-icon {
+    overflow: visible;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    flex-shrink: 0;
+  }
 }
 .mat-mdc-raised-button, .mat-mdc-unelevated-button {
   box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.1) !important;
