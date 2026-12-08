@@ -130,69 +130,7 @@ Setup firestore:
       - `lastName` (string): `Abacki`
       - `roles` (array of string): `ADMIN_PAGE_ACCESS`, `ADMIN_CORE_SETTINGS`
 
-- **Rules** → replace with secure production rules:
-  ```js
-  rules_version = '2';
-
-  service cloud.firestore {
-    match /databases/{database}/documents {
-      // Default deny
-      match /{document=**} {
-        allow read, write: if false;
-      }
-
-      // Helper function to check if the caller is an admin
-      function isAdmin() {
-        return request.auth != null &&
-          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-          'ADMIN_CORE_SETTINGS' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roles;
-      }
-
-      // Public settings (allowForRegistering, themes, etc.)
-      match /public_settings/{docId} {
-        // Anyone can read public settings (needed before login to check if registration is open)
-        allow read: if true;
-        // Only admins can alter application-wide settings
-        allow write: if isAdmin();
-      }
-
-      // Users collection
-      match /users/{userId} {
-        // Read:
-        // - Authenticated users can read their own document (by document path ID: userId == request.auth.uid)
-        // - Admins can read all users (needed for the Admin Panel)
-        allow read: if request.auth != null && (
-          userId == request.auth.uid ||
-          isAdmin()
-        );
-
-        // Create:
-        // - Authenticated users can create their own profile during registration (with empty roles, document ID matching their UID)
-        // - Admins can create user records directly
-        allow create: if request.auth != null && (
-          (userId == request.auth.uid && request.resource.data.roles.size() == 0) ||
-          isAdmin()
-        );
-
-        // Update:
-        // - Users can update their own personal info (name, dateOfBirth, photo), but CANNOT elevate their own roles or change isDeleted
-        // - Admins can update any user (including roles and status)
-        allow update: if request.auth != null && (
-          (
-            userId == request.auth.uid &&
-            request.resource.data.roles == resource.data.roles &&
-            request.resource.data.isDeleted == resource.data.isDeleted
-          ) ||
-          isAdmin()
-        );
-
-        // Delete / Archive:
-        // - Only admins can delete user records
-        allow delete: if isAdmin();
-      }
-    }
-  }
-  ```
+- **Rules**: Firestore security rules are version-controlled in [`firestore.rules`](./firestore.rules) and automatically deployed during Firebase CD (once the GitHub Service Account has the **Firebase Rules Admin** role — see step 12 below). For the initial setup before your first CD run, you can also paste the contents of `firestore.rules` directly into Firebase Console → Firestore Database → Rules.
 
 4) **Web app config**
 
@@ -255,9 +193,16 @@ Make a short review of changes and commit.
 11) Rename the secret env var
 - `FIREBASE_SERVICE_ACCOUNT_<APPLICATION_NAME>` → use your generated secret name from GitHub.
 
-12) **Revert unwanted changes in `firebase.json`** if init overwrote custom settings.
+12) **Grant Firestore Rules deployment permission to the GitHub Service Account (first-time setup)**
+- Open [Google Cloud Service Accounts](https://console.cloud.google.com/projectselector2/iam-admin/serviceaccounts?supportedpurview=project) and select your Firebase project.
+- Find the GitHub Actions service account (e.g., `github-action-854832946@angular-firebase-accelerator.iam.gserviceaccount.com`) and select it.
+- Open the **Permissions** (*Uprawnienia*) tab.
+- Click **Manage access** (*Zarządzaj dostępem*).
+- Click **Add another role** (*Dodaj kolejną rolę*) → select **Firebase Rules Admin** (*Administrator reguł Firebase*) → click **Save** (*Zapisz*).
 
-13) **Update legal statements**
+13) **Revert unwanted changes in `firebase.json`** if init overwrote custom settings (make sure `"firestore": { "rules": "firestore.rules" }` is preserved).
+
+14) **Update legal statements**
 - Review and update the owner name and contact email in `src/assets/i18n/pl.json` and `src/assets/i18n/en.json` if deploying for a different owner.
 
 ---

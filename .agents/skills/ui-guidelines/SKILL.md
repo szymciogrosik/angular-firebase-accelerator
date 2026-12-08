@@ -91,6 +91,7 @@ The exact colors are defined and can be changed by the developer in `styles.scss
 ## 9. Angular Material Integration
 When using Angular Material components:
 - **Buttons (`mat-mdc-button`):** Must be rounded. The global `styles.scss` forces a `border-radius: 12px`. Do not override this to make them sharp.
+- **Icons (`mat-icon`) Inside Buttons & Compact Controls:** Angular Material sets `overflow: hidden` on `.mat-icon` and constrains button icons to a tight `1.125rem` box, which can clip icon glyphs at 100% browser zoom due to subpixel rounding. Always ensure `mat-icon` inside buttons or custom-sized icon containers uses `overflow: visible; display: inline-flex; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0;` and matching integer `font-size`, `width`, and `height` (e.g., `20px`).
 - **Form Actions:** Primary action buttons in forms (e.g. "Save", "Cancel", "Send reset link") must be identically sized. Use the `.app-action-button` class to enforce `width: 100%` and a consistent `48px` height.
 - **Inputs (`mat-form-field`):** Use the `appearance="outline"` style exclusively. The outlines should be subtle, with soft focus rings.
 - **Elevation:** Do not use `mat-elevation-z*` classes. They look outdated. Use our custom soft shadow classes.
