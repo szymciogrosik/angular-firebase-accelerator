@@ -5,6 +5,9 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {AuthService} from '../../_services/auth/auth.service';
 import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
+import {SnackbarService} from '../../_services/util/snackbar.service';
+import {DialogService} from '../../_services/util/dialog.service';
+import {DialogType} from '../../_models/dialog/dialog-type';
 import {RedirectionEnum} from '../../../utils/redirection.enum';
 import {LanguageEnum} from '../../_services/translate/language-enum';
 
@@ -31,6 +34,18 @@ interface ShowcaseCopy {
   readonly guestFeatures: ReadonlyArray<string>;
   readonly memberColTitle: string;
   readonly memberFeatures: ReadonlyArray<string>;
+  readonly feedbackTitle: string;
+  readonly feedbackSubtitle: string;
+  readonly btnSnackbar: string;
+  readonly btnConfirmDialog: string;
+  readonly btnWarnDialog: string;
+  readonly snackbarMessage: string;
+  readonly confirmTitle: string;
+  readonly confirmMessage: string;
+  readonly warnTitle: string;
+  readonly warnMessage: string;
+  readonly dialogConfirmBtn: string;
+  readonly dialogCancelBtn: string;
 }
 
 const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
@@ -76,7 +91,19 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
       'Zmiana hasła i podgląd przypisanych ról',
       'Synchronizacja konta na wszystkich urządzeniach',
       'Możliwość trwałego usunięcia konta i swoich danych'
-    ]
+    ],
+    feedbackTitle: 'Przetestuj powiadomienia i okna dialogowe',
+    feedbackSubtitle: 'Kliknij przycisk, aby zobaczyć jak wyglądają wbudowane snackbary oraz popupy potwierdzające.',
+    btnSnackbar: 'Pokaż snackbar',
+    btnConfirmDialog: 'Popup potwierdzenia',
+    btnWarnDialog: 'Popup ostrzegawczy',
+    snackbarMessage: 'Zmiany zostały zapisane pomyślnie.',
+    confirmTitle: 'Potwierdź akcję',
+    confirmMessage: 'Tak wygląda standardowe okno potwierdzenia używane w całej aplikacji.',
+    warnTitle: 'Uwaga — akcja nieodwracalna',
+    warnMessage: 'Tak wygląda okno ostrzegawcze używane np. przy usuwaniu konta lub archiwizacji.',
+    dialogConfirmBtn: 'Rozumiem',
+    dialogCancelBtn: 'Anuluj'
   },
   en: {
     heroTitle: 'Ready-to-ship web & PWA foundation',
@@ -120,7 +147,19 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
       'Password management and assigned roles overview',
       'Account synchronization across devices',
       'Permanent self-service account and data deletion'
-    ]
+    ],
+    feedbackTitle: 'Try notifications and dialogs',
+    feedbackSubtitle: 'Click a button below to preview the built-in snackbars and confirmation popups.',
+    btnSnackbar: 'Show snackbar',
+    btnConfirmDialog: 'Confirmation popup',
+    btnWarnDialog: 'Warning popup',
+    snackbarMessage: 'Changes have been saved successfully.',
+    confirmTitle: 'Confirm action',
+    confirmMessage: 'This is the standard confirmation dialog used across the application.',
+    warnTitle: 'Warning — irreversible action',
+    warnMessage: 'This is the warning dialog used for destructive actions such as deleting an account.',
+    dialogConfirmBtn: 'Got it',
+    dialogCancelBtn: 'Cancel'
   }
 };
 
@@ -137,6 +176,8 @@ export class StarterShowcaseComponent {
 
   private readonly authService = inject(AuthService);
   private readonly translateService = inject(CustomTranslateService);
+  private readonly snackbarService = inject(SnackbarService);
+  private readonly dialogService = inject(DialogService);
 
   protected readonly isLoggedIn = this.authService.isLoggedIn;
   protected readonly activePreview = signal<PreviewTabId>('account');
@@ -157,5 +198,35 @@ export class StarterShowcaseComponent {
     if (el) {
       el.scrollIntoView({behavior: 'smooth', block: 'start'});
     }
+  }
+
+  protected showDemoSnackbar(): void {
+    this.snackbarService.openSnackBar(this.copy().snackbarMessage);
+  }
+
+  protected showConfirmDialog(): void {
+    const c = this.copy();
+    this.dialogService.openConfirmDialogWithData({
+      title: c.confirmTitle,
+      message: c.confirmMessage,
+      popupType: DialogType.CONFIRMATION,
+      confirmButtonText: c.dialogConfirmBtn,
+      cancelButtonText: c.dialogCancelBtn,
+      icon: 'check_circle_outline',
+      iconColor: 'accent'
+    });
+  }
+
+  protected showWarningDialog(): void {
+    const c = this.copy();
+    this.dialogService.openConfirmDialogWithData({
+      title: c.warnTitle,
+      message: c.warnMessage,
+      popupType: DialogType.WARNING,
+      confirmButtonText: c.dialogConfirmBtn,
+      cancelButtonText: c.dialogCancelBtn,
+      icon: 'warning_amber',
+      iconColor: 'warn'
+    });
   }
 }
