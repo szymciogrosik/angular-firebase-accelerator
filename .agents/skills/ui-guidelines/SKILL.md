@@ -83,7 +83,10 @@ The exact colors are defined and can be changed by the developer in `styles.scss
 - **Prevent Text Overflow:** ALWAYS assume that text (especially warning notes, banners, or long user-generated content) might be too long for mobile screens.
 - **Flexbox & Wraps:** When placing text inside a `display: flex;` container, always ensure it can wrap. Apply `word-break: break-word;` and `white-space: normal;` to `<span>` or text elements inside flex containers to prevent horizontal scrolling or cut-off text on phones.
 - **Card Width Overflow (100% vs Margins):** `mat-card` components have a global responsive margin (`margin: clamp(...)` in `styles.scss`). If you set `width: 100%` on a `mat-card`, it will exceed the viewport and get cut off on mobile devices. To fix this, always add `margin: 0 !important;` to the `mat-card` when forcing `width: 100%`, and use `padding` on the parent container instead.
-- **Full-Width Action Buttons on Mobile (`< 768px`):** On small mobile screens, primary/secondary CTA buttons, form action buttons, and button groups MUST stack vertically and span `width: 100%` of their container for easy thumb reach and visual consistency across the entire application.
+- **Responsive Equal-Width Action Button Rows (Desktop → Tablet → Mobile):** When placing multiple action buttons in a horizontal row (CTAs, form actions, toolbar button groups), use `display: flex; flex-wrap: wrap; gap: 12px;` on the container and `flex: 1 1 200px;` on each button so that:
+  - on **desktop**, all buttons share equal width and fill 100% of the row,
+  - on **tablets**, if e.g. 3 buttons no longer fit in one row, 2 share the first row equally (50%/50%) and the 3rd wraps to fill 100% of the next row,
+  - on **mobile (`< 768px`)**, all buttons stack vertically at `width: 100%` for easy thumb reach and visual consistency.
 
 ## 9. Angular Material Integration
 When using Angular Material components:
