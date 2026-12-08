@@ -126,6 +126,7 @@
   "profile.password.change": "Change",
   "profile.password.success": "Password was updated successfully.",
   "profile.password.error": "Failed to update password. Please try again.",
+  "profile.password.requiresRecentLogin": "For security reasons, please log out and log in again before changing your password.",
   "profile.password.mismatch": "Passwords do not match.",
   "admin.panel.tab.header.settings.users.active": "Active",
   "admin.panel.tab.header.settings.users.deleted": "Archived",

@@ -54,9 +54,13 @@ export class ChangePasswordDialogComponent implements OnInit {
       await this.authService.updateAuthPassword(password);
       this.snackbarService.openSnackBar(this.translateService.get('profile.password.success'));
       this.dialogRef.close(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      this.snackbarService.openLongSnackBar(this.translateService.get('profile.password.error'));
+      if (error?.code === 'auth/requires-recent-login') {
+        this.snackbarService.openLongSnackBar(this.translateService.get('profile.password.requiresRecentLogin'));
+      } else {
+        this.snackbarService.openLongSnackBar(this.translateService.get('profile.password.error'));
+      }
     } finally {
       this.isLoading = false;
     }
