@@ -22,7 +22,11 @@ import {MatInputModule} from '@angular/material/input';
 import {MatDialogModule} from '@angular/material/dialog';
 import {MatSelectModule} from '@angular/material/select';
 
-export type UserFormPayload = Partial<CustomUser> & {password?: string};
+export type UserFormPayload = Partial<CustomUser> & {
+  firstName: string;
+  lastName: string;
+  password?: string;
+};
 
 @Component({
   selector: 'app-user-form',

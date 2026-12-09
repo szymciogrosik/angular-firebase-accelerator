@@ -55,7 +55,9 @@
               @if (col.type === 'text') {
                 <span
                   [matTooltip]="
-                    shouldShowTooltip(getCellValue(col, element), col.truncateLength) ? getCellValue(col, element) : ''
+                    shouldShowTooltip(getCellValue(col, element), col.truncateLength)
+                      ? getTruncatedValue(getCellValue(col, element))
+                      : ''
                   "
                 >
                   {{ getTruncatedValue(getCellValue(col, element), col.truncateLength) }}

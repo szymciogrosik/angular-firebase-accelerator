@@ -9,7 +9,7 @@ export default defineConfig({
   workers: process.env['CI'] ? 1 : undefined,
   reporter: [['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:4200',
+    baseURL: 'http://localhost:4205',
     trace: 'on-first-retry',
   },
   projects: [
@@ -19,8 +19,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run start:emulator',
-    url: 'http://localhost:4200',
-    reuseExistingServer: !process.env['CI'],
+    command: 'npx ng serve --configuration=emulator --port 4205',
+    url: 'http://localhost:4205',
+    reuseExistingServer: false,
   },
 });
