@@ -6,13 +6,12 @@ import {CustomTranslateService} from '../../../../_services/translate/custom-tra
 import {LoggerService} from '../../../../_services/logger/logger.service';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {TranslatePipe} from '@ngx-translate/core';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {SkeletonComponent} from '../../../../_shared-components/skeleton/skeleton.component';
 
 @Component({
   selector: 'app-public-settings',
   standalone: true,
-  imports: [ReactiveFormsModule, MatProgressSpinnerModule, MatSlideToggleModule, SkeletonComponent, TranslatePipe],
+  imports: [ReactiveFormsModule, MatSlideToggleModule, SkeletonComponent, TranslatePipe],
   templateUrl: './public-settings.component.html',
   styleUrl: './public-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

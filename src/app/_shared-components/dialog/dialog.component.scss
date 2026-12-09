@@ -24,7 +24,11 @@
 
     &.mat-primary,
     &.mat-accent {
-      color: var(--app-accent-color) !important;
+      color: var(--app-button-primary-bg) !important;
+    }
+
+    &.mat-warn {
+      color: $app-warn-color !important;
     }
   }
 }

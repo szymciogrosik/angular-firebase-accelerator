@@ -57,7 +57,10 @@ html {
 
   --app-primary-color: #{$app-primary-color};
   --app-on-primary-color: #{$app-on-primary-color};
+  --app-button-primary-bg: #{$app-primary-color};
   --app-control-active-color: #0e3735;
+  --app-toggle-off-track: #e2e8f0;
+  --app-toggle-off-handle: #64748b;
   --app-brand-icon-bg: #{$app-primary-color};
   --app-brand-icon-fg: #{$app-on-primary-color};
   --app-accent-color: #{$app-accent-color};
@@ -213,6 +216,10 @@ html .mat-mdc-checkbox.mat-primary,
 html .mat-mdc-checkbox.mat-accent {
   @include mat.checkbox-overrides(
     (
+      label-text-color: var(--app-text-primary),
+      unselected-icon-color: var(--app-text-secondary),
+      unselected-hover-icon-color: var(--app-text-primary),
+      unselected-focus-icon-color: var(--app-text-primary),
       selected-icon-color: var(--app-control-active-color),
       selected-hover-icon-color: var(--app-control-active-color),
       selected-focus-icon-color: var(--app-control-active-color),
@@ -229,6 +236,10 @@ html .mat-mdc-radio-button.mat-primary,
 html .mat-mdc-radio-button.mat-accent {
   @include mat.radio-overrides(
     (
+      label-text-color: var(--app-text-primary),
+      unselected-icon-color: var(--app-text-secondary),
+      unselected-hover-icon-color: var(--app-text-primary),
+      unselected-focus-icon-color: var(--app-text-primary),
       selected-icon-color: var(--app-control-active-color),
       selected-hover-icon-color: var(--app-control-active-color),
       selected-focus-icon-color: var(--app-control-active-color),
@@ -241,13 +252,24 @@ html .mat-mdc-radio-button.mat-accent {
 html .mat-mdc-slide-toggle,
 html .mat-mdc-slide-toggle.mat-primary,
 html .mat-mdc-slide-toggle.mat-accent {
+  --mat-switch-disabled-selected-track-color: var(--app-control-active-color);
+  --mat-switch-disabled-unselected-track-color: var(--app-toggle-off-track);
+  --mat-switch-disabled-selected-handle-color: #{$app-on-primary-color};
+  --mat-switch-disabled-unselected-handle-color: var(--app-toggle-off-handle);
+  --mat-switch-disabled-label-text-color: var(--app-text-secondary);
+
   .mdc-switch {
     transform: scale(0.85) !important;
     transform-origin: left center;
   }
 
+  .mdc-label {
+    color: var(--app-text-primary);
+  }
+
   @include mat.slide-toggle-overrides(
     (
+      label-text-color: var(--app-text-primary),
       selected-track-color: var(--app-control-active-color),
       selected-hover-track-color: var(--app-control-active-color),
       selected-focus-track-color: var(--app-control-active-color),
@@ -257,14 +279,14 @@ html .mat-mdc-slide-toggle.mat-accent {
       selected-focus-handle-color: $app-on-primary-color,
       selected-pressed-handle-color: $app-on-primary-color,
       selected-icon-color: var(--app-control-active-color),
-      unselected-track-color: #e2e8f0,
-      unselected-hover-track-color: #e2e8f0,
-      unselected-focus-track-color: #e2e8f0,
-      unselected-pressed-track-color: #e2e8f0,
-      unselected-handle-color: #64748b,
-      unselected-hover-handle-color: #64748b,
-      unselected-focus-handle-color: #64748b,
-      unselected-pressed-handle-color: #64748b,
+      unselected-track-color: var(--app-toggle-off-track),
+      unselected-hover-track-color: var(--app-toggle-off-track),
+      unselected-focus-track-color: var(--app-toggle-off-track),
+      unselected-pressed-track-color: var(--app-toggle-off-track),
+      unselected-handle-color: var(--app-toggle-off-handle),
+      unselected-hover-handle-color: var(--app-toggle-off-handle),
+      unselected-focus-handle-color: var(--app-toggle-off-handle),
+      unselected-pressed-handle-color: var(--app-toggle-off-handle),
       unselected-icon-color: #ffffff,
       selected-hover-state-layer-opacity: 0,
       unselected-hover-state-layer-opacity: 0,
@@ -516,6 +538,20 @@ mat-error {
   max-width: 500px;
 }
 
+.mat-mdc-tab-group,
+.mat-mdc-tab-nav-bar {
+  @include mat.tabs-overrides(
+    (
+      divider-height: 0,
+      divider-color: transparent
+    )
+  );
+
+  .mat-mdc-tab-header {
+    border-bottom: none !important;
+  }
+}
+
 .mat-mdc-tab-body-content {
   box-sizing: border-box;
 }
@@ -549,20 +585,18 @@ mat-error {
   border-radius: 16px !important;
   overflow: hidden;
   --mat-menu-item-hover-state-layer-color: transparent;
+  --mat-menu-item-focus-state-layer-color: transparent;
   --mat-option-hover-state-layer-color: transparent;
+  --mat-option-focus-state-layer-color: transparent;
+  --mat-option-selected-state-layer-color: transparent;
 
   .mat-mdc-menu-item,
   .mat-mdc-option {
-    &:hover:not([disabled]) {
-      background-color: transparent;
-    }
-
-    &:focus-visible:not([disabled]) {
-      background-color: var(--app-accent-selected-bg);
-    }
-
+    &:hover:not([disabled]),
+    &:focus:not([disabled]),
+    &.mat-mdc-option-active,
     &.mdc-list-item--selected:not([disabled]) {
-      background-color: var(--app-accent-selected-bg);
+      background-color: transparent !important;
     }
   }
 }
@@ -858,7 +892,10 @@ mat-error {
   --app-brand-icon-bg: #{$dark-surface};
   --app-brand-icon-fg: #{$dark-text-primary};
   --app-accent-color: #4db6ac;
+  --app-button-primary-bg: #{$app-accent-color};
   --app-control-active-color: #4db6ac;
+  --app-toggle-off-track: #334155;
+  --app-toggle-off-handle: #94a3b8;
   --app-surface-color: #{$dark-surface};
   --app-input-border-color: #{$dark-border-secondary};
   --app-text-primary: #{$dark-text-primary};
@@ -887,10 +924,41 @@ mat-error {
   --alert-warning-border: #{$dark-alert-warning-border};
   --alert-warning-accent: #{$dark-alert-warning-accent};
 
-  // Snackbar surface tokens
-  --mat-snack-bar-button-color: var(--app-accent-color);
-  --mdc-snackbar-container-color: #1e293b;
-  --mdc-snackbar-supporting-text-color: #{$dark-text-primary};
+  // Default snackbar in Dark Mode matches Light Mode (dark surface + crisp white text/action)
+  .mat-mdc-snack-bar-container {
+    --mat-sys-inverse-surface: #1e293b;
+    --mat-sys-inverse-on-surface: #{$dark-text-primary};
+    --mat-snack-bar-button-color: #ffffff;
+    --mdc-snackbar-container-color: #1e293b;
+    --mdc-snackbar-supporting-text-color: #{$dark-text-primary};
+
+    .mdc-snackbar__surface,
+    .mat-mdc-snackbar-surface {
+      background-color: #1e293b;
+      color: $dark-text-primary;
+    }
+  }
+
+  // High-contrast primary buttons & icons on dark surfaces
+  .mat-icon.mat-primary,
+  .mat-mdc-button.mat-primary:not(:disabled),
+  .mat-mdc-stroked-button.mat-primary:not(:disabled),
+  .mat-mdc-icon-button.mat-primary:not(:disabled) {
+    --mdc-text-button-label-text-color: var(--app-accent-color);
+    --mdc-outlined-button-label-text-color: var(--app-accent-color);
+    --mdc-outlined-button-outline-color: var(--app-accent-color);
+    --mdc-icon-button-icon-color: var(--app-accent-color);
+    --mat-button-text-label-text-color: var(--app-accent-color);
+    --mat-button-outlined-label-text-color: var(--app-accent-color);
+    --mat-icon-button-icon-color: var(--app-accent-color);
+    color: var(--app-accent-color) !important;
+  }
+
+  .mat-mdc-raised-button.mat-primary:not(:disabled),
+  .mat-mdc-unelevated-button.mat-primary:not(:disabled) {
+    background-color: $app-accent-color !important;
+    color: $app-on-accent-color !important;
+  }
 
   background-color: $dark-background;
   color: var(--app-text-primary);
@@ -928,7 +996,7 @@ mat-error {
 
   /* Brand-specific surfaces */
   .smart-table-border-wrapper {
-    border: 1px solid $dark-border-primary;
+    border: none;
     border-radius: 12px;
   }
 
@@ -936,6 +1004,27 @@ mat-error {
     border-color: $dark-border-primary;
     background-color: $dark-tab-background;
     box-shadow: none;
+  }
+
+  .mat-mdc-tab {
+    .mdc-tab__text-label {
+      color: $dark-text-secondary !important;
+    }
+
+    &.mdc-tab--active .mdc-tab__text-label {
+      color: $dark-text-primary !important;
+    }
+
+    .mdc-tab-indicator__content--underline {
+      border-color: var(--app-accent-color) !important;
+    }
+  }
+
+  .mat-mdc-table,
+  .mat-mdc-paginator {
+    --mat-table-background-color: transparent;
+    --mat-paginator-container-background-color: transparent;
+    background-color: transparent !important;
   }
 
   .app-alert-warning,
@@ -963,8 +1052,9 @@ mat-error {
   .footer {
     --mat-toolbar-container-background-color: #{$dark-surface};
     --mat-toolbar-container-text-color: #{$dark-text-primary};
-    background-color: $dark-surface;
-    color: $dark-text-primary;
+    background: $dark-surface !important;
+    background-color: $dark-surface !important;
+    color: $dark-text-primary !important;
     border-bottom: 1px solid $dark-border-primary;
   }
 
@@ -1011,6 +1101,26 @@ input[type='password']::-ms-clear {
   &:hover {
     text-decoration: underline;
   }
+}
+
+/* Synchronized View Transition for Light/Dark toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+  animation-timing-function: ease-in-out;
+}
+
+/* Smooth theme transition fallback (active only during Light/Dark toggle) */
+.theme-transitioning,
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition:
+    background-color 0.28s ease,
+    color 0.28s ease,
+    border-color 0.28s ease,
+    fill 0.28s ease,
+    stroke 0.28s ease !important;
 }
 
 /* Reduced motion accessibility */

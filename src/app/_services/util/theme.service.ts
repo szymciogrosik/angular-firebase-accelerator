@@ -8,8 +8,10 @@ import {PublicSettingsFacade} from '../../_database/settings/public-settings.fac
 export class ThemeService {
   private readonly THEME_KEY = 'app-theme';
   private readonly DARK_THEME_CLASS = 'dark-theme';
+  private readonly THEME_TRANSITION_CLASS = 'theme-transitioning';
   private readonly LIGHT_THEME_COLOR = '#123836';
   private readonly DARK_THEME_COLOR = '#141e1e';
+  private transitionTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly _allowDarkMode = signal<boolean>(false);
   public readonly allowDarkMode = this._allowDarkMode.asReadonly();
@@ -45,9 +47,30 @@ export class ThemeService {
   public toggleTheme(): void {
     if (!this._allowDarkMode()) return;
     const isDark = !this._isDarkTheme();
-    this._isDarkTheme.set(isDark);
-    localStorage.setItem(this.THEME_KEY, JSON.stringify(isDark));
-    this.applyTheme(isDark);
+    const apply = (): void => {
+      this._isDarkTheme.set(isDark);
+      localStorage.setItem(this.THEME_KEY, JSON.stringify(isDark));
+      this.applyTheme(isDark);
+    };
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const doc = document as Document & {startViewTransition?: (cb: () => void) => unknown};
+
+    if (!prefersReducedMotion && typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(apply);
+      return;
+    }
+
+    if (this.transitionTimer) {
+      clearTimeout(this.transitionTimer);
+    }
+    document.documentElement.classList.add(this.THEME_TRANSITION_CLASS);
+    apply();
+    this.transitionTimer = setTimeout(() => {
+      document.documentElement.classList.remove(this.THEME_TRANSITION_CLASS);
+      this.transitionTimer = null;
+    }, 320);
   }
 
   private readSavedTheme(): boolean {
