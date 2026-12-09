@@ -1,4 +1,5 @@
 import type {Mock} from 'vitest';
+import {DOCUMENT} from '@angular/common';
 import {TestBed} from '@angular/core/testing';
 import {GlobalErrorHandler} from './global-error-handler';
 import {SnackbarService} from '../util/snackbar.service';
@@ -9,8 +10,10 @@ describe('GlobalErrorHandler', () => {
   let snackbarSpy: any;
   let translateSpy: any;
   let consoleErrorSpy: Mock;
+  let reloadSpy: Mock;
 
   beforeEach(() => {
+    sessionStorage.clear();
     snackbarSpy = {
       error: vi.fn().mockName('SnackbarService.error'),
       openShortSnackBar: vi.fn().mockName('SnackbarService.openShortSnackBar')
@@ -21,12 +24,14 @@ describe('GlobalErrorHandler', () => {
     translateSpy.get.mockReturnValue('Unexpected error occurred');
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     consoleErrorSpy.mockClear();
+    reloadSpy = vi.fn().mockName('location.reload');
 
     TestBed.configureTestingModule({
       providers: [
         GlobalErrorHandler,
         {provide: SnackbarService, useValue: snackbarSpy},
-        {provide: CustomTranslateService, useValue: translateSpy}
+        {provide: CustomTranslateService, useValue: translateSpy},
+        {provide: DOCUMENT, useValue: {location: {reload: reloadSpy}}}
       ]
     });
 
@@ -58,5 +63,19 @@ describe('GlobalErrorHandler', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('should reload once on ChunkLoadError and fall back to snackbar on second attempt', () => {
+    const chunkError = new Error('Failed to fetch dynamically imported module: /chunk-ABC.js');
+
+    handler.handleError(chunkError);
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
+    expect(snackbarSpy.error).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem('app_chunk_reload_attempted')).toBe('true');
+
+    // Second occurrence in same session must NOT reload again
+    handler.handleError(chunkError);
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
+    expect(snackbarSpy.error).toHaveBeenCalledTimes(1);
   });
 });

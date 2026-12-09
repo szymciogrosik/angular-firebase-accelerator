@@ -430,5 +430,9 @@
   "profile.emailChange.title": "Change email address",
   "profile.providers.unlinkConfirmTitle": "Unlink Google account?",
   "profile.providers.unlinkConfirmMessage": "After unlinking your Google account, you will need to sign in using your email address and password. Make sure you remember your login credentials before continuing.",
-  "profile.providers.unlinkConfirmButton": "Unlink Google"
+  "profile.providers.unlinkConfirmButton": "Unlink Google",
+  "guard.unsavedChanges.title": "Unsaved changes",
+  "guard.unsavedChanges.message": "You have unsaved changes. Are you sure you want to leave this page without saving?",
+  "guard.unsavedChanges.stay": "Stay",
+  "guard.unsavedChanges.leave": "Leave page"
 }

@@ -34,28 +34,34 @@ describe('SnackbarService', () => {
 
   it('should open custom snackbar with specified parameters', () => {
     service.openCustomSnackBar('Custom message', 'OK', 1234);
-    expect(mockSnackBar.open).toHaveBeenCalledWith('Custom message', 'OK', {duration: 1234});
+    expect(mockSnackBar.open).toHaveBeenCalledWith('Custom message', 'OK', {
+      duration: 1234,
+      panelClass: ['snackbar-timed']
+    });
   });
 
   it('should open standard snackbar with medium duration', () => {
     service.openSnackBar('Standard message');
     expect(mockTranslateService.get).toHaveBeenCalledWith(SnackbarService.DISMISS_ACTION);
     expect(mockSnackBar.open).toHaveBeenCalledWith('Standard message', 'Dismiss', {
-      duration: SnackbarService.MEDIUM_DURATION
+      duration: SnackbarService.MEDIUM_DURATION,
+      panelClass: ['snackbar-timed']
     });
   });
 
   it('should open short snackbar with short duration', () => {
     service.openShortSnackBar('Short message');
     expect(mockSnackBar.open).toHaveBeenCalledWith('Short message', 'Dismiss', {
-      duration: SnackbarService.SHORT_DURATION
+      duration: SnackbarService.SHORT_DURATION,
+      panelClass: ['snackbar-timed']
     });
   });
 
   it('should open long snackbar with long duration', () => {
     service.openLongSnackBar('Long message');
     expect(mockSnackBar.open).toHaveBeenCalledWith('Long message', 'Dismiss', {
-      duration: SnackbarService.LONG_DURATION
+      duration: SnackbarService.LONG_DURATION,
+      panelClass: ['snackbar-timed']
     });
   });
 
@@ -86,7 +92,7 @@ describe('SnackbarService', () => {
     service.success('Saved!');
     expect(mockSnackBar.open).toHaveBeenCalledWith('Saved!', 'Dismiss', {
       duration: SnackbarService.SHORT_DURATION,
-      panelClass: ['snackbar-success'],
+      panelClass: ['snackbar-success', 'snackbar-timed'],
       politeness: 'polite'
     });
   });
@@ -95,7 +101,7 @@ describe('SnackbarService', () => {
     service.error('Failed!');
     expect(mockSnackBar.open).toHaveBeenCalledWith('Failed!', 'Dismiss', {
       duration: SnackbarService.MEDIUM_DURATION,
-      panelClass: ['snackbar-error'],
+      panelClass: ['snackbar-error', 'snackbar-timed'],
       politeness: 'assertive'
     });
   });
@@ -104,7 +110,7 @@ describe('SnackbarService', () => {
     service.warning('Careful!', 3000);
     expect(mockSnackBar.open).toHaveBeenCalledWith('Careful!', 'Dismiss', {
       duration: 3000,
-      panelClass: ['snackbar-warning'],
+      panelClass: ['snackbar-warning', 'snackbar-timed'],
       politeness: 'polite'
     });
   });
@@ -113,8 +119,22 @@ describe('SnackbarService', () => {
     service.info('FYI');
     expect(mockSnackBar.open).toHaveBeenCalledWith('FYI', 'Dismiss', {
       duration: SnackbarService.SHORT_DURATION,
-      panelClass: ['snackbar-info'],
+      panelClass: ['snackbar-info', 'snackbar-timed'],
       politeness: 'polite'
     });
+  });
+
+  it('should set --snackbar-duration CSS variable on timed snackbar container', () => {
+    const setProperty = vi.fn();
+    mockSnackBar.open.mockReturnValue({
+      containerInstance: {
+        _elementRef: {
+          nativeElement: {style: {setProperty}}
+        }
+      }
+    });
+
+    service.success('Saved!', 4200);
+    expect(setProperty).toHaveBeenCalledWith('--snackbar-duration', '4200ms');
   });
 });

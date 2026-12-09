@@ -1,5 +1,5 @@
 import {Injectable, inject} from '@angular/core';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import {MatSnackBar, MatSnackBarConfig, MatSnackBarRef, TextOnlySnackBar} from '@angular/material/snack-bar';
 import {CustomTranslateService} from '../translate/custom-translate.service';
 
 @Injectable({
@@ -16,23 +16,23 @@ export class SnackbarService {
   private translateService = inject(CustomTranslateService);
 
   public openCustomSnackBar(message: string, action: string, duration: number): void {
-    this.snackBar.open(message, action, {duration});
+    this.openTimed(message, action, {duration});
   }
 
   public openSnackBar(message: string): void {
-    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+    this.openTimed(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
       duration: SnackbarService.MEDIUM_DURATION
     });
   }
 
   public openShortSnackBar(message: string): void {
-    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+    this.openTimed(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
       duration: SnackbarService.SHORT_DURATION
     });
   }
 
   public openLongSnackBar(message: string): void {
-    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+    this.openTimed(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
       duration: SnackbarService.LONG_DURATION
     });
   }
@@ -45,7 +45,7 @@ export class SnackbarService {
   }
 
   public success(message: string, duration: number = SnackbarService.SHORT_DURATION): void {
-    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+    this.openTimed(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
       duration,
       panelClass: ['snackbar-success'],
       politeness: 'polite'
@@ -53,7 +53,7 @@ export class SnackbarService {
   }
 
   public error(message: string, duration: number = SnackbarService.MEDIUM_DURATION): void {
-    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+    this.openTimed(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
       duration,
       panelClass: ['snackbar-error'],
       politeness: 'assertive'
@@ -61,7 +61,7 @@ export class SnackbarService {
   }
 
   public warning(message: string, duration: number = SnackbarService.MEDIUM_DURATION): void {
-    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+    this.openTimed(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
       duration,
       panelClass: ['snackbar-warning'],
       politeness: 'polite'
@@ -69,10 +69,40 @@ export class SnackbarService {
   }
 
   public info(message: string, duration: number = SnackbarService.SHORT_DURATION): void {
-    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+    this.openTimed(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
       duration,
       panelClass: ['snackbar-info'],
       politeness: 'polite'
     });
+  }
+
+  private openTimed(message: string, action: string, config: MatSnackBarConfig): MatSnackBarRef<TextOnlySnackBar> {
+    const duration = config.duration;
+    const existingClasses = Array.isArray(config.panelClass)
+      ? config.panelClass
+      : config.panelClass
+        ? [config.panelClass]
+        : [];
+    const panelClass = duration && duration > 0 ? [...existingClasses, 'snackbar-timed'] : existingClasses;
+
+    const finalConfig: MatSnackBarConfig = {
+      ...config,
+      ...(panelClass.length > 0 ? {panelClass} : {})
+    };
+
+    const ref = this.snackBar.open(message, action, finalConfig);
+    if (duration && duration > 0) {
+      const containerInstance = (
+        ref as unknown as {
+          containerInstance?: {
+            _elementRef?: {nativeElement?: HTMLElement};
+            elementRef?: {nativeElement?: HTMLElement};
+          };
+        }
+      )?.containerInstance;
+      const containerEl = containerInstance?._elementRef?.nativeElement ?? containerInstance?.elementRef?.nativeElement;
+      containerEl?.style.setProperty('--snackbar-duration', `${duration}ms`);
+    }
+    return ref;
   }
 }

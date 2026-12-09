@@ -430,5 +430,9 @@
   "profile.emailChange.title": "Zmień adres e-mail",
   "profile.providers.unlinkConfirmTitle": "Odłączyć konto Google?",
   "profile.providers.unlinkConfirmMessage": "Po odłączeniu konta Google do logowania będziesz potrzebować swojego adresu e-mail (nazwy użytkownika) oraz hasła. Upewnij się, że pamiętasz swoje dane logowania, zanim przejdziesz dalej.",
-  "profile.providers.unlinkConfirmButton": "Odłącz Google"
+  "profile.providers.unlinkConfirmButton": "Odłącz Google",
+  "guard.unsavedChanges.title": "Niezapisane zmiany",
+  "guard.unsavedChanges.message": "Masz niezapisane zmiany. Czy na pewno chcesz opuścić tę stronę bez zapisywania?",
+  "guard.unsavedChanges.stay": "Zostań",
+  "guard.unsavedChanges.leave": "Opuść stronę"
 }
