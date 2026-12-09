@@ -5,6 +5,7 @@ import {provideTranslateService} from '@ngx-translate/core';
 import {UserDbService} from '../../_database/auth/user-db-service.service';
 import {PublicSettingsFacade} from '../../_database/settings/public-settings.facade';
 import {AuthService} from '../../_services/auth/auth.service';
+import {StorageService} from '../../_services/storage/storage.service';
 import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
 import {DialogService} from '../../_services/util/dialog.service';
 import {SnackbarService} from '../../_services/util/snackbar.service';
@@ -42,8 +43,12 @@ describe('ProfileDetailsComponent', () => {
         provideZonelessChangeDetection(),
         provideTranslateService(),
         {provide: AuthService, useValue: authServiceMock},
-        {provide: PublicSettingsFacade, useValue: {allowForRegistering: signal(true), requireEmailVerification: signal(false)}},
+        {
+          provide: PublicSettingsFacade,
+          useValue: {allowForRegistering: signal(true), requireEmailVerification: signal(false)}
+        },
         {provide: UserDbService, useValue: userDbMock},
+        {provide: StorageService, useValue: {uploadAvatar: vi.fn()}},
         {provide: SnackbarService, useValue: snackbarMock},
         {provide: CustomTranslateService, useValue: {get: vi.fn((k: string) => k)}},
         {provide: DialogService, useValue: {openConfirmDialogWithData: vi.fn()}},
