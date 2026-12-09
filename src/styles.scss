@@ -95,6 +95,8 @@ $dark-theme: mat.m2-define-dark-theme(
 // --- GLOBAL BASE ---
 :root {
   --app-primary-color: #{$app-primary-color};
+  --app-brand-icon-bg: #{$app-primary-color};
+  --app-brand-icon-fg: #{$app-on-primary-color};
   --app-accent-color: #{$app-accent-color};
   --app-surface-color: #{$app-surface-color};
   --app-text-primary: #{$app-on-background-color};
@@ -625,6 +627,8 @@ mat-error {
   @include mat.all-component-colors($dark-theme);
 
   // CSS Variable Overrides
+  --app-brand-icon-bg: #{$dark-surface};
+  --app-brand-icon-fg: #{$dark-text-primary};
   --app-accent-color: #4db6ac;
   --app-surface-color: #{$dark-surface};
   --app-text-primary: #{$dark-text-primary};

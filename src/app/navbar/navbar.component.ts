@@ -29,6 +29,7 @@ import {MatMenuModule} from '@angular/material/menu';
 import {MatToolbarModule} from '@angular/material/toolbar';
 import {A11yModule} from '@angular/cdk/a11y';
 import {toSignal} from '@angular/core/rxjs-interop';
+import {BrandIconComponent} from '../_shared-components/brand-icon/brand-icon.component';
 
 @Component({
   selector: 'app-navbar',
@@ -43,7 +44,8 @@ import {toSignal} from '@angular/core/rxjs-interop';
     MatMenuModule,
     RouterModule,
     MatToolbarModule,
-    A11yModule
+    A11yModule,
+    BrandIconComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

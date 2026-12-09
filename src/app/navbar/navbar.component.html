@@ -7,7 +7,7 @@
   >
     <button #brandRef mat-button routerLink="{{ rp.SEP + rp.HOME }}" class="navbar-brand-btn">
       <div class="navbar-brand-content">
-        <img src="assets/brand-icon.svg?v=3" alt="" class="navbar-brand-icon" width="24" height="24" />
+        <app-brand-icon class="navbar-brand-icon"></app-brand-icon>
         <span>{{ 'navbar.tab.applicationName' | translate }}</span>
       </div>
     </button>

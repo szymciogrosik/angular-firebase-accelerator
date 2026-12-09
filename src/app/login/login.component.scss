@@ -180,7 +180,7 @@
   flex: 1;
   display: none; // hidden on mobile
   position: relative;
-  background-color: var(--app-primary-color);
+  background-color: var(--app-brand-icon-bg);
   background-image: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.06) 0%, transparent 65%);
   overflow: hidden;
   align-items: center;
@@ -206,7 +206,7 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    color: var(--google-btn-bg);
+    color: var(--app-brand-icon-fg);
     max-width: 360px;
 
     .visual-brand-icon {

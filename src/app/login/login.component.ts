@@ -23,6 +23,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {SkeletonComponent} from '../_shared-components/skeleton/skeleton.component';
+import {BrandIconComponent} from '../_shared-components/brand-icon/brand-icon.component';
 import {RedirectionEnum} from '../../utils/redirection.enum';
 import {AccessRole} from '../_models/user/access-role';
 import {firstValueFrom} from 'rxjs';
@@ -45,7 +46,8 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
     MatDialogModule,
     MatCheckboxModule,
     RouterModule,
-    SkeletonComponent
+    SkeletonComponent,
+    BrandIconComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
