@@ -209,8 +209,8 @@
 
     .visual-brand-icon {
       display: block;
-      width: 144px;
-      height: 144px;
+      width: 184px;
+      height: 184px;
       margin-bottom: 20px;
     }
 
@@ -243,6 +243,10 @@
 @media (min-width: 900px) {
   .login-visual-side {
     display: flex;
+  }
+
+  :host-context(.dark-theme) .login-visual-side {
+    border-left: 1px solid var(--separator-line);
   }
 }
 
