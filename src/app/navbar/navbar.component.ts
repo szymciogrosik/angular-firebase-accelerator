@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
   DestroyRef,
@@ -11,6 +12,7 @@ import {
   signal,
   viewChild
 } from '@angular/core';
+import {CommonModule, DOCUMENT} from '@angular/common';
 import {RedirectionEnum} from '../../utils/redirection.enum';
 import {CustomTranslateService} from '../_services/translate/custom-translate.service';
 import {LanguageEnum} from '../_services/translate/language-enum';
@@ -20,7 +22,6 @@ import {AccessRole} from '../_models/user/access-role';
 import {Router, RouterModule} from '@angular/router';
 import {ThemeService} from '../_services/util/theme.service';
 import {PwaService} from '../_services/util/pwa.service';
-import {CommonModule} from '@angular/common';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
@@ -55,6 +56,8 @@ export class NavbarComponent implements AfterViewInit {
   private readonly fullMenuRef = viewChild<ElementRef<HTMLElement>>('fullMenuRef');
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly document = inject(DOCUMENT);
   protected translateService = inject(CustomTranslateService);
   protected authService = inject(AuthService);
   private accessService = inject(AccessRoleService);
@@ -168,6 +171,10 @@ export class NavbarComponent implements AfterViewInit {
   }
 
   protected closeMobileMenu(): void {
+    const activeEl = this.document.activeElement;
+    if (activeEl instanceof HTMLElement && activeEl.closest('.mobile-bottom-sheet')) {
+      activeEl.blur();
+    }
     this.isDraggingSheet.set(false);
     this.sheetDragY.set(0);
     this.mobileMenuOpen.set(false);
@@ -224,6 +231,7 @@ export class NavbarComponent implements AfterViewInit {
 
   protected triggerInstallFromSheet(): void {
     this.closeMobileMenu();
+    this.cdr.detectChanges();
     this.pwaService.promptInstall();
   }
 
