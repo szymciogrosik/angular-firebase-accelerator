@@ -18,7 +18,7 @@ test.describe('Admin Panel Flows', () => {
     await loginWithEmail(page, SEEDED_ADMIN.email, SEEDED_ADMIN.password);
     await expect(page).toHaveURL(/\/admin-panel/, {timeout: 15000});
 
-    await page.goto('/admin-panel/settings/users');
+    await page.goto('/admin-panel/settings/global/users');
     await expect(page.locator('app-users')).toBeVisible({timeout: 10000});
 
     // 1. Create a new user
@@ -72,7 +72,7 @@ test.describe('Admin Panel Flows', () => {
     await loginWithEmail(page, SEEDED_ADMIN.email, SEEDED_ADMIN.password);
     await expect(page).toHaveURL(/\/admin-panel/, {timeout: 15000});
 
-    await page.goto('/admin-panel/settings/public');
+    await page.goto('/admin-panel/settings/global/public');
     await expect(page.locator('app-public-settings')).toBeVisible({timeout: 10000});
 
     const registeringToggle = page.locator('mat-slide-toggle[formcontrolname="allowForRegistering"] button[role="switch"]');
