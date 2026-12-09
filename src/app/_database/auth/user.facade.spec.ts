@@ -71,7 +71,14 @@ describe('UserFacade', () => {
     expect(facade).toBeTruthy();
   });
 
+  it('should not subscribe to getAll until enableUsersStream is called', () => {
+    expect(mockUserDb.getAll).not.toHaveBeenCalled();
+    expect(facade.allUsers()).toBeUndefined();
+    expect(facade.paginatedUsers()).toEqual([]);
+  });
+
   it('should compute activeUsers correctly and sort them alphabetically by firstName', () => {
+    facade.enableUsersStream();
     const active = facade.activeUsers();
     expect(active).toBeDefined();
     expect(active?.length).toBe(2);
@@ -80,6 +87,7 @@ describe('UserFacade', () => {
   });
 
   it('should compute deletedUsers correctly and sort them alphabetically', () => {
+    facade.enableUsersStream();
     const deleted = facade.deletedUsers();
     expect(deleted).toBeDefined();
     expect(deleted?.length).toBe(1);
@@ -87,6 +95,7 @@ describe('UserFacade', () => {
   });
 
   it('should return empty list if no user is logged in', () => {
+    facade.enableUsersStream();
     userSubject.next(null);
     TestBed.flushEffects();
     const active = facade.activeUsers();

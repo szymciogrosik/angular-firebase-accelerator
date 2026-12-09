@@ -1,12 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {
-  EMULATORS_READY,
-  SEEDED_ADMIN,
-  SEEDED_USER,
-  loginWithEmail,
-  logout,
-  uniqueEmail
-} from './helpers';
+import {EMULATORS_READY, SEEDED_ADMIN, SEEDED_USER, loginWithEmail, logout, uniqueEmail} from './helpers';
 
 test.describe('Authentication Flows', () => {
   test.skip(!EMULATORS_READY, 'Requires running Firebase Emulators (`npm run emulators`)');
@@ -16,9 +9,9 @@ test.describe('Authentication Flows', () => {
     await expect(page).not.toHaveURL(/\/login/, {timeout: 15000});
 
     await logout(page);
-    await expect(
-      page.locator('app-navbar .full-menu button', {hasText: /Zaloguj|Log in|Login/i})
-    ).toBeVisible({timeout: 10000});
+    await expect(page.locator('app-navbar .full-menu button', {hasText: /Zaloguj|Log in|Login/i})).toBeVisible({
+      timeout: 10000
+    });
   });
 
   test('admin can log in with valid email/password and land on /admin-panel', async ({page}) => {

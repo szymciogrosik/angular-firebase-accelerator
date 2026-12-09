@@ -12,7 +12,7 @@ import {
   signal,
   viewChild
 } from '@angular/core';
-import {CommonModule, DOCUMENT} from '@angular/common';
+import {DOCUMENT} from '@angular/common';
 import {RedirectionEnum} from '../../utils/redirection.enum';
 import {CustomTranslateService} from '../_services/translate/custom-translate.service';
 import {LanguageEnum} from '../_services/translate/language-enum';
@@ -37,7 +37,6 @@ import {BrandIconComponent} from '../_shared-components/brand-icon/brand-icon.co
   styleUrls: ['./navbar.component.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     TranslatePipe,
     MatButtonModule,
     MatIconModule,
@@ -256,7 +255,4 @@ export class NavbarComponent implements AfterViewInit {
     this.closeMobileMenu();
     this.router.navigate(['/' + RedirectionEnum.LOGIN]);
   }
-
-  protected readonly AccessRoleService = AccessRoleService;
-  protected readonly AccessRole = AccessRole;
 }

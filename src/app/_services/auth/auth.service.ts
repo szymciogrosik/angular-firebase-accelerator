@@ -25,8 +25,8 @@ import {map, Observable, Subject, Subscription} from 'rxjs';
 import {toObservable} from '@angular/core/rxjs-interop';
 import {Router} from '@angular/router';
 import {SnackbarService} from '../util/snackbar.service';
-import {StandardUserDbService} from '../../_database/auth/standard-user-db.service';
 import {UserDbService} from '../../_database/auth/user-db-service.service';
+import {LoggerService} from '../logger/logger.service';
 import {CustomTranslateService} from '../translate/custom-translate.service';
 import {CustomUser} from '../../_models/user/custom-user';
 import {RedirectionEnum} from '../../../utils/redirection.enum';
@@ -42,9 +42,9 @@ export class AuthService {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly snackbarService = inject(SnackbarService);
-  private readonly standardUserService = inject(StandardUserDbService);
   private readonly userDbService = inject(UserDbService);
   private readonly translateService = inject(CustomTranslateService);
+  private readonly logger = inject(LoggerService);
   private readonly injector = inject(Injector);
 
   private readonly _currentUser = signal<CustomUser | null>(null);
@@ -98,8 +98,9 @@ export class AuthService {
 
   private watchCurrentUser(firebaseUser: User): void {
     this.userSubscription?.unsubscribe();
-    this.userSubscription = this.standardUserService.watchUser(firebaseUser.uid, firebaseUser.email).subscribe({
+    this.userSubscription = this.userDbService.getUser(firebaseUser.uid).subscribe({
       next: async foundUser => {
+        let keepLoading = false;
         try {
           if (foundUser) {
             if (foundUser.isDeleted) {
@@ -124,12 +125,13 @@ export class AuthService {
             };
 
             try {
-              await this.standardUserService.create(newUser);
+              await this.userDbService.create(newUser);
+              keepLoading = true;
             } catch (createErr) {
               try {
                 await deleteUser(firebaseUser);
               } catch (cleanupErr) {
-                console.error('Failed to clean up orphaned Firebase Auth user', cleanupErr);
+                this.logger.error('Failed to clean up orphaned Firebase Auth user', cleanupErr);
               }
               throw createErr;
             } finally {
@@ -138,6 +140,7 @@ export class AuthService {
             // The watchUser subscription will trigger again when the user is created
           } else if (this.isCreatingPendingUser) {
             // Creation is still in flight; ignore intermediate null snapshots
+            keepLoading = true;
             return;
           } else {
             this.logout(false);
@@ -145,17 +148,19 @@ export class AuthService {
             this.snackbarService.openLongSnackBar(this.translateService.get('login.error.invalidUser'));
           }
         } catch (err) {
-          console.error(err);
+          this.logger.error('Failed to process user snapshot', err);
           this.pendingRegistrationInfo = null;
           this.logout(false);
           this.authErrorLogoutSubject.next();
           this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
         } finally {
-          this._isLoading.set(false);
+          if (!keepLoading) {
+            this._isLoading.set(false);
+          }
         }
       },
       error: err => {
-        console.error(err);
+        this.logger.error('User snapshot stream error', err);
         this.pendingRegistrationInfo = null;
         this.logout(false);
         this.authErrorLogoutSubject.next();
@@ -175,7 +180,7 @@ export class AuthService {
     onCreated?: (uid: string) => Promise<void>
   ): Promise<string> {
     const cleanEmail = email?.trim() || '';
-    const {initializeApp, getApps} = await import('firebase/app');
+    const {initializeApp, getApps, deleteApp} = await import('firebase/app');
     const {
       getAuth,
       connectAuthEmulator,
@@ -209,12 +214,21 @@ export class AuthService {
         try {
           await deleteSecondaryUser(createdUser);
         } catch (cleanupErr) {
-          console.error('Failed to clean up secondary Auth user after creation error', cleanupErr);
+          this.logger.error('Failed to clean up secondary Auth user after creation error', cleanupErr);
         }
       }
       throw err;
     } finally {
-      await signSecondaryOut(secondaryAuth);
+      try {
+        await signSecondaryOut(secondaryAuth);
+      } catch (signOutErr) {
+        this.logger.error('Failed to sign out secondary Auth instance', signOutErr);
+      }
+      try {
+        await deleteApp(secondaryApp);
+      } catch (deleteAppErr) {
+        this.logger.error('Failed to delete secondary Firebase App instance', deleteAppErr);
+      }
     }
   }
 
@@ -234,7 +248,7 @@ export class AuthService {
       try {
         await sendEmailVerification(userCredential.user);
       } catch (err) {
-        console.error('Failed to send verification email', err);
+        this.logger.error('Failed to send verification email', err);
       }
     } catch (err) {
       this.pendingRegistrationInfo = null;
@@ -314,7 +328,7 @@ export class AuthService {
     try {
       await signInWithEmailAndPassword(this.auth, email, password);
     } catch (err: unknown) {
-      console.error(err);
+      this.logger.error('Email/password login failed', err);
       throw err instanceof Error ? err : new Error(this.translateService.get('login.error.internal'));
     }
   }
@@ -359,13 +373,13 @@ export class AuthService {
           await deleteUser(newlyCreatedUser);
           await signOut(this.auth);
         } catch (cleanupErr) {
-          console.error('Failed to clean up orphaned Google SSO user', cleanupErr);
+          this.logger.error('Failed to clean up orphaned Google SSO user', cleanupErr);
         }
       }
       if (isPopupClosedError(err)) {
         throw err;
       }
-      console.error(err);
+      this.logger.error('Google SSO login failed', err);
       throw err instanceof Error ? err : new Error(this.translateService.get('login.error.internal'));
     }
   }
@@ -378,7 +392,7 @@ export class AuthService {
     try {
       await updatePassword(this.auth.currentUser, newPassword);
     } catch (error) {
-      console.error('Failed to update password', error);
+      this.logger.error('Failed to update password', error);
       throw error;
     }
   }
@@ -387,7 +401,7 @@ export class AuthService {
     try {
       await sendPasswordResetEmail(this.auth, email);
     } catch (error) {
-      console.error('Failed to send password reset email', error);
+      this.logger.error('Failed to send password reset email', error);
       throw error;
     }
   }
@@ -400,7 +414,7 @@ export class AuthService {
           if (withRedirection) this.router.navigate([RedirectionEnum.LOGIN]);
         })
         .catch(err => {
-          console.error(err);
+          this.logger.error('Sign out failed', err);
           this._currentUser.set(null);
           this._linkedProviders.set([]);
           this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
@@ -459,15 +473,24 @@ export class AuthService {
     this.userSubscription?.unsubscribe();
     this.userSubscription = null;
 
+    let dataDeleted = false;
     try {
       await this.cleanupUserData(currentUser);
+      dataDeleted = true;
       await deleteUser(firebaseUser);
       this._currentUser.set(null);
       this._linkedProviders.set([]);
       await this.router.navigate([RedirectionEnum.HOME]);
       return 'deleted';
     } catch (error) {
-      console.error('Failed to delete user account', error);
+      this.logger.error('Failed to delete user account', error);
+      if (dataDeleted && this.auth.currentUser) {
+        try {
+          await this.userDbService.create(currentUser);
+        } catch (restoreErr) {
+          this.logger.error('Failed to restore user data after account deletion failure', restoreErr);
+        }
+      }
       const code = getFirebaseAuthErrorCode(error);
       if (this.auth.currentUser) {
         this.watchCurrentUser(this.auth.currentUser);

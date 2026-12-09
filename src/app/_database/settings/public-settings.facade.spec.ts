@@ -40,11 +40,15 @@ describe('PublicSettingsFacade', () => {
     expect(facade.allowDarkMode()).toBe(false);
   });
 
-  it('should update settings successfully', async () => {
+  it('should update settings successfully without persisting id field', async () => {
     mockSettingsDb.update.mockReturnValue(Promise.resolve());
 
     await facade.saveSettings(sampleSettings);
-    expect(mockSettingsDb.update).toHaveBeenCalledWith('general', sampleSettings);
+    expect(mockSettingsDb.update).toHaveBeenCalledWith('general', {
+      allowForRegistering: true,
+      allowForProfilePictureChange: true,
+      allowDarkMode: false
+    });
   });
 
   it('should fallback to setDocument if document is not-found', async () => {

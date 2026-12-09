@@ -5,6 +5,7 @@ Fast Angular app with Firebase Auth + Firestore, deployed to both GitHub Pages a
 **Live:**
 - GitHub Pages: https://szymciogrosik.github.io/angular-firebase-accelerator/
 - Firebase Hosting: https://angular-firebase-accelerator.web.app/
+- Codefromheaven Hosting: https://starter.codefromheaven.dev.web.app/
 
 Everytime when in the following README file occur 
 - APPLICATION_NAME it means "angular-firebase-accelerator"

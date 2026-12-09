@@ -1,4 +1,13 @@
-import {ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  untracked
+} from '@angular/core';
 import {AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {CustomTranslateService} from '../_services/translate/custom-translate.service';
 import {SnackbarService} from '../_services/util/snackbar.service';
@@ -92,6 +101,9 @@ export class LoginComponent {
   returnUrl = '';
 
   readonly checkingIfUserIsAlreadyLoggedIn = this.authService.isLoading;
+  private readonly destroyRef = inject(DestroyRef);
+  private googleSsoCleanup: (() => void) | null = null;
+
   readonly allowForRegistering = computed(
     () => !this.publicSettingsFacade.maintenanceMode() && this.publicSettingsFacade.allowForRegistering()
   );
@@ -115,8 +127,14 @@ export class LoginComponent {
         untracked(() => {
           this.loading.set(false);
           this.loginForm.enable();
+          this.registerForm.enable();
         });
       }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.googleSsoCleanup?.();
+      this.googleSsoCleanup = null;
     });
 
     effect(() => {
@@ -310,7 +328,7 @@ export class LoginComponent {
 
     const result = await firstValueFrom(dialogRef.afterClosed());
     if (result) {
-      navigator.clipboard.writeText(window.location.href);
+      navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
     }
   }
 
@@ -335,6 +353,9 @@ export class LoginComponent {
         clearTimeout(focusResetTimer);
         focusResetTimer = null;
       }
+      if (this.googleSsoCleanup === cleanup) {
+        this.googleSsoCleanup = null;
+      }
     };
 
     const onWindowFocus = (): void => {
@@ -349,6 +370,8 @@ export class LoginComponent {
       }, 1500);
     };
 
+    this.googleSsoCleanup?.();
+    this.googleSsoCleanup = cleanup;
     window.addEventListener('focus', onWindowFocus);
 
     this.authService

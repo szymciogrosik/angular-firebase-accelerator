@@ -5,7 +5,7 @@
       <input
         matInput
         type="text"
-        (keyup)="applyFilter($event)"
+        (input)="applyFilter($event)"
         [placeholder]="filterPlaceholderKey() | translate"
         #filterInput
       />
@@ -32,7 +32,7 @@
             mat-header-cell
             *matHeaderCellDef
             mat-sort-header
-            [disabled]="col.type === 'action'"
+            [disabled]="col.type === 'action' || col.type === 'index'"
             [ngClass]="{'smart-table-col-action': col.type === 'action', 'smart-table-col-index': col.type === 'index'}"
           >
             @if (col.headerLabelKey) {

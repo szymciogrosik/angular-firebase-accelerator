@@ -1,13 +1,13 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {
   assertFails,
   assertSucceeds,
   initializeTestEnvironment,
-  RulesTestEnvironment,
+  RulesTestEnvironment
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import {deleteDoc, doc, getDoc, setDoc, updateDoc} from 'firebase/firestore';
+import {afterAll, beforeAll, beforeEach, describe, it} from 'vitest';
 
 const PROJECT_ID = 'demo-angular-firebase-accelerator';
 const RULES_PATH = resolve(process.cwd(), 'firestore.rules');
@@ -21,8 +21,8 @@ describe('Firestore Security Rules', () => {
       firestore: {
         rules: readFileSync(RULES_PATH, 'utf8'),
         host: '127.0.0.1',
-        port: 8080,
-      },
+        port: 8080
+      }
     });
   });
 
@@ -35,7 +35,7 @@ describe('Firestore Security Rules', () => {
   });
 
   async function seedDoc(path: string, data: Record<string, unknown>): Promise<void> {
-    await testEnv.withSecurityRulesDisabled(async (context) => {
+    await testEnv.withSecurityRulesDisabled(async context => {
       const db = context.firestore();
       await setDoc(doc(db, path), data);
     });
@@ -43,7 +43,7 @@ describe('Firestore Security Rules', () => {
 
   describe('Unauthenticated access', () => {
     it('allows reading public_settings/general', async () => {
-      await seedDoc('public_settings/general', { allowForRegistering: true });
+      await seedDoc('public_settings/general', {allowForRegistering: true});
 
       const unauthDb = testEnv.unauthenticatedContext().firestore();
       await assertSucceeds(getDoc(doc(unauthDb, 'public_settings/general')));
@@ -51,24 +51,22 @@ describe('Firestore Security Rules', () => {
 
     it('denies writing public_settings/general', async () => {
       const unauthDb = testEnv.unauthenticatedContext().firestore();
-      await assertFails(
-        setDoc(doc(unauthDb, 'public_settings/general'), { allowForRegistering: false }),
-      );
+      await assertFails(setDoc(doc(unauthDb, 'public_settings/general'), {allowForRegistering: false}));
     });
 
     it('denies reading or writing unknown collections', async () => {
-      await seedDoc('secrets/doc1', { value: 'top-secret' });
+      await seedDoc('secrets/doc1', {value: 'top-secret'});
 
       const unauthDb = testEnv.unauthenticatedContext().firestore();
       await assertFails(getDoc(doc(unauthDb, 'secrets/doc1')));
-      await assertFails(setDoc(doc(unauthDb, 'secrets/doc1'), { value: 'hacked' }));
+      await assertFails(setDoc(doc(unauthDb, 'secrets/doc1'), {value: 'hacked'}));
     });
 
     it('denies reading and writing users/u1', async () => {
       await seedDoc('users/u1', {
         firstName: 'Alice',
         roles: [],
-        isDeleted: false,
+        isDeleted: false
       });
 
       const unauthDb = testEnv.unauthenticatedContext().firestore();
@@ -77,8 +75,8 @@ describe('Firestore Security Rules', () => {
         setDoc(doc(unauthDb, 'users/u1'), {
           firstName: 'Hacker',
           roles: [],
-          isDeleted: false,
-        }),
+          isDeleted: false
+        })
       );
     });
   });
@@ -88,7 +86,7 @@ describe('Firestore Security Rules', () => {
       await seedDoc('users/u1', {
         firstName: 'Alice',
         roles: [],
-        isDeleted: false,
+        isDeleted: false
       });
 
       const u1Db = testEnv.authenticatedContext('u1').firestore();
@@ -99,7 +97,7 @@ describe('Firestore Security Rules', () => {
       await seedDoc('users/u2', {
         firstName: 'Bob',
         roles: [],
-        isDeleted: false,
+        isDeleted: false
       });
 
       const u1Db = testEnv.authenticatedContext('u1').firestore();
@@ -112,8 +110,8 @@ describe('Firestore Security Rules', () => {
         setDoc(doc(u1Db, 'users/u1'), {
           firstName: 'Alice',
           roles: [],
-          isDeleted: false,
-        }),
+          isDeleted: false
+        })
       );
     });
 
@@ -123,8 +121,8 @@ describe('Firestore Security Rules', () => {
         setDoc(doc(u1Db, 'users/u1'), {
           firstName: 'Alice',
           roles: ['ADMIN_CORE_SETTINGS'],
-          isDeleted: false,
-        }),
+          isDeleted: false
+        })
       );
     });
 
@@ -132,14 +130,14 @@ describe('Firestore Security Rules', () => {
       await seedDoc('users/u1', {
         firstName: 'Alice',
         roles: [],
-        isDeleted: false,
+        isDeleted: false
       });
 
       const u1Db = testEnv.authenticatedContext('u1').firestore();
       await assertSucceeds(
         updateDoc(doc(u1Db, 'users/u1'), {
-          firstName: 'Alicia',
-        }),
+          firstName: 'Alicia'
+        })
       );
     });
 
@@ -147,27 +145,27 @@ describe('Firestore Security Rules', () => {
       await seedDoc('users/u1', {
         firstName: 'Alice',
         roles: [],
-        isDeleted: false,
+        isDeleted: false
       });
 
       const u1Db = testEnv.authenticatedContext('u1').firestore();
       await assertFails(
         updateDoc(doc(u1Db, 'users/u1'), {
-          roles: ['ADMIN_CORE_SETTINGS'],
-        }),
+          roles: ['ADMIN_CORE_SETTINGS']
+        })
       );
     });
 
     it('denies creating own users/u1 when allowForRegistering is false', async () => {
-      await seedDoc('public_settings/general', { allowForRegistering: false });
+      await seedDoc('public_settings/general', {allowForRegistering: false});
 
       const u1Db = testEnv.authenticatedContext('u1').firestore();
       await assertFails(
         setDoc(doc(u1Db, 'users/u1'), {
           firstName: 'Alice',
           roles: [],
-          isDeleted: false,
-        }),
+          isDeleted: false
+        })
       );
     });
 
@@ -176,23 +174,23 @@ describe('Firestore Security Rules', () => {
         firstName: 'Alice',
         email: 'alice@example.com',
         roles: [],
-        isDeleted: false,
+        isDeleted: false
       });
 
       const u1Db = testEnv.authenticatedContext('u1').firestore();
-      await assertFails(updateDoc(doc(u1Db, 'users/u1'), { email: 'hacker@example.com' }));
-      await assertFails(updateDoc(doc(u1Db, 'users/u1'), { photoUrl: 'javascript:alert(1)' }));
+      await assertFails(updateDoc(doc(u1Db, 'users/u1'), {email: 'hacker@example.com'}));
+      await assertFails(updateDoc(doc(u1Db, 'users/u1'), {photoUrl: 'javascript:alert(1)'}));
     });
 
     it('denies soft-deleted user from updating or deleting own document', async () => {
       await seedDoc('users/u1', {
         firstName: 'Alice',
         roles: [],
-        isDeleted: true,
+        isDeleted: true
       });
 
       const u1Db = testEnv.authenticatedContext('u1').firestore();
-      await assertFails(updateDoc(doc(u1Db, 'users/u1'), { firstName: 'Alicia' }));
+      await assertFails(updateDoc(doc(u1Db, 'users/u1'), {firstName: 'Alicia'}));
       await assertFails(deleteDoc(doc(u1Db, 'users/u1')));
     });
 
@@ -200,14 +198,14 @@ describe('Firestore Security Rules', () => {
       await seedDoc('users/u1', {
         firstName: 'Alice',
         roles: [],
-        isDeleted: false,
+        isDeleted: false
       });
 
       const u1Db = testEnv.authenticatedContext('u1').firestore();
       await assertFails(
         updateDoc(doc(u1Db, 'users/u1'), {
-          isDeleted: true,
-        }),
+          isDeleted: true
+        })
       );
     });
   });
@@ -217,12 +215,12 @@ describe('Firestore Security Rules', () => {
       await seedDoc('users/admin1', {
         firstName: 'Admin',
         roles: ['ADMIN_CORE_SETTINGS'],
-        isDeleted: false,
+        isDeleted: false
       });
       await seedDoc('users/u2', {
         firstName: 'Bob',
         roles: [],
-        isDeleted: false,
+        isDeleted: false
       });
     });
 
@@ -234,8 +232,8 @@ describe('Firestore Security Rules', () => {
       await assertSucceeds(
         updateDoc(targetUser, {
           roles: ['ADMIN_PAGE_ACCESS'],
-          isDeleted: true,
-        }),
+          isDeleted: true
+        })
       );
       await assertSucceeds(deleteDoc(targetUser));
     });
@@ -244,8 +242,8 @@ describe('Firestore Security Rules', () => {
       const adminDb = testEnv.authenticatedContext('admin1').firestore();
       await assertSucceeds(
         setDoc(doc(adminDb, 'public_settings/general'), {
-          allowForRegistering: false,
-        }),
+          allowForRegistering: false
+        })
       );
     });
   });
@@ -255,18 +253,18 @@ describe('Firestore Security Rules', () => {
       await seedDoc('users/viewerAdmin', {
         firstName: 'Viewer',
         roles: ['ADMIN_PAGE_ACCESS'],
-        isDeleted: false,
+        isDeleted: false
       });
       await seedDoc('users/u2', {
         firstName: 'Bob',
         roles: [],
-        isDeleted: false,
+        isDeleted: false
       });
 
       const viewerDb = testEnv.authenticatedContext('viewerAdmin').firestore();
       await assertSucceeds(getDoc(doc(viewerDb, 'users/u2')));
-      await assertFails(setDoc(doc(viewerDb, 'public_settings/general'), { allowForRegistering: false }));
-      await assertFails(updateDoc(doc(viewerDb, 'users/u2'), { firstName: 'Hacked' }));
+      await assertFails(setDoc(doc(viewerDb, 'public_settings/general'), {allowForRegistering: false}));
+      await assertFails(updateDoc(doc(viewerDb, 'users/u2'), {firstName: 'Hacked'}));
       await assertFails(deleteDoc(doc(viewerDb, 'users/u2')));
     });
 
@@ -274,17 +272,17 @@ describe('Firestore Security Rules', () => {
       await seedDoc('users/deletedAdmin', {
         firstName: 'DeletedAdmin',
         roles: ['ADMIN_CORE_SETTINGS'],
-        isDeleted: true,
+        isDeleted: true
       });
       await seedDoc('users/u2', {
         firstName: 'Bob',
         roles: [],
-        isDeleted: false,
+        isDeleted: false
       });
 
       const deletedAdminDb = testEnv.authenticatedContext('deletedAdmin').firestore();
       await assertFails(getDoc(doc(deletedAdminDb, 'users/u2')));
-      await assertFails(setDoc(doc(deletedAdminDb, 'public_settings/general'), { allowForRegistering: false }));
+      await assertFails(setDoc(doc(deletedAdminDb, 'public_settings/general'), {allowForRegistering: false}));
     });
   });
 });

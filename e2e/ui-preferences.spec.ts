@@ -46,15 +46,11 @@ test.describe('UI Preferences (Language, Theme, Cookie Consent)', () => {
     const initiallyDark = await page.evaluate(() => document.body.classList.contains('dark-theme'));
     await themeBtn.click();
 
-    await expect
-      .poll(() => page.evaluate(() => document.body.classList.contains('dark-theme')))
-      .toBe(!initiallyDark);
+    await expect.poll(() => page.evaluate(() => document.body.classList.contains('dark-theme'))).toBe(!initiallyDark);
 
     // Toggle back to restore
     await themeBtn.click();
-    await expect
-      .poll(() => page.evaluate(() => document.body.classList.contains('dark-theme')))
-      .toBe(initiallyDark);
+    await expect.poll(() => page.evaluate(() => document.body.classList.contains('dark-theme'))).toBe(initiallyDark);
   });
 
   test('cookie consent banner can be accepted, rejected, and reopened from Footer', async ({page}) => {

@@ -19,6 +19,7 @@ export class PwaUpdateService {
   private readonly document = inject(DOCUMENT);
 
   private initialized = false;
+  private updateSnackbarShown = false;
 
   public init(): void {
     if (this.initialized || !this.swUpdate?.isEnabled) {
@@ -54,6 +55,10 @@ export class PwaUpdateService {
   }
 
   public promptForUpdate(): void {
+    if (this.updateSnackbarShown) {
+      return;
+    }
+    this.updateSnackbarShown = true;
     this.snackbarService.openForeverSnackBar(
       this.translateService.get('pwa.updateAvailable'),
       this.translateService.get('pwa.refreshAction'),

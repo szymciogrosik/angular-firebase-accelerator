@@ -1,20 +1,20 @@
-import { spawnSync } from 'node:child_process';
+import {spawnSync} from 'node:child_process';
 
 const includeFull = process.argv.includes('--full');
 const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
 const steps = [
-  { name: 'ESLint', args: ['run', 'lint'] },
-  { name: 'Prettier Format Check', args: ['run', 'format:check'] },
-  { name: 'i18n Parity & Copy Check', args: ['run', 'check:i18n'] },
-  { name: 'Unit Tests & Coverage (Vitest)', args: ['run', 'test:ci'] },
-  { name: 'Angular Build', args: ['run', 'build'] },
+  {name: 'ESLint', args: ['run', 'lint']},
+  {name: 'Prettier Format Check', args: ['run', 'format:check']},
+  {name: 'i18n Parity & Copy Check', args: ['run', 'check:i18n']},
+  {name: 'Unit Tests & Coverage (Vitest)', args: ['run', 'test:ci']},
+  {name: 'Angular Build', args: ['run', 'build']}
 ];
 
 if (includeFull) {
   steps.push(
-    { name: 'Firestore Rules Tests', args: ['run', 'test:rules'] },
-    { name: 'Playwright E2E Smoke Tests', args: ['run', 'e2e'] },
+    {name: 'Firestore Rules Tests', args: ['run', 'test:rules']},
+    {name: 'Playwright E2E Smoke Tests', args: ['run', 'e2e']}
   );
 }
 
@@ -28,12 +28,12 @@ for (const step of steps) {
   const start = Date.now();
   const res = spawnSync(npmCmd, step.args, {
     stdio: 'inherit',
-    shell: process.platform === 'win32',
+    shell: process.platform === 'win32'
   });
   const durationSec = ((Date.now() - start) / 1000).toFixed(1);
   const ok = res.status === 0;
 
-  results.push({ name: step.name, ok, durationSec });
+  results.push({name: step.name, ok, durationSec});
 
   if (!ok) {
     console.error(`\n❌ FAILED: ${step.name} (exit code ${res.status ?? 1}) after ${durationSec}s`);

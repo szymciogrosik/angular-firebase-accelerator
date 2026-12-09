@@ -36,7 +36,7 @@ export class UserDbService {
   private readonly firestore = inject(Firestore);
   private readonly injector = inject(Injector);
 
-  public getUser(uid: string, _email?: string): Observable<CustomUser | undefined> {
+  public getUser(uid: string): Observable<CustomUser | undefined> {
     return runInInjectionContext(this.injector, () => {
       const docRef = doc(this.firestore, `${this.dbPathBase}/${uid}`).withConverter(userConverter);
       return docData(docRef);

@@ -2,19 +2,21 @@ import {computed, inject, Injectable} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {PublicSettingsService} from './public-settings.service';
 import {PublicSettings} from '../../_models/settings/public-settings';
+import {LoggerService} from '../../_services/logger/logger.service';
 import {catchError, map, of} from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PublicSettingsFacade {
-  private settingsDb = inject(PublicSettingsService);
+  private readonly settingsDb = inject(PublicSettingsService);
+  private readonly logger = inject(LoggerService);
 
   public readonly settings = toSignal(
     this.settingsDb.getDocument('general').pipe(
       map(val => (val === undefined ? null : val)),
       catchError(err => {
-        console.error('Failed to load public settings', err);
+        this.logger.error('Failed to load public settings', err);
         return of(null);
       })
     )
@@ -28,8 +30,9 @@ export class PublicSettingsFacade {
   public readonly maintenanceMode = computed(() => this.settings()?.maintenanceMode ?? false);
 
   public async saveSettings(payload: PublicSettings): Promise<void> {
+    const {id: _id, ...dataToUpdate} = payload;
     try {
-      await this.settingsDb.update('general', payload);
+      await this.settingsDb.update('general', dataToUpdate);
     } catch (e: unknown) {
       const code = (e as {code?: string} | null)?.code;
       if (code === 'not-found') {

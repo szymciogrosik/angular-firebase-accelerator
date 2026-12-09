@@ -48,6 +48,10 @@ export class UsersComponent {
   protected activeUsers = this.userFacade.activeUsers;
   protected deletedUsers = this.userFacade.deletedUsers;
 
+  constructor() {
+    this.userFacade.enableUsersStream?.();
+  }
+
   protected addUserAction = {
     icon: 'person_add',
     tooltipKey: 'admin.panel.settings.users.addNewUser',

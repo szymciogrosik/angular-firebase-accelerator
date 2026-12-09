@@ -1,11 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {
-  EMULATORS_READY,
-  SEEDED_ADMIN,
-  loginWithEmail,
-  restoreDefaultPublicSettings,
-  uniqueEmail
-} from './helpers';
+import {EMULATORS_READY, SEEDED_ADMIN, loginWithEmail, restoreDefaultPublicSettings, uniqueEmail} from './helpers';
 
 test.describe('Admin Panel Flows', () => {
   test.skip(!EMULATORS_READY, 'Requires running Firebase Emulators (`npm run emulators`)');
@@ -23,9 +17,11 @@ test.describe('Admin Panel Flows', () => {
 
     // 1. Create a new user
     const newEmail = uniqueEmail('e2e-admin-created');
-    const addUserBtn = page.locator('app-smart-table button', {
-      hasText: /Dodaj|Add/i
-    }).first();
+    const addUserBtn = page
+      .locator('app-smart-table button', {
+        hasText: /Dodaj|Add/i
+      })
+      .first();
     await expect(addUserBtn).toBeVisible({timeout: 10000});
     await addUserBtn.click();
 

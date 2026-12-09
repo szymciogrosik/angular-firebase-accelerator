@@ -61,11 +61,4 @@ describe('FooterComponent', () => {
     component['openCookieSettings']();
     expect(analyticsConsentMock.openPreferences).toHaveBeenCalledTimes(1);
   });
-
-  it('should open external links with noopener,noreferrer', () => {
-    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
-    component['openLink']('https://github.com/szymciogrosik');
-    expect(openSpy).toHaveBeenCalledWith('https://github.com/szymciogrosik', '_blank', 'noopener,noreferrer');
-    openSpy.mockRestore();
-  });
 });

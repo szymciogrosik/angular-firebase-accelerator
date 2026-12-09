@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import {execSync} from 'node:child_process';
 
 async function isEmulatorRunning(): Promise<boolean> {
   try {
@@ -21,6 +21,6 @@ export default async function globalSetup(): Promise<void> {
   }
 
   console.log('\n[Playwright globalSetup] Emulators detected — seeding default users...');
-  execSync('node scripts/seed-emulators.mjs', { stdio: 'inherit' });
+  execSync('node scripts/seed-emulators.mjs', {stdio: 'inherit'});
   process.env['E2E_EMULATORS_READY'] = 'true';
 }

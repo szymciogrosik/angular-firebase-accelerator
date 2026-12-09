@@ -3,13 +3,14 @@
     <mat-card-title>
       <h1>{{ 'status.lastBuildTime' | translate }}</h1>
       <div>
-        @if (lastDeployTime()) {
-          <p style="text-align: center">{{ lastDeployTime() }}</p>
-        }
-        @if (!lastDeployTime()) {
+        @if (lastDeployTime() === undefined) {
           <div style="display: flex; justify-content: center">
             <app-skeleton width="250px" height="30px" borderRadius="8px"></app-skeleton>
           </div>
+        } @else if (lastDeployTime()) {
+          <p style="text-align: center">{{ lastDeployTime() }}</p>
+        } @else {
+          <p style="text-align: center">-</p>
         }
       </div>
     </mat-card-title>

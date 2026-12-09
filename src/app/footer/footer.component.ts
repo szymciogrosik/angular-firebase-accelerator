@@ -26,8 +26,4 @@ export class FooterComponent {
   protected openCookieSettings(): void {
     this.analyticsConsentService.openPreferences();
   }
-
-  protected openLink(link: string) {
-    window.open(link, '_blank', 'noopener,noreferrer');
-  }
 }

@@ -20,6 +20,7 @@
       class="full-menu"
       [attr.aria-label]="'a11y.mainNavigation' | translate"
       [attr.aria-hidden]="isCompactMenu() ? 'true' : null"
+      [attr.inert]="isCompactMenu() ? '' : null"
     >
       <!-- Add new link here part 1/2 -->
       @if (isAdmin()) {
@@ -196,7 +197,7 @@
               [class.active]="translateService.selectedLanguage() === LanguageEnum.POLISH"
               (click)="setLanguage(LanguageEnum.POLISH)"
             >
-              <span>🇵🇱 {{ 'language.polish' | translate }}</span>
+              <span><span aria-hidden="true">🇵🇱</span> {{ 'language.polish' | translate }}</span>
               @if (translateService.selectedLanguage() === LanguageEnum.POLISH) {
                 <mat-icon>check</mat-icon>
               }
@@ -207,7 +208,7 @@
               [class.active]="translateService.selectedLanguage() === LanguageEnum.ENGLISH"
               (click)="setLanguage(LanguageEnum.ENGLISH)"
             >
-              <span>🇬🇧 {{ 'language.english' | translate }}</span>
+              <span><span aria-hidden="true">🇬🇧</span> {{ 'language.english' | translate }}</span>
               @if (translateService.selectedLanguage() === LanguageEnum.ENGLISH) {
                 <mat-icon>check</mat-icon>
               }

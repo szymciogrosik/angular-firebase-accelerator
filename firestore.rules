@@ -43,8 +43,6 @@ service cloud.firestore {
     function isValidUserProfileFields(data) {
       return (!('firstName' in data) || (data.firstName is string && data.firstName.size() <= 100)) &&
         (!('lastName' in data) || (data.lastName is string && data.lastName.size() <= 100)) &&
-        (!('bio' in data) || data.bio == null || (data.bio is string && data.bio.size() <= 500)) &&
-        (!('phoneNumber' in data) || data.phoneNumber == null || (data.phoneNumber is string && data.phoneNumber.size() <= 30)) &&
         (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500 && data.photoUrl.matches('^https://res\\.cloudinary\\.com/.*')));
     }
 
@@ -80,12 +78,7 @@ service cloud.firestore {
             'lastName',
             'roles',
             'isDeleted',
-            'photoUrl',
-            'dateOfBirth',
-            'phoneNumber',
-            'bio',
-            'createdAt',
-            'updatedAt'
+            'photoUrl'
           ]) &&
           request.resource.data.roles is list &&
           request.resource.data.roles.size() == 0 &&
@@ -109,11 +102,7 @@ service cloud.firestore {
           request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'firstName',
             'lastName',
-            'dateOfBirth',
-            'photoUrl',
-            'phoneNumber',
-            'bio',
-            'updatedAt'
+            'photoUrl'
           ]) &&
           isValidUserProfileFields(request.resource.data)
         ) ||

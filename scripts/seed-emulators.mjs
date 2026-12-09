@@ -37,34 +37,28 @@ const DEFAULT_USERS = [
 ];
 
 async function createOrGetAuthUser(user) {
-  const signUpRes = await fetch(
-    `${AUTH_HOST}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake-api-key`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: user.email,
-        password: user.password,
-        returnSecureToken: true
-      })
-    }
-  );
+  const signUpRes = await fetch(`${AUTH_HOST}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake-api-key`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      email: user.email,
+      password: user.password,
+      returnSecureToken: true
+    })
+  });
 
   const signUpData = await signUpRes.json();
 
   if (signUpRes.ok && signUpData.localId) {
     if (user.emailVerified) {
-      await fetch(
-        `${AUTH_HOST}/identitytoolkit.googleapis.com/v1/accounts:update?key=fake-api-key`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
-          body: JSON.stringify({
-            localId: signUpData.localId,
-            emailVerified: true
-          })
-        }
-      );
+      await fetch(`${AUTH_HOST}/identitytoolkit.googleapis.com/v1/accounts:update?key=fake-api-key`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', Authorization: 'Bearer owner'},
+        body: JSON.stringify({
+          localId: signUpData.localId,
+          emailVerified: true
+        })
+      });
     }
     return signUpData.localId;
   }
@@ -74,7 +68,7 @@ async function createOrGetAuthUser(user) {
       `${AUTH_HOST}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake-api-key`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
           email: user.email,
           password: user.password,
@@ -100,7 +94,7 @@ async function setFirestoreDoc(collection, docId, fields) {
       'Content-Type': 'application/json',
       Authorization: 'Bearer owner'
     },
-    body: JSON.stringify({ fields })
+    body: JSON.stringify({fields})
   });
 
   if (!res.ok) {
@@ -115,34 +109,34 @@ async function main() {
   for (const user of DEFAULT_USERS) {
     const uid = await createOrGetAuthUser(user);
     await setFirestoreDoc('users', uid, {
-      uid: { stringValue: uid },
-      email: { stringValue: user.email },
-      firstName: { stringValue: user.firstName },
-      lastName: { stringValue: user.lastName },
+      uid: {stringValue: uid},
+      email: {stringValue: user.email},
+      firstName: {stringValue: user.firstName},
+      lastName: {stringValue: user.lastName},
       roles: {
         arrayValue: {
-          values: user.roles.map((r) => ({ stringValue: r }))
+          values: user.roles.map(r => ({stringValue: r}))
         }
       },
-      isDeleted: { booleanValue: false }
+      isDeleted: {booleanValue: false}
     });
     console.log(`  ✓ ${user.email} (password: ${user.password}, uid: ${uid}, roles: [${user.roles.join(', ')}])`);
   }
 
   await setFirestoreDoc('public_settings', 'general', {
-    allowForRegistering: { booleanValue: true },
-    allowForProfilePictureChange: { booleanValue: true },
-    allowDarkMode: { booleanValue: true },
-    allowPwa: { booleanValue: false },
-    requireEmailVerification: { booleanValue: false },
-    maintenanceMode: { booleanValue: false }
+    allowForRegistering: {booleanValue: true},
+    allowForProfilePictureChange: {booleanValue: true},
+    allowDarkMode: {booleanValue: true},
+    allowPwa: {booleanValue: false},
+    requireEmailVerification: {booleanValue: false},
+    maintenanceMode: {booleanValue: false}
   });
   console.log('  ✓ public_settings/general');
 
   console.log('\nDone! You can inspect data at http://localhost:4000');
 }
 
-main().catch((err) => {
+main().catch(err => {
   console.error('\nSeed failed. Make sure emulators are running (`npm run emulators`).');
   console.error(err.message || err);
   process.exit(1);

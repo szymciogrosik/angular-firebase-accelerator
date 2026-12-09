@@ -14,9 +14,9 @@
     "test:ci": "ng test --watch=false --coverage",
     "test:coverage": "ng test --watch=false --coverage",
     "test:rules": "firebase emulators:exec --only firestore \"npx vitest run firestore-rules-tests/firestore.rules.spec.ts\"",
-    "lint": "eslint \"src/**/*.{ts,html}\" --max-warnings=0",
-    "format": "prettier --write \"src/**/*.{ts,html,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,html,scss}\"",
+    "lint": "eslint \"src/**/*.{ts,html}\" \"e2e/**/*.ts\" \"firestore-rules-tests/**/*.ts\" --max-warnings=0",
+    "format": "prettier --write \"src/**/*.{ts,html,scss}\" \"e2e/**/*.ts\" \"firestore-rules-tests/**/*.ts\" \"scripts/**/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" \"e2e/**/*.ts\" \"firestore-rules-tests/**/*.ts\" \"scripts/**/*.mjs\"",
     "prepare": "husky",
     "setup": "node scripts/setup-env.mjs",
     "e2e": "firebase emulators:exec --only auth,firestore \"npx playwright test\"",
@@ -81,6 +81,9 @@
     ],
     "src/**/*.scss": [
       "prettier --write"
+    ],
+    "src/assets/i18n/*.json": [
+      "npm run check:i18n"
     ]
   },
   "overrides": {

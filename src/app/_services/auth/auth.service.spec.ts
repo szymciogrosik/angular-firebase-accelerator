@@ -3,7 +3,6 @@ import {AuthService} from './auth.service';
 import {Auth} from '@angular/fire/auth';
 import {Router} from '@angular/router';
 import {SnackbarService} from '../util/snackbar.service';
-import {StandardUserDbService} from '../../_database/auth/standard-user-db.service';
 import {UserDbService} from '../../_database/auth/user-db-service.service';
 import {CustomTranslateService} from '../translate/custom-translate.service';
 import {of, firstValueFrom} from 'rxjs';
@@ -16,7 +15,6 @@ describe('AuthService', () => {
   let mockAuth: any;
   let mockRouter: any;
   let mockSnackbarService: any;
-  let mockStandardUserDbService: any;
   let mockUserDbService: any;
   let mockTranslateService: any;
 
@@ -47,15 +45,11 @@ describe('AuthService', () => {
       openLongSnackBar: vi.fn().mockName('SnackbarService.openLongSnackBar'),
       openSnackBar: vi.fn().mockName('SnackbarService.openSnackBar')
     };
-    mockStandardUserDbService = {
-      watchUser: vi.fn().mockName('StandardUserDbService.watchUser'),
-      create: vi.fn().mockName('StandardUserDbService.create')
-    };
-    mockStandardUserDbService.watchUser.mockReturnValue(of(sampleUser));
     mockUserDbService = {
-      delete: vi.fn().mockName('UserDbService.delete')
+      getUser: vi.fn().mockReturnValue(of(sampleUser)),
+      create: vi.fn().mockResolvedValue(undefined),
+      delete: vi.fn().mockResolvedValue(undefined)
     };
-    mockUserDbService.delete.mockResolvedValue();
     mockTranslateService = {
       get: vi.fn().mockName('CustomTranslateService.get')
     };
@@ -68,7 +62,6 @@ describe('AuthService', () => {
         {provide: Auth, useValue: mockAuth},
         {provide: Router, useValue: mockRouter},
         {provide: SnackbarService, useValue: mockSnackbarService},
-        {provide: StandardUserDbService, useValue: mockStandardUserDbService},
         {provide: UserDbService, useValue: mockUserDbService},
         {provide: CustomTranslateService, useValue: mockTranslateService}
       ]
