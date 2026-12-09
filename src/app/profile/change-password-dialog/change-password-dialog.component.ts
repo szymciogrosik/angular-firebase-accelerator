@@ -83,7 +83,8 @@ export class ChangePasswordDialogComponent implements OnInit {
         try {
           const reauthRef = this.dialog.open(ReauthenticateDialogComponent, {
             width: '450px',
-            hasBackdrop: false
+            hasBackdrop: false,
+            disableClose: true
           });
           const reauthenticated = await firstValueFrom(reauthRef.afterClosed());
           if (reauthenticated) {

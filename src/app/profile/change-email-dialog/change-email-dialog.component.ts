@@ -67,7 +67,7 @@ export class ChangeEmailDialogComponent {
     } catch (error: unknown) {
       if (getFirebaseAuthErrorCode(error) === 'auth/requires-recent-login') {
         this.isLoading.set(false);
-        const reauthRef = this.dialog.open(ReauthenticateDialogComponent, {width: '450px'});
+        const reauthRef = this.dialog.open(ReauthenticateDialogComponent, {width: '450px', disableClose: true});
         const reauthenticated = await firstValueFrom(reauthRef.afterClosed());
         if (!reauthenticated) {
           return;

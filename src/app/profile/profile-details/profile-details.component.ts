@@ -67,7 +67,8 @@ export class ProfileDetailsComponent implements HasUnsavedChanges {
 
   openChangePasswordDialog(): void {
     this.dialog.open(ChangePasswordDialogComponent, {
-      width: '450px'
+      width: '450px',
+      disableClose: true
     });
   }
 
@@ -85,6 +86,7 @@ export class ProfileDetailsComponent implements HasUnsavedChanges {
     const input = event.target as HTMLInputElement;
     const dialogRef = this.dialog.open(ImageCropperDialogComponent, {
       width: '600px',
+      disableClose: true,
       data: {
         imageChangedEvent: event,
         authUserUid: currentUser.uid,
@@ -184,7 +186,8 @@ export class ProfileDetailsComponent implements HasUnsavedChanges {
       if (result === 'requires-recent-login') {
         this.isSaving.set(false);
         const reauthRef = this.dialog.open(ReauthenticateDialogComponent, {
-          width: '450px'
+          width: '450px',
+          disableClose: true
         });
         const reauthenticated = await firstValueFrom(reauthRef.afterClosed());
         if (!reauthenticated) {
@@ -208,7 +211,8 @@ export class ProfileDetailsComponent implements HasUnsavedChanges {
 
   openChangeEmailDialog(): void {
     this.dialog.open(ChangeEmailDialogComponent, {
-      width: '450px'
+      width: '450px',
+      disableClose: true
     });
   }
 
