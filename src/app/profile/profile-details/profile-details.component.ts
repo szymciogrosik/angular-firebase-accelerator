@@ -115,10 +115,10 @@ export class ProfileDetailsComponent {
       this.isSaving.set(true);
       await this.userDbService.update(currentUser.id, {photoUrl: null});
       this.authService.updateLocalUser({photoUrl: null});
-      this.snackbarService.openSnackBar(this.translateService.get('profile.photo.removeSuccess'));
+      this.snackbarService.success(this.translateService.get('profile.photo.removeSuccess'));
     } catch (error) {
       console.error('Failed to remove profile picture', error);
-      this.snackbarService.openLongSnackBar(this.translateService.get('profile.photo.removeError'));
+      this.snackbarService.error(this.translateService.get('profile.photo.removeError'));
     } finally {
       this.isSaving.set(false);
     }
@@ -147,10 +147,10 @@ export class ProfileDetailsComponent {
         lastName: payload.lastName
       });
 
-      this.snackbarService.openSnackBar(this.translateService.get('profile.success.update'));
+      this.snackbarService.success(this.translateService.get('profile.success.update'));
     } catch (error) {
       console.error('Failed to update user', error);
-      this.snackbarService.openLongSnackBar(this.translateService.get('profile.error.update'));
+      this.snackbarService.error(this.translateService.get('profile.error.update'));
     } finally {
       this.isSaving.set(false);
     }
@@ -190,11 +190,11 @@ export class ProfileDetailsComponent {
       }
 
       if (result === 'deleted') {
-        this.snackbarService.openSnackBar(this.translateService.get('profile.deleteAccount.success'));
+        this.snackbarService.success(this.translateService.get('profile.deleteAccount.success'));
       } else if (result === 'requires-recent-login') {
-        this.snackbarService.openLongSnackBar(this.translateService.get('profile.deleteAccount.requiresRecentLogin'));
+        this.snackbarService.error(this.translateService.get('profile.deleteAccount.requiresRecentLogin'));
       } else {
-        this.snackbarService.openLongSnackBar(this.translateService.get('profile.deleteAccount.error'));
+        this.snackbarService.error(this.translateService.get('profile.deleteAccount.error'));
       }
     } finally {
       this.isSaving.set(false);
@@ -211,10 +211,10 @@ export class ProfileDetailsComponent {
     this.isSaving.set(true);
     try {
       await this.authService.linkGoogleProvider();
-      this.snackbarService.openSnackBar(this.translateService.get('profile.providers.linkSuccess'));
+      this.snackbarService.success(this.translateService.get('profile.providers.linkSuccess'));
     } catch (error: unknown) {
       if (!isPopupClosedError(error)) {
-        this.snackbarService.openLongSnackBar(
+        this.snackbarService.error(
           this.translateService.get(getFirebaseAuthErrorKey(error, 'profile.providers.linkError'))
         );
       }
@@ -246,9 +246,9 @@ export class ProfileDetailsComponent {
     this.isSaving.set(true);
     try {
       await this.authService.unlinkProvider('google.com');
-      this.snackbarService.openSnackBar(this.translateService.get('profile.providers.unlinkSuccess'));
+      this.snackbarService.success(this.translateService.get('profile.providers.unlinkSuccess'));
     } catch (error: unknown) {
-      this.snackbarService.openLongSnackBar(
+      this.snackbarService.error(
         this.translateService.get(getFirebaseAuthErrorKey(error, 'profile.providers.unlinkError'))
       );
     } finally {
