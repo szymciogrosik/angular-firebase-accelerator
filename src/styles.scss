@@ -688,3 +688,24 @@ input[type="password"]::-ms-clear {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* Skip-to-content accessibility link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 10000;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background-color: var(--app-primary-color);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s ease;
+
+  &:focus {
+    top: 16px;
+    outline: 2px solid var(--app-accent-color);
+    outline-offset: 2px;
+  }
+}

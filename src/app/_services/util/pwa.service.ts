@@ -194,13 +194,20 @@ export class PwaService {
     this.snackbarService.openForeverSnackBar(
       this.translateService.get('pwa.updateAvailable'),
       this.translateService.get('pwa.reload'),
-      () => this.document.location.reload()
+      () => {
+        if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.controller?.postMessage({action: 'ACTIVATE_UPDATE'});
+        }
+        this.document.location.reload();
+      }
     );
   }
 
   private disablePwa(): void {
     this.removeManifestLink();
     this.clearUpdateCheckInterval();
+    this.updateListenerAttached = false;
+    this.updateSnackbarShown = false;
 
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(registrations => {

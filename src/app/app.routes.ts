@@ -4,6 +4,7 @@ import {authenticatedGuard} from './_services/guard/authenticatedGuard';
 import {adminPageGuard} from './_services/guard/adminPageGuard';
 import {adminRoleGuard} from './_services/guard/adminRoleGuard';
 import {guestGuard} from './_services/guard/guestGuard';
+import {emailVerifiedGuard} from './_services/guard/emailVerifiedGuard';
 import {AccessRole} from './_models/user/access-role';
 
 export const appRoutes: Routes = [
@@ -27,7 +28,7 @@ export const appRoutes: Routes = [
     path: RedirectionEnum.ADMIN,
     title: 'page.titles.admin',
     loadComponent: () => import('./admin/admin.component').then(m => m.AdminComponent),
-    canActivate: [authenticatedGuard, adminPageGuard],
+    canActivate: [authenticatedGuard, emailVerifiedGuard, adminPageGuard],
     children: [
       {
         path: RedirectionEnum.ADMIN_SETTINGS_GLOBAL_USERS,

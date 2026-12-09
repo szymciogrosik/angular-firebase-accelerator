@@ -89,6 +89,19 @@
   }
 }
 
+.consent-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  @media (max-width: 600px) {
+    width: 100%;
+    flex-direction: column;
+  }
+}
+
+.consent-reject-btn,
 .consent-accept-btn {
   flex-shrink: 0;
   border-radius: 10px !important;

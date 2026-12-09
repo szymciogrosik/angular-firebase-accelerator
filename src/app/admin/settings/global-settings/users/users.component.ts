@@ -1,7 +1,6 @@
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 import {UserFacade} from '../../../../_database/auth/user.facade';
 import {CustomUser} from '../../../../_models/user/custom-user';
-import {AccessRoleService} from '../../../../_services/auth/access-role.service';
 import {CustomTranslateService} from '../../../../_services/translate/custom-translate.service';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
 import {SnackbarService} from '../../../../_services/util/snackbar.service';
@@ -30,7 +29,6 @@ import {select_roles} from '../../../../_models/registration/select/select-roles
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UsersComponent {
-  private readonly accessService = inject(AccessRoleService);
   private readonly userFacade = inject(UserFacade);
   private readonly translateService = inject(CustomTranslateService);
   private readonly dialog = inject(MatDialog);
@@ -205,8 +203,8 @@ export class UsersComponent {
     }
   }
 
-  private removeUser(id: string): any {
-    this.userFacade.updateUser(id, {isDeleted: true})
+  private removeUser(id: string): Promise<void> {
+    return this.userFacade.updateUser(id, {isDeleted: true})
       .then((): void => {
         this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.users.deletedSuccessfully'));
       })
@@ -216,8 +214,8 @@ export class UsersComponent {
       });
   }
 
-  protected restoreUser(id: string): any {
-    this.userFacade.updateUser(id, {isDeleted: false})
+  protected restoreUser(id: string): Promise<void> {
+    return this.userFacade.updateUser(id, {isDeleted: false})
       .then((): void => {
         this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.users.restoredSuccessfully'));
       })

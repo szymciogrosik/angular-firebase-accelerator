@@ -2,7 +2,7 @@ import {computed, inject, Injectable} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {PublicSettingsService} from './public-settings.service';
 import {PublicSettings} from '../../_models/settings/public-settings';
-import {map} from 'rxjs';
+import {catchError, map, of} from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +12,11 @@ export class PublicSettingsFacade {
 
   public readonly settings = toSignal(
     this.settingsDb.getDocument('general').pipe(
-      map(val => val === undefined ? null : val)
+      map(val => val === undefined ? null : val),
+      catchError(err => {
+        console.error('Failed to load public settings', err);
+        return of(null);
+      })
     )
   );
 

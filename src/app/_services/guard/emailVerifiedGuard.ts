@@ -1,5 +1,5 @@
 import {CanActivateFn, Router} from '@angular/router';
-import {inject} from '@angular/core';
+import {computed, inject} from '@angular/core';
 import {toObservable} from '@angular/core/rxjs-interop';
 import {filter, map, take} from 'rxjs';
 import {AuthService} from '../auth/auth.service';
@@ -11,6 +11,8 @@ export const emailVerifiedGuard: CanActivateFn = () => {
   const publicSettingsFacade = inject(PublicSettingsFacade);
   const router = inject(Router);
 
+  const isReady = computed(() => !authService.isLoading() && publicSettingsFacade.settings() !== undefined);
+
   const checkAccess = () => {
     if (!publicSettingsFacade.requireEmailVerification()) {
       return true;
@@ -18,12 +20,12 @@ export const emailVerifiedGuard: CanActivateFn = () => {
     return authService.isEmailVerified() ? true : router.createUrlTree([RedirectionEnum.PROFILE]);
   };
 
-  if (!authService.isLoading()) {
+  if (isReady()) {
     return checkAccess();
   }
 
-  return toObservable(authService.isLoading).pipe(
-    filter(loading => !loading),
+  return toObservable(isReady).pipe(
+    filter(ready => ready),
     take(1),
     map(() => checkAccess())
   );

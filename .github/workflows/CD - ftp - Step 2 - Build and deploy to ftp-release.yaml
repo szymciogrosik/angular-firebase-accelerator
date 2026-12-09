@@ -5,6 +5,9 @@ on:
 #    branches: [release/ftp]
     branches: [DISABLED/DISABLED_DISABLED_DISABLED]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: 🔨 + 📂 Build and deploy
@@ -35,17 +38,20 @@ jobs:
 
       - name: Set up Node.js
         uses: actions/setup-node@v5
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
 
       - name: Install dependencies
         env:
           NODE_OPTIONS: "--max_old_space_size=4096"
-        run: npm install
+        run: npm ci
 
       - name: 🔨 Build with prod-ftp settings
         run: npm run build-ftp
 
       - name: Create error directory and copy custom 404 page for FTP
-        run: mkdir -p ${GITHUB_WORKSPACE}/docs/errors && cp ${GITHUB_WORKSPACE}/src/environments/ftp/404.html ${GITHUB_WORKSPACE}/docs/browser/errors/404.html
+        run: mkdir -p ${GITHUB_WORKSPACE}/docs/browser/errors && cp ${GITHUB_WORKSPACE}/src/environments/ftp/404.html ${GITHUB_WORKSPACE}/docs/browser/errors/404.html
 
       - name: Copy .htaccess for FTP
         run: cp ${GITHUB_WORKSPACE}/src/environments/ftp/.htaccess ${GITHUB_WORKSPACE}/docs/browser/.htaccess

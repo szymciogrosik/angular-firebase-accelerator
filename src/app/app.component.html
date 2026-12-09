@@ -1,4 +1,5 @@
 <div class="fullscreen" #scrollContainer>
+  <a class="skip-link" href="#main-content">{{ 'a11y.skipToContent' | translate }}</a>
   <app-offline-banner></app-offline-banner>
   @if (showMaintenanceScreen()) {
     <app-maintenance></app-maintenance>

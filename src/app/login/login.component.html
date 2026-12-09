@@ -54,7 +54,7 @@
                       <p>
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'login.enterEmail' | translate }}</mat-label>
-                          <input matInput type="email" placeholder="{{ 'login.exampleEmail' | translate }}"
+                          <input matInput type="email" autocomplete="email" placeholder="{{ 'login.exampleEmail' | translate }}"
                                  formControlName="email" required>
                           <mat-error>{{ this.getErrorMessage('email') }}</mat-error>
                         </mat-form-field>
@@ -62,15 +62,20 @@
                       <p>
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'login.enterPassword' | translate }}</mat-label>
-                          <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" required>
+                          <input matInput [type]="hidePassword() ? 'password' : 'text'" autocomplete="current-password" formControlName="password" required>
                           <button mat-icon-button matSuffix type="button" class="register-button-icon"
-                                  (click)="hidePassword.set(!hidePassword())" [attr.aria-label]="'Hide password'"
+                                  (click)="hidePassword.set(!hidePassword())" [attr.aria-label]="'a11y.togglePasswordVisibility' | translate"
                                   [attr.aria-pressed]="hidePassword()">
-                            <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                            <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
                           </button>
                           <mat-error>{{ this.getErrorMessage('password') }}</mat-error>
                         </mat-form-field>
                       </p>
+                      <div style="display: flex; justify-content: flex-end; margin-top: -8px; margin-bottom: 8px;">
+                        <button mat-button type="button" color="primary" (click)="onForgotPassword()" [disabled]="loading()">
+                          {{ 'login.forgotPassword.link' | translate }}
+                        </button>
+                      </div>
                       <div>
                         @if (loading()) {
                           <mat-spinner [diameter]="30"></mat-spinner>
@@ -88,7 +93,7 @@
                       <p>
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'login.enterFirstName' | translate }}</mat-label>
-                          <input matInput type="text" placeholder="{{ 'login.exampleFirstName' | translate }}"
+                          <input matInput type="text" autocomplete="given-name" placeholder="{{ 'login.exampleFirstName' | translate }}"
                                  formControlName="firstName" required>
                           <mat-error>{{ this.getErrorMessage('firstName', true) }}</mat-error>
                         </mat-form-field>
@@ -96,7 +101,7 @@
                       <p>
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'login.enterLastName' | translate }}</mat-label>
-                          <input matInput type="text" placeholder="{{ 'login.exampleLastName' | translate }}"
+                          <input matInput type="text" autocomplete="family-name" placeholder="{{ 'login.exampleLastName' | translate }}"
                                  formControlName="lastName" required>
                           <mat-error>{{ this.getErrorMessage('lastName', true) }}</mat-error>
                         </mat-form-field>
@@ -104,7 +109,7 @@
                       <p>
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'login.enterEmail' | translate }}</mat-label>
-                          <input matInput type="email" placeholder="{{ 'login.exampleEmail' | translate }}"
+                          <input matInput type="email" autocomplete="email" placeholder="{{ 'login.exampleEmail' | translate }}"
                                  formControlName="email" required>
                           <mat-error>{{ this.getErrorMessage('email', true) }}</mat-error>
                         </mat-form-field>
@@ -112,11 +117,11 @@
                       <p>
                         <mat-form-field appearance="outline">
                           <mat-label>{{ 'login.enterPassword' | translate }}</mat-label>
-                          <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" required>
+                          <input matInput [type]="hidePassword() ? 'password' : 'text'" autocomplete="new-password" formControlName="password" required>
                           <button mat-icon-button matSuffix type="button" class="register-button-icon"
-                                  (click)="hidePassword.set(!hidePassword())" [attr.aria-label]="'Hide password'"
+                                  (click)="hidePassword.set(!hidePassword())" [attr.aria-label]="'a11y.togglePasswordVisibility' | translate"
                                   [attr.aria-pressed]="hidePassword()">
-                            <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                            <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
                           </button>
                           <mat-error>{{ this.getErrorMessage('password', true) }}</mat-error>
                         </mat-form-field>
@@ -150,7 +155,7 @@
                   <p>
                     <mat-form-field appearance="outline">
                       <mat-label>{{ 'login.enterEmail' | translate }}</mat-label>
-                      <input matInput type="email" placeholder="{{ 'login.exampleEmail' | translate }}"
+                      <input matInput type="email" autocomplete="email" placeholder="{{ 'login.exampleEmail' | translate }}"
                              formControlName="email" required>
                       <mat-error>{{ this.getErrorMessage('email') }}</mat-error>
                     </mat-form-field>
@@ -158,15 +163,20 @@
                   <p>
                     <mat-form-field appearance="outline">
                       <mat-label>{{ 'login.enterPassword' | translate }}</mat-label>
-                      <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" required>
+                      <input matInput [type]="hidePassword() ? 'password' : 'text'" autocomplete="current-password" formControlName="password" required>
                       <button mat-icon-button matSuffix type="button" class="register-button-icon"
-                              (click)="hidePassword.set(!hidePassword())" [attr.aria-label]="'Hide password'"
+                              (click)="hidePassword.set(!hidePassword())" [attr.aria-label]="'a11y.togglePasswordVisibility' | translate"
                               [attr.aria-pressed]="hidePassword()">
-                        <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
                       </button>
                       <mat-error>{{ this.getErrorMessage('password') }}</mat-error>
                     </mat-form-field>
                   </p>
+                  <div style="display: flex; justify-content: flex-end; margin-top: -8px; margin-bottom: 8px;">
+                    <button mat-button type="button" color="primary" (click)="onForgotPassword()" [disabled]="loading()">
+                      {{ 'login.forgotPassword.link' | translate }}
+                    </button>
+                  </div>
                   <div>
                     @if (loading()) {
                       <mat-spinner [diameter]="30"></mat-spinner>

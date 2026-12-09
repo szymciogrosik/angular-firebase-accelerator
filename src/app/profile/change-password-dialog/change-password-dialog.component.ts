@@ -1,5 +1,5 @@
-import {Component, OnInit, inject} from '@angular/core';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
+import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatDialog, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {firstValueFrom} from 'rxjs';
 import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
@@ -13,18 +13,24 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 
+interface PasswordFormControls {
+  password: FormControl<string>;
+  confirmPassword: FormControl<string>;
+}
+
 @Component({
   selector: 'app-change-password-dialog',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule, MatDialogModule],
   templateUrl: './change-password-dialog.component.html',
   styleUrls: ['./change-password-dialog.component.scss']
 })
 export class ChangePasswordDialogComponent implements OnInit {
-  passwordForm!: FormGroup;
-  hidePassword = true;
-  hideConfirmPassword = true;
-  isLoading = false;
+  passwordForm!: FormGroup<PasswordFormControls>;
+  readonly hidePassword = signal(true);
+  readonly hideConfirmPassword = signal(true);
+  readonly isLoading = signal(false);
 
   private dialogRef = inject<MatDialogRef<ChangePasswordDialogComponent>>(MatDialogRef);
   private dialog = inject(MatDialog);
@@ -34,7 +40,7 @@ export class ChangePasswordDialogComponent implements OnInit {
   private snackbarService = inject(SnackbarService);
 
   ngOnInit(): void {
-    this.passwordForm = this.formBuilder.group({
+    this.passwordForm = this.formBuilder.nonNullable.group({
       password: ['', [Validators.required, Validators.minLength(6), CustomValidators.passwordValidator]],
       confirmPassword: ['', [Validators.required]]
     });
@@ -46,21 +52,22 @@ export class ChangePasswordDialogComponent implements OnInit {
       return;
     }
 
-    const {password, confirmPassword} = this.passwordForm.value;
+    const {password, confirmPassword} = this.passwordForm.getRawValue();
     if (password !== confirmPassword) {
-      this.passwordForm.get('confirmPassword')?.setErrors({mismatched: true});
+      this.passwordForm.controls.confirmPassword.setErrors({mismatched: true});
       return;
     }
 
-    this.isLoading = true;
+    this.isLoading.set(true);
     try {
       await this.authService.updateAuthPassword(password);
       this.snackbarService.openSnackBar(this.translateService.get('profile.password.success'));
       this.dialogRef.close(true);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
-      if (error?.code === 'auth/requires-recent-login') {
-        this.isLoading = false;
+      const code = (error as {code?: string})?.code;
+      if (code === 'auth/requires-recent-login') {
+        this.isLoading.set(false);
         this.dialogRef.addPanelClass('dialog-temporarily-hidden');
         try {
           const reauthRef = this.dialog.open(ReauthenticateDialogComponent, {
@@ -69,7 +76,7 @@ export class ChangePasswordDialogComponent implements OnInit {
           });
           const reauthenticated = await firstValueFrom(reauthRef.afterClosed());
           if (reauthenticated) {
-            this.isLoading = true;
+            this.isLoading.set(true);
             try {
               await this.authService.updateAuthPassword(password);
               this.snackbarService.openSnackBar(this.translateService.get('profile.password.success'));
@@ -87,7 +94,7 @@ export class ChangePasswordDialogComponent implements OnInit {
         this.snackbarService.openLongSnackBar(this.translateService.get('profile.password.error'));
       }
     } finally {
-      this.isLoading = false;
+      this.isLoading.set(false);
     }
   }
 

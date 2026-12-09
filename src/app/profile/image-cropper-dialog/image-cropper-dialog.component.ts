@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {ImageCroppedEvent, ImageCropperComponent} from 'ngx-image-cropper';
 import {StorageService} from '../../_services/storage/storage.service';
@@ -19,13 +19,14 @@ export interface ImageCropperData {
 @Component({
   selector: 'app-image-cropper-dialog',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ImageCropperComponent, TranslatePipe, MatButtonModule, MatProgressSpinnerModule, MatDialogModule, SkeletonComponent],
   templateUrl: './image-cropper-dialog.component.html',
   styleUrls: ['./image-cropper-dialog.component.scss']
 })
 export class ImageCropperDialogComponent {
-  croppedImageBlob: Blob | null | undefined = null;
-  isSaving = false;
+  readonly croppedImageBlob = signal<Blob | null | undefined>(null);
+  readonly isSaving = signal(false);
 
   public dialogRef = inject<MatDialogRef<ImageCropperDialogComponent>>(MatDialogRef);
   public data = inject<ImageCropperData>(MAT_DIALOG_DATA);
@@ -35,7 +36,7 @@ export class ImageCropperDialogComponent {
   private translateService = inject(CustomTranslateService);
 
   imageCropped(event: ImageCroppedEvent) {
-    this.croppedImageBlob = event.blob;
+    this.croppedImageBlob.set(event.blob);
   }
 
   loadImageFailed(): void {
@@ -48,13 +49,14 @@ export class ImageCropperDialogComponent {
   }
 
   async onSave(): Promise<void> {
-    if (!this.croppedImageBlob) return;
-    this.isSaving = true;
+    const blob = this.croppedImageBlob();
+    if (!blob) return;
+    this.isSaving.set(true);
 
     try {
       // 1. Upload to Cloudinary
       const folder = `users/${this.data.authUserUid}`;
-      const photoUrl = await this.storageService.uploadFile(folder, this.croppedImageBlob, 'profile.webp');
+      const photoUrl = await this.storageService.uploadFile(folder, blob, 'profile.webp');
 
       // 2. Update Firestore User Document
       await this.userDbService.update(this.data.userDocId, {photoUrl});
@@ -67,7 +69,7 @@ export class ImageCropperDialogComponent {
       console.error('Failed to save profile picture', error);
       this.snackbarService.openLongSnackBar(this.translateService.get('profile.cropper.error'));
     } finally {
-      this.isSaving = false;
+      this.isSaving.set(false);
     }
   }
 }

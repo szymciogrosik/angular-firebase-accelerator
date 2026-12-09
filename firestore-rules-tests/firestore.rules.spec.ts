@@ -42,18 +42,26 @@ describe('Firestore Security Rules', () => {
   }
 
   describe('Unauthenticated access', () => {
-    it('allows reading public_settings/config', async () => {
-      await seedDoc('public_settings/config', { allowForRegistering: true });
+    it('allows reading public_settings/general', async () => {
+      await seedDoc('public_settings/general', { allowForRegistering: true });
 
       const unauthDb = testEnv.unauthenticatedContext().firestore();
-      await assertSucceeds(getDoc(doc(unauthDb, 'public_settings/config')));
+      await assertSucceeds(getDoc(doc(unauthDb, 'public_settings/general')));
     });
 
-    it('denies writing public_settings/config', async () => {
+    it('denies writing public_settings/general', async () => {
       const unauthDb = testEnv.unauthenticatedContext().firestore();
       await assertFails(
-        setDoc(doc(unauthDb, 'public_settings/config'), { allowForRegistering: false }),
+        setDoc(doc(unauthDb, 'public_settings/general'), { allowForRegistering: false }),
       );
+    });
+
+    it('denies reading or writing unknown collections', async () => {
+      await seedDoc('secrets/doc1', { value: 'top-secret' });
+
+      const unauthDb = testEnv.unauthenticatedContext().firestore();
+      await assertFails(getDoc(doc(unauthDb, 'secrets/doc1')));
+      await assertFails(setDoc(doc(unauthDb, 'secrets/doc1'), { value: 'hacked' }));
     });
 
     it('denies reading and writing users/u1', async () => {
@@ -150,6 +158,44 @@ describe('Firestore Security Rules', () => {
       );
     });
 
+    it('denies creating own users/u1 when allowForRegistering is false', async () => {
+      await seedDoc('public_settings/general', { allowForRegistering: false });
+
+      const u1Db = testEnv.authenticatedContext('u1').firestore();
+      await assertFails(
+        setDoc(doc(u1Db, 'users/u1'), {
+          firstName: 'Alice',
+          roles: [],
+          isDeleted: false,
+        }),
+      );
+    });
+
+    it('denies updating disallowed fields like email or unsafe photoUrl', async () => {
+      await seedDoc('users/u1', {
+        firstName: 'Alice',
+        email: 'alice@example.com',
+        roles: [],
+        isDeleted: false,
+      });
+
+      const u1Db = testEnv.authenticatedContext('u1').firestore();
+      await assertFails(updateDoc(doc(u1Db, 'users/u1'), { email: 'hacker@example.com' }));
+      await assertFails(updateDoc(doc(u1Db, 'users/u1'), { photoUrl: 'javascript:alert(1)' }));
+    });
+
+    it('denies soft-deleted user from updating or deleting own document', async () => {
+      await seedDoc('users/u1', {
+        firstName: 'Alice',
+        roles: [],
+        isDeleted: true,
+      });
+
+      const u1Db = testEnv.authenticatedContext('u1').firestore();
+      await assertFails(updateDoc(doc(u1Db, 'users/u1'), { firstName: 'Alicia' }));
+      await assertFails(deleteDoc(doc(u1Db, 'users/u1')));
+    });
+
     it('denies updating own isDeleted flag', async () => {
       await seedDoc('users/u1', {
         firstName: 'Alice',
@@ -194,13 +240,51 @@ describe('Firestore Security Rules', () => {
       await assertSucceeds(deleteDoc(targetUser));
     });
 
-    it('allows writing public_settings/config', async () => {
+    it('allows writing public_settings/general', async () => {
       const adminDb = testEnv.authenticatedContext('admin1').firestore();
       await assertSucceeds(
-        setDoc(doc(adminDb, 'public_settings/config'), {
+        setDoc(doc(adminDb, 'public_settings/general'), {
           allowForRegistering: false,
         }),
       );
+    });
+  });
+
+  describe('Read-only admin & soft-deleted admin', () => {
+    it('allows ADMIN_PAGE_ACCESS to read users but denies writing settings or mutating users', async () => {
+      await seedDoc('users/viewerAdmin', {
+        firstName: 'Viewer',
+        roles: ['ADMIN_PAGE_ACCESS'],
+        isDeleted: false,
+      });
+      await seedDoc('users/u2', {
+        firstName: 'Bob',
+        roles: [],
+        isDeleted: false,
+      });
+
+      const viewerDb = testEnv.authenticatedContext('viewerAdmin').firestore();
+      await assertSucceeds(getDoc(doc(viewerDb, 'users/u2')));
+      await assertFails(setDoc(doc(viewerDb, 'public_settings/general'), { allowForRegistering: false }));
+      await assertFails(updateDoc(doc(viewerDb, 'users/u2'), { firstName: 'Hacked' }));
+      await assertFails(deleteDoc(doc(viewerDb, 'users/u2')));
+    });
+
+    it('denies soft-deleted admin from admin operations', async () => {
+      await seedDoc('users/deletedAdmin', {
+        firstName: 'DeletedAdmin',
+        roles: ['ADMIN_CORE_SETTINGS'],
+        isDeleted: true,
+      });
+      await seedDoc('users/u2', {
+        firstName: 'Bob',
+        roles: [],
+        isDeleted: false,
+      });
+
+      const deletedAdminDb = testEnv.authenticatedContext('deletedAdmin').firestore();
+      await assertFails(getDoc(doc(deletedAdminDb, 'users/u2')));
+      await assertFails(setDoc(doc(deletedAdminDb, 'public_settings/general'), { allowForRegistering: false }));
     });
   });
 });

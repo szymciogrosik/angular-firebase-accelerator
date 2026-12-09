@@ -27,6 +27,11 @@ export class CookieConsentComponent implements OnInit {
   }
 
   accept(): void {
+    localStorage.setItem(CONSENT_KEY, 'all');
+    this.visible.set(false);
+  }
+
+  reject(): void {
     localStorage.setItem(CONSENT_KEY, 'essential');
     this.visible.set(false);
   }

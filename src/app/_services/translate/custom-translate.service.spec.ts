@@ -69,7 +69,8 @@ describe('CustomTranslateService', () => {
     expect(service.selectedLanguage()).toBe(LanguageEnum.POLISH);
   });
 
-  it('should throw error for unsupported language', () => {
-    expect(() => service.setLanguage('unsupported_lang')).toThrowError("Language 'unsupported_lang' is not supported");
+  it('should fall back to default language for unsupported language', () => {
+    service.setLanguage('unsupported_lang');
+    expect(service.selectedLanguage()).toBe('pl');
   });
 });

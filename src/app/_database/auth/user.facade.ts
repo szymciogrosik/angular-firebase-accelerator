@@ -1,6 +1,6 @@
 import {computed, inject, Injectable} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {firstValueFrom, of, switchMap} from 'rxjs';
+import {catchError, firstValueFrom, of, switchMap} from 'rxjs';
 import {UserDbService} from './user-db-service.service';
 import {CustomUser} from '../../_models/user/custom-user';
 import {AccessRole} from '../../_models/user/access-role';
@@ -20,7 +20,12 @@ export class UserFacade {
           user?.roles?.includes(AccessRole.ADMIN_CORE_SETTINGS) ||
           user?.roles?.includes(AccessRole.ADMIN_PAGE_ACCESS);
         if (isAdmin) {
-          return this.userDb.getAll();
+          return this.userDb.getAll().pipe(
+            catchError(err => {
+              console.error('Failed to load users', err);
+              return of([]);
+            })
+          );
         } else {
           return of([]);
         }

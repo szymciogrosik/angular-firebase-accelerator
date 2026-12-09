@@ -230,7 +230,7 @@
   "privacy.s4.item4": "<strong>Firebase Hosting</strong> - application hosting",
   "privacy.s4.p2": "Data transfer to the USA takes place on the basis of Standard Contractual Clauses (SCC) approved by the European Commission. Google's privacy policy is available at: <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener\">policies.google.com/privacy</a>, and Cloudinary's privacy policy is available at: <a href=\"https://cloudinary.com/privacy\" target=\"_blank\" rel=\"noopener\">cloudinary.com/privacy</a>",
   "privacy.s5.title": "5. Data Retention Period",
-  "privacy.s5.p1": "We retain your data for the duration of your account's existence. Upon account deletion, data is promptly removed from Firestore and Cloudinary. Firebase Authentication logs may be retained by Google for an additional period according to their retention policy.",
+  "privacy.s5.p1": "We retain your data for the duration of your account's existence. Upon account deletion, data is promptly removed from Firestore, while permanent deletion of uploaded images from Cloudinary servers is carried out upon email request sent to <a href=\"mailto:codefromheaven.dev@gmail.com\">codefromheaven.dev@gmail.com</a>. Firebase Authentication logs may be retained by Google for an additional period according to their retention policy.",
   "privacy.s6.title": "6. Your Rights",
   "privacy.s6.p1": "Under GDPR, you have the following rights regarding your personal data:",
   "privacy.s6.item1": "<strong>Access</strong> - right to know what personal data we hold about you",
@@ -267,6 +267,7 @@
   "terms.s5.item1": "The User represents and warrants that they hold full rights to any uploaded images and that publishing them does not infringe copyright, personal rights, or the likeness of third parties.",
   "terms.s5.item2": "By uploading an image, the User grants the Administrator a non-exclusive, royalty-free license to store, technically process (crop, compress, convert format), and display the image within the Service's functionality for as long as the feature is used.",
   "terms.s5.item3": "The Administrator reserves the right to immediately remove any image that violates applicable laws, good practices, or these Terms.",
+  "terms.s5.item4": "Removing a photo in profile settings or deleting an account removes the reference link from the Service. To permanently delete the image file from Cloudinary servers, please contact the Administrator by email at: <a href=\"mailto:codefromheaven.dev@gmail.com\">codefromheaven.dev@gmail.com</a>.",
   "terms.s6.title": "6. Administrator's Rights",
   "terms.s6.p1": "The Administrator reserves the right to:",
   "terms.s6.item1": "Block or delete accounts of users who violate these Terms",
@@ -327,6 +328,17 @@
       "generic": "Re-authentication failed. Please try again."
     }
   },
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "togglePasswordVisibility": "Show or hide password",
+    "toggleConfirmPasswordVisibility": "Show or hide confirm password"
+  },
+  "cookie.banner.ariaLabel": "Cookie consent",
+  "cookie.banner.reject": "Necessary only",
+  "login.forgotPassword.link": "Forgot password?",
+  "login.forgotPassword.enterEmail": "Enter your email address to receive a password reset link.",
+  "login.forgotPassword.sent": "If an account exists, a password reset link has been sent to your email.",
+  "login.forgotPassword.error": "Could not send password reset email. Please try again.",
   "auth": {
     "emailVerification": {
       "banner": "Please verify your email address to unlock all features.",

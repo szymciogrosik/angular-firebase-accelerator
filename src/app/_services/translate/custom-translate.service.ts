@@ -1,13 +1,12 @@
-import {Injectable, inject} from '@angular/core';
+import {DOCUMENT, registerLocaleData} from '@angular/common';
+import {Injectable, inject, signal} from '@angular/core';
 import {TranslateService, Translation} from '@ngx-translate/core';
 import {APP_CONFIG} from '../../app.config.token';
 import {DateAdapter} from '@angular/material/core';
-import {registerLocaleData} from '@angular/common';
 import localePl from '@angular/common/locales/pl';
 import localeEn from '@angular/common/locales/en';
 import {LanguageEnum} from './language-enum';
-import {BehaviorSubject, firstValueFrom} from 'rxjs';
-import {toSignal} from '@angular/core/rxjs-interop';
+import {firstValueFrom} from 'rxjs';
 import {Settings} from 'luxon';
 
 @Injectable({
@@ -16,30 +15,37 @@ import {Settings} from 'luxon';
 export class CustomTranslateService {
   private readonly appConfig = inject(APP_CONFIG);
   private readonly translateService = inject(TranslateService);
-  private readonly dateAdapter = inject(DateAdapter<any>);
+  private readonly dateAdapter = inject(DateAdapter<unknown>);
+  private readonly document = inject(DOCUMENT);
 
-  private readonly selectedLanguageSubject = new BehaviorSubject<string | null>(null);
-  public readonly selectedLanguage = toSignal(this.selectedLanguageSubject);
+  private readonly _selectedLanguage = signal<string | null>(null);
+  public readonly selectedLanguage = this._selectedLanguage.asReadonly();
 
   public setLanguage(language: string): void {
-    const localeData = this.findApplicationLocalLanguage(language);
-    this.translateService.use(language);
-    this.dateAdapter.setLocale(language);
-    Settings.defaultLocale = language;
+    const resolvedLanguage = this.isSupportedLanguage(language) ? language : this.appConfig.default_language;
+    const localeData = this.findApplicationLocalLanguage(resolvedLanguage);
+    this.translateService.use(resolvedLanguage);
+    this.dateAdapter.setLocale(resolvedLanguage);
+    Settings.defaultLocale = resolvedLanguage;
     registerLocaleData(localeData);
-    localStorage.setItem(this.appConfig.selected_language_key, language);
+    this.document.documentElement.lang = resolvedLanguage;
+    localStorage.setItem(this.appConfig.selected_language_key, resolvedLanguage);
 
-    this.selectedLanguageSubject.next(language);
+    this._selectedLanguage.set(resolvedLanguage);
   }
 
-  private findApplicationLocalLanguage(language: string): any {
+  private isSupportedLanguage(language: string): boolean {
+    return language === LanguageEnum.POLISH || language === LanguageEnum.ENGLISH;
+  }
+
+  private findApplicationLocalLanguage(language: string): unknown {
     switch (language) {
       case LanguageEnum.POLISH:
         return localePl;
       case LanguageEnum.ENGLISH:
         return localeEn;
       default:
-        throw new Error("Language '" + language + "' is not supported");
+        return localeEn;
     }
   }
 
@@ -50,5 +56,4 @@ export class CustomTranslateService {
   public getPromise(key: string): Promise<Translation> {
     return firstValueFrom(this.translateService.get(key));
   }
-
 }

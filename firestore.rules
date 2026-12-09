@@ -39,10 +39,19 @@ service cloud.firestore {
       return !exists(settingsPath) || get(settingsPath).data.allowForRegistering != false;
     }
 
+    // Validate optional profile fields (types, lengths, safe URLs)
+    function isValidUserProfileFields(data) {
+      return (!('firstName' in data) || (data.firstName is string && data.firstName.size() <= 100)) &&
+        (!('lastName' in data) || (data.lastName is string && data.lastName.size() <= 100)) &&
+        (!('bio' in data) || data.bio == null || (data.bio is string && data.bio.size() <= 500)) &&
+        (!('phoneNumber' in data) || data.phoneNumber == null || (data.phoneNumber is string && data.phoneNumber.size() <= 30)) &&
+        (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500 && data.photoUrl.matches('^https://res\\.cloudinary\\.com/.*')));
+    }
+
     // Public settings (allowForRegistering, themes, etc.)
     match /public_settings/{docId} {
-      // Anyone can read public settings (needed before login to check if registration is open)
-      allow read: if true;
+      // Anyone can fetch a known public settings document (prevents collection enumeration)
+      allow get: if true;
       // Only core settings admins can alter application-wide settings
       allow write: if isCoreAdmin();
     }
@@ -64,20 +73,37 @@ service cloud.firestore {
         (
           userId == request.auth.uid &&
           isRegistrationAllowed() &&
+          request.resource.data.keys().hasOnly([
+            'uid',
+            'email',
+            'firstName',
+            'lastName',
+            'roles',
+            'isDeleted',
+            'photoUrl',
+            'dateOfBirth',
+            'phoneNumber',
+            'bio',
+            'createdAt',
+            'updatedAt'
+          ]) &&
           request.resource.data.roles is list &&
           request.resource.data.roles.size() == 0 &&
           request.resource.data.isDeleted == false &&
-          (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid)
+          (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid) &&
+          (!('email' in request.resource.data) || !('email' in request.auth.token) || request.resource.data.email == request.auth.token.email) &&
+          isValidUserProfileFields(request.resource.data)
         ) ||
         isCoreAdmin()
       );
 
       // Update:
-      // - Users can update their own personal info, but CANNOT elevate roles, change isDeleted, uid, or email
+      // - Active users can update their own personal info, but CANNOT elevate roles, change isDeleted, uid, or email
       // - Core admins can update any user (including roles and status)
       allow update: if request.auth != null && (
         (
           userId == request.auth.uid &&
+          isActiveUser(resource) &&
           request.resource.data.roles == resource.data.roles &&
           request.resource.data.isDeleted == resource.data.isDeleted &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -88,16 +114,17 @@ service cloud.firestore {
             'phoneNumber',
             'bio',
             'updatedAt'
-          ])
+          ]) &&
+          isValidUserProfileFields(request.resource.data)
         ) ||
         isCoreAdmin()
       );
 
       // Delete:
-      // - Authenticated users can delete their own account record
+      // - Active authenticated users can delete their own account record
       // - Core admins can delete any user record
       allow delete: if request.auth != null && (
-        userId == request.auth.uid ||
+        (userId == request.auth.uid && isActiveUser(resource)) ||
         isCoreAdmin()
       );
     }

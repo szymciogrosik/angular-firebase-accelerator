@@ -132,6 +132,28 @@ export class LoginComponent {
     this.hidePassword.set(true);
   }
 
+  async onForgotPassword(): Promise<void> {
+    const emailControl = this.loginForm.controls['email'];
+    emailControl.markAsTouched();
+    if (emailControl.invalid) {
+      this.snackbarService.openLongSnackBar(this.translateService.get('login.forgotPassword.enterEmail'));
+      return;
+    }
+
+    const email = (emailControl.value as string)?.trim();
+    if (!email) {
+      this.snackbarService.openLongSnackBar(this.translateService.get('login.forgotPassword.enterEmail'));
+      return;
+    }
+
+    try {
+      await this.authService.sendPasswordResetLink(email);
+      this.snackbarService.openLongSnackBar(this.translateService.get('login.forgotPassword.sent'));
+    } catch {
+      this.snackbarService.openLongSnackBar(this.translateService.get('login.forgotPassword.error'));
+    }
+  }
+
   onSubmitLogin(): void {
     this.submitted.set(true);
     if (this.loginForm.invalid) return;

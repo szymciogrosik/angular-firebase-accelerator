@@ -42,9 +42,14 @@ export class ThemeService {
 
         if (allow) {
           const savedTheme = localStorage.getItem(this.THEME_KEY);
-          const isDark = savedTheme !== null
-            ? JSON.parse(savedTheme)
-            : (window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false);
+          let isDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+          if (savedTheme !== null) {
+            try {
+              isDark = Boolean(JSON.parse(savedTheme));
+            } catch {
+              localStorage.removeItem(this.THEME_KEY);
+            }
+          }
           this.isDarkTheme.next(isDark);
           this.applyTheme(isDark);
         } else {

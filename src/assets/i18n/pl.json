@@ -230,7 +230,7 @@
   "privacy.s4.item4": "<strong>Firebase Hosting</strong> - hosting aplikacji",
   "privacy.s4.p2": "Przekazywanie danych do USA odbywa się na podstawie Standardowych Klauzul Umownych (SCC) zatwierdzonych przez Komisję Europejską. Polityka prywatności Google jest dostępna pod adresem: <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener\">policies.google.com/privacy</a>, a polityka prywatności Cloudinary pod adresem: <a href=\"https://cloudinary.com/privacy\" target=\"_blank\" rel=\"noopener\">cloudinary.com/privacy</a>",
   "privacy.s5.title": "5. Okres przechowywania danych",
-  "privacy.s5.p1": "Dane przechowujemy przez czas istnienia Twojego konta. Po usunięciu konta dane są niezwłocznie usuwane z Firestore oraz Cloudinary. Logi Firebase Authentication mogą być przechowywane przez Google przez dodatkowy okres zgodnie z ich polityką.",
+  "privacy.s5.p1": "Dane przechowujemy przez czas istnienia Twojego konta. Po usunięciu konta dane są niezwłocznie usuwane z Firestore, a trwałe usunięcie przesłanych zdjęć z serwerów Cloudinary realizowane jest na żądanie przesłane drogą mailową na adres <a href=\"mailto:codefromheaven.dev@gmail.com\">codefromheaven.dev@gmail.com</a>. Logi Firebase Authentication mogą być przechowywane przez Google przez dodatkowy okres zgodnie z ich polityką.",
   "privacy.s6.title": "6. Twoje prawa",
   "privacy.s6.p1": "Przysługują Ci następujące prawa:",
   "privacy.s6.item1": "<strong>Dostęp do danych</strong> - możesz zażądać informacji o swoich przetwarzanych danych",
@@ -267,6 +267,7 @@
   "terms.s5.item1": "Użytkownik oświadcza, że posiada pełne prawa do przesyłanych zdjęć oraz że ich publikacja nie narusza praw autorskich, dóbr osobistych ani wizerunku osób trzecich.",
   "terms.s5.item2": "Przesyłając zdjęcie, Użytkownik udziela Administratorowi niewyłącznej, nieodpłatnej licencji na jego przechowywanie, techniczną obróbkę (przycinanie, kompresję, konwersję formatu) oraz wyświetlanie w ramach funkcjonalności Serwisu przez okres korzystania z tej funkcji.",
   "terms.s5.item3": "Administrator zastrzega sobie prawo do natychmiastowego usunięcia zdjęcia naruszającego prawo, dobre obyczaje lub niniejszy Regulamin.",
+  "terms.s5.item4": "Usunięcie zdjęcia w ustawieniach profilu lub usunięcie konta usuwa odnośnik do zdjęcia z Serwisu. Aby trwale usunąć plik zdjęcia z serwerów Cloudinary, należy skontaktować się z Administratorem drogą mailową pod adresem: <a href=\"mailto:codefromheaven.dev@gmail.com\">codefromheaven.dev@gmail.com</a>.",
   "terms.s6.title": "6. Prawa Administratora",
   "terms.s6.p1": "Administrator zastrzega sobie prawo do:",
   "terms.s6.item1": "Zablokowania lub usunięcia konta Użytkownika naruszającego Regulamin",
@@ -327,6 +328,17 @@
       "generic": "Ponowne uwierzytelnienie nie powiodło się. Spróbuj ponownie."
     }
   },
+  "a11y": {
+    "skipToContent": "Przejdź do głównej treści",
+    "togglePasswordVisibility": "Pokaż lub ukryj hasło",
+    "toggleConfirmPasswordVisibility": "Pokaż lub ukryj potwierdzenie hasła"
+  },
+  "cookie.banner.ariaLabel": "Zgoda na pliki cookies",
+  "cookie.banner.reject": "Tylko niezbędne",
+  "login.forgotPassword.link": "Nie pamiętasz hasła?",
+  "login.forgotPassword.enterEmail": "Wpisz swój adres e-mail, aby otrzymać link do resetu hasła.",
+  "login.forgotPassword.sent": "Jeśli konto istnieje, wysłaliśmy link do zresetowania hasła na podany adres e-mail.",
+  "login.forgotPassword.error": "Nie udało się wysłać linku do resetu hasła. Spróbuj ponownie.",
   "auth": {
     "emailVerification": {
       "banner": "Zweryfikuj swój adres e-mail, aby odblokować wszystkie funkcje.",

@@ -2,7 +2,7 @@ import {enableProdMode, ErrorHandler, provideZonelessChangeDetection} from '@ang
 import {bootstrapApplication} from '@angular/platform-browser';
 import {provideHttpClient, withInterceptors} from '@angular/common/http';
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
-import {provideRouter, TitleStrategy, withInMemoryScrolling} from '@angular/router';
+import {provideRouter, TitleStrategy, withComponentInputBinding, withInMemoryScrolling} from '@angular/router';
 import {initializeApp, provideFirebaseApp} from '@angular/fire/app';
 import {connectAuthEmulator, getAuth, provideAuth} from '@angular/fire/auth';
 import {
@@ -23,7 +23,6 @@ import {provideTranslateHttpLoader} from "@ngx-translate/http-loader";
 import {AssetsService} from "./app/_services/util/assets.service";
 import {provideLuxonDateAdapter} from '@angular/material-luxon-adapter';
 import {MatPaginatorIntl} from '@angular/material/paginator';
-import {MAT_DIALOG_DEFAULT_OPTIONS} from '@angular/material/dialog';
 import {CustomPaginatorIntl} from './app/_services/util/custom-paginator-intl.service';
 import {APP_CONFIG} from './app/app.config.token';
 import {GlobalErrorHandler} from './app/_services/error/global-error-handler';
@@ -54,7 +53,8 @@ const envConfig = environment as typeof environment & {
   appCheckSiteKey?: string;
 };
 
-const hasCookieConsent = typeof window !== 'undefined' && !!localStorage.getItem('cookie_consent');
+const cookieConsentValue = typeof window !== 'undefined' ? localStorage.getItem('cookie_consent') : null;
+const hasCookieConsent = cookieConsentValue === 'all' || (cookieConsentValue !== null && cookieConsentValue !== 'essential');
 
 const optionalProviders = [
   ...(envConfig.appCheckSiteKey
@@ -87,6 +87,7 @@ bootstrapApplication(AppComponent, {
     }),
     provideRouter(
       appRoutes,
+      withComponentInputBinding(),
       withInMemoryScrolling({
         scrollPositionRestoration: 'top',
         anchorScrolling: 'enabled'
@@ -116,7 +117,6 @@ bootstrapApplication(AppComponent, {
     }),
     ...optionalProviders,
     {provide: MatPaginatorIntl, useClass: CustomPaginatorIntl},
-    {provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: {restoreFocus: false}},
   ]
 }).catch(error => {
   console.error("Init failed: " + error);

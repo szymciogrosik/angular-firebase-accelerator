@@ -13,12 +13,12 @@
   <mat-dialog-actions>
     <div class="app-popup-full-width-actions">
       <button type="button" mat-raised-button color="warn" class="app-action-button" (click)="onCancel()"
-              [disabled]="isSaving">
+              [disabled]="isSaving()">
         {{ 'dialog.cancel' | translate }}
       </button>
       <button type="submit" mat-raised-button color="primary" class="app-action-button" (click)="onSave()"
-              [disabled]="isSaving || !croppedImageBlob">
-        @if (isSaving) {
+              [disabled]="isSaving() || !croppedImageBlob()">
+        @if (isSaving()) {
           <app-skeleton width="60px" height="14px" borderRadius="10px" style="margin: 0 auto;"></app-skeleton>
         } @else {
           {{ 'dialog.save' | translate }}

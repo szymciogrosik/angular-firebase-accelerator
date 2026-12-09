@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, inject, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, signal, viewChild} from '@angular/core';
 import {firstValueFrom} from 'rxjs';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatButtonModule} from '@angular/material/button';
@@ -50,7 +50,8 @@ export class ProfileDetailsComponent {
   private readonly storageService = inject(StorageService);
 
   readonly user = this.authService.currentUser;
-  readonly isLoading = this.authService.isLoading;
+  private readonly isSaving = signal(false);
+  readonly isLoading = computed(() => this.authService.isLoading() || this.isSaving());
   readonly allowForProfilePictureChange = this.facade.allowForProfilePictureChange;
 
   openChangePasswordDialog(): void {
@@ -105,7 +106,7 @@ export class ProfileDetailsComponent {
     if (!confirmed) return;
 
     try {
-      this.isLoading.set(true);
+      this.isSaving.set(true);
       await this.userDbService.update(currentUser.id, {photoUrl: null});
       this.authService.updateLocalUser({photoUrl: null});
       this.snackbarService.openSnackBar(this.translateService.get('profile.photo.removeSuccess'));
@@ -113,7 +114,7 @@ export class ProfileDetailsComponent {
       console.error('Failed to remove profile picture', error);
       this.snackbarService.openLongSnackBar(this.translateService.get('profile.photo.removeError'));
     } finally {
-      this.isLoading.set(false);
+      this.isSaving.set(false);
     }
   }
 
@@ -129,7 +130,7 @@ export class ProfileDetailsComponent {
     if (!currentUser) return;
 
     try {
-      this.isLoading.set(true);
+      this.isSaving.set(true);
       await this.userDbService.update(currentUser.id, {
         firstName: payload.firstName,
         lastName: payload.lastName
@@ -145,7 +146,7 @@ export class ProfileDetailsComponent {
       console.error('Failed to update user', error);
       this.snackbarService.openLongSnackBar(this.translateService.get('profile.error.update'));
     } finally {
-      this.isLoading.set(false);
+      this.isSaving.set(false);
     }
   }
 
@@ -167,10 +168,10 @@ export class ProfileDetailsComponent {
     if (!confirmed) return;
 
     try {
-      this.isLoading.set(true);
+      this.isSaving.set(true);
       let result = await this.authService.deleteCurrentUserAccount();
       if (result === 'requires-recent-login') {
-        this.isLoading.set(false);
+        this.isSaving.set(false);
         const reauthRef = this.dialog.open(ReauthenticateDialogComponent, {
           width: '450px'
         });
@@ -178,7 +179,7 @@ export class ProfileDetailsComponent {
         if (!reauthenticated) {
           return;
         }
-        this.isLoading.set(true);
+        this.isSaving.set(true);
         result = await this.authService.deleteCurrentUserAccount();
       }
 
@@ -190,7 +191,7 @@ export class ProfileDetailsComponent {
         this.snackbarService.openLongSnackBar(this.translateService.get('profile.deleteAccount.error'));
       }
     } finally {
-      this.isLoading.set(false);
+      this.isSaving.set(false);
     }
   }
 }
