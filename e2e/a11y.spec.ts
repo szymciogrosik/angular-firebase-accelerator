@@ -13,7 +13,7 @@ async function setTheme(page: Page, dark: boolean): Promise<void> {
 
 async function expectNoA11yViolations(page: Page, contextLabel: string): Promise<void> {
   await dismissCookieBannerIfVisible(page);
-  await page.waitForLoadState('networkidle').catch(() => undefined);
+  await page.waitForLoadState('load');
 
   const results = await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze();
 
@@ -35,8 +35,8 @@ const PUBLIC_ROUTES = [
   {name: 'Login', path: '/login'},
   {name: 'Status', path: '/status'},
   {name: 'Privacy Policy', path: '/privacy-policy'},
-  {name: 'Terms of Service', path: '/terms'},
-  {name: 'Cookie Policy', path: '/cookies'},
+  {name: 'Terms of Service', path: '/terms-of-service'},
+  {name: 'Cookie Policy', path: '/cookie-policy'},
   {name: 'Access Denied', path: '/access-denied'},
   {name: 'Not Found (404)', path: '/route-that-does-not-exist-a11y'}
 ];
@@ -86,11 +86,11 @@ test.describe('Accessibility (WCAG AA) - Authenticated & Admin routes', () => {
       await loginWithEmail(page, SEEDED_ADMIN.email, SEEDED_ADMIN.password);
       await expect(page).not.toHaveURL(/\/login/, {timeout: 15000});
 
-      await page.goto('/admin/settings/global/users');
+      await page.goto('/admin-panel/settings/global/users');
       await expect(page.locator('app-users')).toBeVisible({timeout: 15000});
       await expectNoA11yViolations(page, `Admin Users [${theme.label}]`);
 
-      await page.goto('/admin/settings/global/public');
+      await page.goto('/admin-panel/settings/global/public');
       await expect(page.locator('app-public-settings')).toBeVisible({timeout: 15000});
       await expectNoA11yViolations(page, `Admin Public Settings [${theme.label}]`);
     });

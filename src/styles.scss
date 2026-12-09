@@ -957,6 +957,18 @@ input[type='password']::-ms-clear {
   max-height: calc(100dvh - var(--keyboard-inset, 0px) - 24px) !important;
 }
 
+/* Legal page [innerHTML] links (ViewEncapsulation does not style innerHTML anchors) */
+.legal-content a {
+  color: var(--app-accent-color);
+  text-decoration: none;
+  font-weight: 600;
+  word-break: break-word;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 /* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   html {
