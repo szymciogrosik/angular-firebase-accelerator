@@ -16,7 +16,7 @@
   margin: 0 !important; // override global mat-card margin to prevent overflow
   overflow: hidden;
   border-radius: 24px !important;
-  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: var(--app-shadow-elevated) !important;
 }
 
 /* --- LEFT SIDE: FORM --- */
@@ -70,20 +70,18 @@
   letter-spacing: 0.2px;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.08),
-    0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--app-shadow-control);
 
   &:hover {
     background-color: var(--google-btn-hover);
     border-color: var(--app-primary-color);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--app-shadow-subtle);
     transform: translateY(-1px);
   }
 
   &:active {
     transform: translateY(0);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--app-shadow-control);
   }
 
   .google-icon {
@@ -181,7 +179,7 @@
   display: none; // hidden on mobile
   position: relative;
   background-color: var(--app-brand-icon-bg);
-  background-image: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.06) 0%, transparent 65%);
+  background-image: var(--app-hero-radial-highlight);
   overflow: hidden;
   align-items: center;
   justify-content: center;
@@ -228,7 +226,7 @@
       width: 40px;
       height: 2px;
       border-radius: 2px;
-      background-color: rgba(255, 255, 255, 0.28);
+      background-color: var(--app-on-dark-divider);
       margin: 20px 0;
     }
 

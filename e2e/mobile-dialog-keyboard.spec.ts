@@ -16,6 +16,7 @@ test.describe('Mobile Dialog Virtual Keyboard Avoidance', () => {
     const email = uniqueEmail('e2e-mobile-kbd');
     const password = 'MobilePass123!';
 
+    await page.addInitScript(() => localStorage.setItem('cookie_consent', 'essential'));
     await page.goto('/login');
     const registerTab = page.locator('.auth-mode-option[role="tab"]').nth(1);
     await expect(registerTab).toBeVisible({timeout: 10000});

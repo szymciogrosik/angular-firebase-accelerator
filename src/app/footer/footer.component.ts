@@ -5,14 +5,8 @@ import {MatToolbarModule} from '@angular/material/toolbar';
 import {RouterModule} from '@angular/router';
 import {TranslatePipe} from '@ngx-translate/core';
 import {RedirectionEnum} from '../../utils/redirection.enum';
-import {environment} from '../../environments/environment';
+import {APP_CONFIG, SocialLinksConfig} from '../app.config.token';
 import {AnalyticsConsentService} from '../_services/util/analytics-consent.service';
-
-export interface SocialLinksConfig {
-  instagram?: string;
-  facebook?: string;
-  github?: string;
-}
 
 @Component({
   selector: 'app-footer',
@@ -25,13 +19,9 @@ export interface SocialLinksConfig {
 export class FooterComponent {
   protected readonly rp = RedirectionEnum;
   private readonly analyticsConsentService = inject(AnalyticsConsentService);
+  private readonly appConfig = inject(APP_CONFIG, {optional: true});
 
-  protected readonly socialLinks: SocialLinksConfig = (environment as {socialLinks?: SocialLinksConfig})
-    .socialLinks ?? {
-    instagram: 'https://www.instagram.com/szymciogrosik/',
-    facebook: 'https://www.facebook.com/szymciogrosik',
-    github: 'https://github.com/szymciogrosik'
-  };
+  protected readonly socialLinks: SocialLinksConfig = this.appConfig?.socialLinks ?? {};
 
   protected openCookieSettings(): void {
     this.analyticsConsentService.openPreferences();

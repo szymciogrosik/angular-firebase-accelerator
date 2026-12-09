@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, effect, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked} from '@angular/core';
 import {AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {CustomTranslateService} from '../_services/translate/custom-translate.service';
 import {SnackbarService} from '../_services/util/snackbar.service';
@@ -26,8 +26,8 @@ import {SkeletonComponent} from '../_shared-components/skeleton/skeleton.compone
 import {BrandIconComponent} from '../_shared-components/brand-icon/brand-icon.component';
 import {RedirectionEnum} from '../../utils/redirection.enum';
 import {AccessRole} from '../_models/user/access-role';
-import {firstValueFrom} from 'rxjs';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {firstValueFrom, scan} from 'rxjs';
+import {toSignal} from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-login',
@@ -52,16 +52,6 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginComponent {
-  loginForm!: FormGroup;
-  registerForm!: FormGroup;
-  readonly loading = signal(false);
-  readonly submitted = signal(false);
-  readonly hidePassword = signal(true);
-  readonly hideConfirmPassword = signal(true);
-  readonly isRegistrationMode = signal(false);
-  readonly passwordStrength = signal<'none' | 'weak' | 'medium' | 'strong'>('none');
-  returnUrl = '';
-
   private readonly formBuilder = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -71,6 +61,36 @@ export class LoginComponent {
   private readonly dialog = inject(MatDialog);
   private readonly publicSettingsFacade = inject(PublicSettingsFacade);
 
+  loginForm: FormGroup = this.formBuilder.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]]
+  });
+  registerForm: FormGroup = this.formBuilder.group({
+    firstName: ['', [Validators.required]],
+    lastName: ['', [Validators.required]],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6), CustomValidators.passwordValidator]],
+    confirmPassword: ['', [Validators.required]],
+    acceptTerms: [false, [Validators.requiredTrue]]
+  });
+  readonly loading = signal(false);
+  readonly submitted = signal(false);
+  readonly hidePassword = signal(true);
+  readonly hideConfirmPassword = signal(true);
+  readonly isRegistrationMode = signal(false);
+  private readonly registerPassword = toSignal(this.registerForm.controls['password'].valueChanges, {
+    initialValue: ''
+  });
+  private readonly registerConfirmPassword = toSignal(this.registerForm.controls['confirmPassword'].valueChanges, {
+    initialValue: ''
+  });
+  private readonly authErrorLogoutCount = toSignal(
+    this.authService.getAuthErrorLogout().pipe(scan(acc => acc + 1, 0)),
+    {initialValue: 0}
+  );
+  readonly passwordStrength = computed(() => this.calculatePasswordStrength(this.registerPassword() || ''));
+  returnUrl = '';
+
   readonly checkingIfUserIsAlreadyLoggedIn = this.authService.isLoading;
   readonly allowForRegistering = computed(
     () => !this.publicSettingsFacade.maintenanceMode() && this.publicSettingsFacade.allowForRegistering()
@@ -78,8 +98,6 @@ export class LoginComponent {
   readonly fetchingSettings = computed(() => this.publicSettingsFacade.settings() === undefined);
 
   constructor() {
-    this.createForms();
-
     effect(() => {
       const user = this.authService.currentUser();
       if (user) {
@@ -92,13 +110,20 @@ export class LoginComponent {
       }
     });
 
-    this.authService
-      .getAuthErrorLogout()
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        this.loading.set(false);
-        this.loginForm.enable();
-      });
+    effect(() => {
+      if (this.authErrorLogoutCount() > 0) {
+        untracked(() => {
+          this.loading.set(false);
+          this.loginForm.enable();
+        });
+      }
+    });
+
+    effect(() => {
+      this.registerPassword();
+      this.registerConfirmPassword();
+      untracked(() => this.validateConfirmPasswordMatch());
+    });
 
     const rawReturnUrl = this.route.snapshot.queryParams['returnUrl'];
     this.returnUrl =
@@ -112,31 +137,6 @@ export class LoginComponent {
 
   readonly termsRoute = '/' + RedirectionEnum.TERMS;
   readonly privacyRoute = '/' + RedirectionEnum.PRIVACY_POLICY;
-
-  private createForms(): void {
-    this.loginForm = this.formBuilder.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]]
-    });
-
-    this.registerForm = this.formBuilder.group({
-      firstName: ['', [Validators.required]],
-      lastName: ['', [Validators.required]],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6), CustomValidators.passwordValidator]],
-      confirmPassword: ['', [Validators.required]],
-      acceptTerms: [false, [Validators.requiredTrue]]
-    });
-
-    this.registerForm.controls['password'].valueChanges.pipe(takeUntilDestroyed()).subscribe((value: string) => {
-      this.passwordStrength.set(this.calculatePasswordStrength(value || ''));
-      this.validateConfirmPasswordMatch();
-    });
-
-    this.registerForm.controls['confirmPassword'].valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.validateConfirmPasswordMatch();
-    });
-  }
 
   private calculatePasswordStrength(password: string): 'none' | 'weak' | 'medium' | 'strong' {
     if (!password) {

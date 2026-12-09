@@ -7,14 +7,26 @@ import {
   doc,
   docData,
   Firestore,
+  getDocs,
+  limit,
+  orderBy,
   query,
+  QueryConstraint,
+  QueryDocumentSnapshot,
   setDoc,
+  startAfter,
   updateDoc,
   where
 } from '@angular/fire/firestore';
 import {CustomUser} from '../../_models/user/custom-user';
 import {Observable} from 'rxjs';
 import {userConverter} from './user.converter';
+
+export interface UsersPage {
+  readonly items: ReadonlyArray<CustomUser>;
+  readonly lastCursor: QueryDocumentSnapshot<CustomUser> | null;
+  readonly hasMore: boolean;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -39,10 +51,30 @@ export class UserDbService {
     });
   }
 
-  public getAll(): Observable<CustomUser[]> {
+  public getAll(maxLimit = 200): Observable<CustomUser[]> {
     return runInInjectionContext(this.injector, () => {
       const usersRef = collection(this.firestore, this.dbPathBase).withConverter(userConverter);
-      return collectionData(usersRef);
+      const q = query(usersRef, orderBy('email'), limit(maxLimit));
+      return collectionData(q);
+    });
+  }
+
+  public async getPage(pageSize = 25, cursor?: QueryDocumentSnapshot<CustomUser> | null): Promise<UsersPage> {
+    return runInInjectionContext(this.injector, async () => {
+      const usersRef = collection(this.firestore, this.dbPathBase).withConverter(userConverter);
+      const constraints: QueryConstraint[] = [orderBy('email'), limit(pageSize + 1)];
+      if (cursor) {
+        constraints.splice(1, 0, startAfter(cursor));
+      }
+      const snapshot = await getDocs(query(usersRef, ...constraints));
+      const docs = snapshot.docs;
+      const hasMore = docs.length > pageSize;
+      const pageDocs = hasMore ? docs.slice(0, pageSize) : docs;
+      return {
+        items: pageDocs.map(d => d.data()),
+        lastCursor: pageDocs.length > 0 ? pageDocs[pageDocs.length - 1] : null,
+        hasMore
+      };
     });
   }
 

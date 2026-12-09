@@ -1,5 +1,6 @@
-import {computed, inject, Injectable} from '@angular/core';
+import {computed, inject, Injectable, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
+import {QueryDocumentSnapshot} from '@angular/fire/firestore';
 import {catchError, firstValueFrom, of, switchMap} from 'rxjs';
 import {UserDbService} from './user-db-service.service';
 import {CustomUser} from '../../_models/user/custom-user';
@@ -49,6 +50,29 @@ export class UserFacade {
     if (!users) return undefined;
     return users.filter(u => u.isDeleted).sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? ''));
   });
+
+  private readonly paginatedUsers = signal<ReadonlyArray<CustomUser>>([]);
+  private lastCursor: QueryDocumentSnapshot<CustomUser> | null = null;
+  public readonly hasMoreUsers = signal<boolean>(false);
+  public readonly loadingMoreUsers = signal<boolean>(false);
+
+  public async loadUsersPage(pageSize = 25, reset = false): Promise<ReadonlyArray<CustomUser>> {
+    if (this.loadingMoreUsers()) {
+      return this.paginatedUsers();
+    }
+    this.loadingMoreUsers.set(true);
+    try {
+      const cursor = reset ? null : this.lastCursor;
+      const page = await this.userDb.getPage(pageSize, cursor);
+      this.lastCursor = page.lastCursor;
+      this.hasMoreUsers.set(page.hasMore);
+      const next = reset ? page.items : [...this.paginatedUsers(), ...page.items];
+      this.paginatedUsers.set(next);
+      return next;
+    } finally {
+      this.loadingMoreUsers.set(false);
+    }
+  }
 
   public async getUserByEmailAsync(email: string): Promise<CustomUser[]> {
     return firstValueFrom(this.userDb.getUserByEmail(email));

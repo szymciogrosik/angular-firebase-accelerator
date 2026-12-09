@@ -3,13 +3,13 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
-  OnInit,
   signal,
   viewChild
 } from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {CustomTranslateService} from './_services/translate/custom-translate.service';
 import {FooterComponent} from './footer/footer.component';
 import {NavbarComponent} from './navbar/navbar.component';
@@ -17,9 +17,10 @@ import {Router, RouterModule, NavigationEnd} from '@angular/router';
 import {APP_CONFIG} from './app.config.token';
 import {MatDatepickerIntl} from '@angular/material/datepicker';
 import {CustomDatepickerIntl} from './_services/util/custom-datepicker-intl.service';
-import {filter} from 'rxjs/operators';
+import {filter, map} from 'rxjs/operators';
 import {CookieConsentComponent} from './_shared-components/cookie-consent/cookie-consent.component';
 import {PwaService} from './_services/util/pwa.service';
+import {PwaUpdateService} from './_services/util/pwa-update.service';
 import {MobileKeyboardService} from './_services/util/mobile-keyboard.service';
 import {OfflineBannerComponent} from './_shared-components/offline-banner/offline-banner.component';
 import {MaintenanceComponent} from './maintenance/maintenance.component';
@@ -51,11 +52,12 @@ import {MatIconModule} from '@angular/material/icon';
   providers: [{provide: MatDatepickerIntl, useClass: CustomDatepickerIntl}],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
   private readonly translateService = inject(CustomTranslateService);
   private readonly appConfig = inject(APP_CONFIG);
   private readonly router = inject(Router);
   private readonly pwaService = inject(PwaService);
+  private readonly pwaUpdateService = inject(PwaUpdateService);
   private readonly _mobileKeyboardService = inject(MobileKeyboardService);
   private readonly publicSettings = inject(PublicSettingsFacade);
   private readonly authService = inject(AuthService);
@@ -64,7 +66,13 @@ export class AppComponent implements OnInit {
 
   readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
 
-  private readonly currentUrl = signal<string>(this.router.url);
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(event => event.urlAfterRedirects)
+    ),
+    {initialValue: this.router.url}
+  );
   public readonly resendingVerification = signal<boolean>(false);
   public readonly checkingVerification = signal<boolean>(false);
   private resendTimeoutId: ReturnType<typeof setTimeout> | null = null;
@@ -104,27 +112,22 @@ export class AppComponent implements OnInit {
   constructor() {
     const savedLang = localStorage.getItem(this.appConfig.selected_language_key) || this.appConfig.default_language;
     this.translateService.setLanguage(savedLang);
+    this.pwaUpdateService.init();
+
+    effect(() => {
+      this.currentUrl();
+      const container = this.scrollContainer();
+      if (container?.nativeElement) {
+        container.nativeElement.scrollTop = 0;
+      }
+    });
+
     this.destroyRef.onDestroy(() => {
       if (this.resendTimeoutId) {
         clearTimeout(this.resendTimeoutId);
         this.resendTimeoutId = null;
       }
     });
-  }
-
-  ngOnInit() {
-    this.router.events
-      .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(event => {
-        this.currentUrl.set(event.urlAfterRedirects);
-        const container = this.scrollContainer();
-        if (container?.nativeElement) {
-          container.nativeElement.scrollTop = 0;
-        }
-      });
   }
 
   public async resendVerificationEmail(): Promise<void> {
@@ -134,9 +137,9 @@ export class AppComponent implements OnInit {
     this.resendingVerification.set(true);
     try {
       await this.authService.resendVerificationEmail();
-      this.snackbarService.openSnackBar(this.translateService.get('auth.emailVerification.sent'));
+      this.snackbarService.success(this.translateService.get('auth.emailVerification.sent'));
     } catch {
-      this.snackbarService.openLongSnackBar(this.translateService.get('auth.emailVerification.error'));
+      this.snackbarService.error(this.translateService.get('auth.emailVerification.error'));
     } finally {
       if (this.resendTimeoutId) {
         clearTimeout(this.resendTimeoutId);

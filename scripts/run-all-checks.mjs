@@ -6,6 +6,7 @@ const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const steps = [
   { name: 'ESLint', args: ['run', 'lint'] },
   { name: 'Prettier Format Check', args: ['run', 'format:check'] },
+  { name: 'i18n Parity & Copy Check', args: ['run', 'check:i18n'] },
   { name: 'Unit Tests & Coverage (Vitest)', args: ['run', 'test:ci'] },
   { name: 'Angular Build', args: ['run', 'build'] },
 ];

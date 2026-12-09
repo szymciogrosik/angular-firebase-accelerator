@@ -48,7 +48,7 @@ test.describe('Profile Flows', () => {
     await saveBtn.click();
 
     const snackbar = page.locator('mat-snack-bar-container, simple-snack-bar, .mat-mdc-snack-bar-label').first();
-    await expect(snackbar).toBeVisible({timeout: 10000});
+    await expect(snackbar).toContainText(/Profil zaaktualizowany|Profile updated/i, {timeout: 10000});
     await expect(page.locator('app-profile-details app-skeleton')).toHaveCount(0, {timeout: 10000});
 
     await page.reload();

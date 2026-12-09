@@ -1,4 +1,5 @@
-import {enableProdMode, ErrorHandler, provideZonelessChangeDetection} from '@angular/core';
+import {enableProdMode, ErrorHandler, isDevMode, provideZonelessChangeDetection} from '@angular/core';
+import {provideServiceWorker} from '@angular/service-worker';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {provideHttpClient, withInterceptors} from '@angular/common/http';
 import {provideRouter, TitleStrategy, withComponentInputBinding, withInMemoryScrolling} from '@angular/router';
@@ -119,6 +120,10 @@ bootstrapApplication(AppComponent, {
       return firestore;
     }),
     ...optionalProviders,
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000'
+    }),
     {provide: MatPaginatorIntl, useClass: CustomPaginatorIntl}
   ]
 }).catch(error => {

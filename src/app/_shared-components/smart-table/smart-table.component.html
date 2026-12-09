@@ -24,7 +24,7 @@
     }
   </div>
 
-  <div class="enable-vertical-scrolling mat-elevation-z8 smart-table-border-wrapper">
+  <div class="enable-vertical-scrolling smart-table-border-wrapper">
     <table mat-table [dataSource]="dataSource" matSort style="width: 100%">
       @for (col of columns(); track col.key) {
         <ng-container [matColumnDef]="col.key">

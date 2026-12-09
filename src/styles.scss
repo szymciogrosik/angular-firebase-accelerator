@@ -95,6 +95,7 @@ $dark-theme: mat.m2-define-dark-theme(
 // --- GLOBAL BASE ---
 :root {
   --app-primary-color: #{$app-primary-color};
+  --app-on-primary-color: #{$app-on-primary-color};
   --app-brand-icon-bg: #{$app-primary-color};
   --app-brand-icon-fg: #{$app-on-primary-color};
   --app-accent-color: #{$app-accent-color};
@@ -106,6 +107,22 @@ $dark-theme: mat.m2-define-dark-theme(
   --mobile-card-border: #{$app-mobile-border-color};
   --app-accent-selected-bg: rgba(15, 118, 110, 0.09);
   --app-accent-selected-border: var(--app-accent-color);
+  --app-backdrop-color: rgba(0, 0, 0, 0.45);
+  --app-avatar-placeholder-bg: #e0e0e0;
+  --app-avatar-placeholder-fg: #525252;
+  --app-subtle-surface-tint: rgba(15, 23, 42, 0.05);
+  --app-overlay-btn-bg: rgba(255, 255, 255, 0.8);
+  --app-overlay-btn-hover-bg: rgba(255, 255, 255, 0.95);
+  --app-shadow-navbar:
+    0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px rgba(0, 0, 0, 0.14), 0 1px 18px rgba(0, 0, 0, 0.12);
+  --app-shadow-footer:
+    0 -3px 5px -1px rgba(0, 0, 0, 0.2), 0 -6px 10px rgba(0, 0, 0, 0.14), 0 -1px 18px rgba(0, 0, 0, 0.12);
+  --app-shadow-sheet: 0 -12px 40px rgba(0, 0, 0, 0.22);
+  --app-shadow-elevated: 0 16px 36px -8px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --app-shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.12);
+  --app-shadow-control: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --app-hero-radial-highlight: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.06) 0%, transparent 65%);
+  --app-on-dark-divider: rgba(255, 255, 255, 0.28);
   --google-btn-bg: #{$app-surface-color};
   --google-btn-text: #1f2937;
   --google-btn-hover: #f8fafd;
@@ -638,6 +655,16 @@ mat-error {
   --mobile-card-border: #{$dark-mobile-border};
   --app-accent-selected-bg: rgba(77, 182, 172, 0.14);
   --app-accent-selected-border: #{$dark-mobile-border};
+  --app-backdrop-color: rgba(0, 0, 0, 0.65);
+  --app-avatar-placeholder-bg: #{$dark-surface};
+  --app-avatar-placeholder-fg: #{$dark-text-primary};
+  --app-subtle-surface-tint: rgba(255, 255, 255, 0.08);
+  --app-overlay-btn-bg: rgba(17, 24, 39, 0.8);
+  --app-overlay-btn-hover-bg: rgba(17, 24, 39, 0.95);
+  --app-shadow-sheet: 0 -12px 40px rgba(0, 0, 0, 0.5);
+  --app-shadow-elevated: 0 16px 36px -8px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --app-shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --app-shadow-control: 0 1px 3px rgba(0, 0, 0, 0.35);
   --google-btn-bg: #2a3b3b;
   --google-btn-text: #{$dark-text-primary};
   --google-btn-hover: #344848;

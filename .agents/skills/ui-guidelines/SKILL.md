@@ -69,7 +69,7 @@ The exact colors are defined and can be changed by the developer in `styles.scss
     5. **NO Extra Halo / Outer Ring Shadows:** NEVER add `box-shadow: 0 0 0 1px var(--app-accent-color)` or drop-shadow halos on selected items — that visually doubles the border thickness and makes controls look clunky and heavy. Keep selection crisp, flat, and consistent across the entire app.
 
 ## 6. Loading States (Skeletons)
-- **No Disappearing Content:** When loading data (e.g. fetching user details or waiting for a server response), do not use spinning loaders (`mat-spinner`) or completely hide/re-render the container.
+- **No Disappearing Content:** When loading data (e.g. fetching user details or waiting for a server response), do not use full-page spinning loaders (`mat-spinner`) or completely hide/re-render the container. Compact inline `<mat-spinner [diameter]="20">` inside a disabled submit button during form submission is the only permitted exception.
 - **Always Use Skeletons:** Use a blurred layout skeleton (`<app-skeleton>`) that mirrors the shape of the incoming content. Reference the animation on the `login` page for the expected behavior. This prevents layout shifts and gives a premium, seamless feel.
 
 ## 7. Theming and Colors (CSS Variables & SCSS Imports)

@@ -1,7 +1,7 @@
 # Angular 21+ & Firebase Best Practices
 
 ## Core Architecture
-- **Zoneless Strategy**: Use `provideExperimentalZonelessChangeDetection()` in `app.config.ts`. Avoid `NgZone`.
+- **Zoneless Strategy**: Use `provideZonelessChangeDetection()` in `main.ts`. Avoid `NgZone`.
 - **Reactivity**: Prefer Signals for UI state and template binding. Use RxJS only for async streams (Firestore listeners, Auth state) and convert them immediately using `toSignal`.
 - **Dependency Injection**: Use `inject()` function for all services and Firebase modules (`Firestore`, `Auth`, `Functions`).
 - **Signal-based Components**: Use `input()`, `output()`, and `model()` functions instead of decorators.

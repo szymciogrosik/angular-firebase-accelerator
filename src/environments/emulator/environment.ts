@@ -16,5 +16,10 @@ export const environment = {
   cloudinary: {
     cloudName: 'demo-cloud',
     uploadPreset: 'demo-preset'
+  },
+  socialLinks: {
+    instagram: 'https://www.instagram.com/szymciogrosik/',
+    facebook: 'https://www.facebook.com/szymciogrosik',
+    github: 'https://github.com/szymciogrosik'
   }
 };

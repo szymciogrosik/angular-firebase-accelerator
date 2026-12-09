@@ -64,7 +64,7 @@ export class UserFormComponent implements OnInit {
   constructor() {
     effect(() => {
       const user = this.user();
-      if (user && this.userForm) {
+      if (user && this.userForm && !this.userForm.dirty) {
         this.userForm.patchValue(
           {
             email: user.email,
