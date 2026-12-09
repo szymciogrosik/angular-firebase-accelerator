@@ -424,50 +424,87 @@ mat-error {
 .mat-mdc-snack-bar-container {
   --mdc-snackbar-container-shape: 14px;
 
-  .mdc-snackbar__surface {
+  .mdc-snackbar__surface,
+  .mat-mdc-snackbar-surface {
     border-radius: 14px !important;
   }
 
-  &.snackbar-success {
+  &.snackbar-success,
+  .dark-theme &.snackbar-success {
     --mdc-snackbar-container-color: #15803d;
     --mdc-snackbar-supporting-text-color: #ffffff;
     --mat-snack-bar-button-color: #dcfce7;
+    --mat-sys-inverse-surface: #15803d;
+    --mat-sys-inverse-on-surface: #ffffff;
 
-    .mdc-snackbar__surface {
+    .mdc-snackbar__surface,
+    .mat-mdc-snackbar-surface {
       background-color: #15803d !important;
       color: #ffffff !important;
     }
+
+    .mat-mdc-snack-bar-label,
+    .mat-mdc-button {
+      color: #ffffff !important;
+    }
   }
 
-  &.snackbar-error {
+  &.snackbar-error,
+  .dark-theme &.snackbar-error {
     --mdc-snackbar-container-color: #be123c;
     --mdc-snackbar-supporting-text-color: #ffffff;
     --mat-snack-bar-button-color: #ffe4e6;
+    --mat-sys-inverse-surface: #be123c;
+    --mat-sys-inverse-on-surface: #ffffff;
 
-    .mdc-snackbar__surface {
+    .mdc-snackbar__surface,
+    .mat-mdc-snackbar-surface {
       background-color: #be123c !important;
       color: #ffffff !important;
     }
-  }
 
-  &.snackbar-warning {
-    --mdc-snackbar-container-color: #b45309;
-    --mdc-snackbar-supporting-text-color: #ffffff;
-    --mat-snack-bar-button-color: #fef3c7;
-
-    .mdc-snackbar__surface {
-      background-color: #b45309 !important;
+    .mat-mdc-snack-bar-label,
+    .mat-mdc-button {
       color: #ffffff !important;
     }
   }
 
-  &.snackbar-info {
+  &.snackbar-warning,
+  .dark-theme &.snackbar-warning {
+    --mdc-snackbar-container-color: #b45309;
+    --mdc-snackbar-supporting-text-color: #ffffff;
+    --mat-snack-bar-button-color: #fef3c7;
+    --mat-sys-inverse-surface: #b45309;
+    --mat-sys-inverse-on-surface: #ffffff;
+
+    .mdc-snackbar__surface,
+    .mat-mdc-snackbar-surface {
+      background-color: #b45309 !important;
+      color: #ffffff !important;
+    }
+
+    .mat-mdc-snack-bar-label,
+    .mat-mdc-button {
+      color: #ffffff !important;
+    }
+  }
+
+  &.snackbar-info,
+  .dark-theme &.snackbar-info {
     --mdc-snackbar-container-color: #0f766e;
     --mdc-snackbar-supporting-text-color: #ffffff;
     --mat-snack-bar-button-color: #ccfbf1;
+    --mat-sys-inverse-surface: #0f766e;
+    --mat-sys-inverse-on-surface: #ffffff;
 
-    .mdc-snackbar__surface {
+    .mdc-snackbar__surface,
+    .mat-mdc-snackbar-surface {
       background-color: #0f766e !important;
+      color: #ffffff !important;
+    }
+
+    .mat-mdc-snack-bar-label,
+    .mat-mdc-button {
       color: #ffffff !important;
     }
   }
@@ -795,6 +832,12 @@ mat-error {
   }
   .mat-mdc-tab .mdc-tab-indicator__content--underline {
     border-color: $app-accent-color !important;
+  }
+
+  .mat-mdc-button.mat-primary,
+  .mat-mdc-stroked-button.mat-primary,
+  .mat-mdc-icon-button.mat-primary {
+    color: var(--app-accent-color) !important;
   }
 
   .mat-toolbar.mat-primary,

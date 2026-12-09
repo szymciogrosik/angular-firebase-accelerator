@@ -37,7 +37,7 @@
 
   h1 {
     font-size: 2rem;
-    color: var(--app-primary-color);
+    color: var(--app-text-primary);
     margin-bottom: 8px;
   }
   p {
@@ -362,10 +362,10 @@
 
   &[data-strength='strong'] {
     .strength-bar.active {
-      background-color: var(--app-primary-color);
+      background-color: var(--app-accent-color);
     }
     .password-strength-label {
-      color: var(--app-primary-color);
+      color: var(--app-accent-color);
     }
   }
 
