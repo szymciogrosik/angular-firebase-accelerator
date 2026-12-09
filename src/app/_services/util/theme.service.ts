@@ -8,20 +8,21 @@ import {PublicSettingsFacade} from '../../_database/settings/public-settings.fac
 export class ThemeService {
   private readonly THEME_KEY = 'app-theme';
   private readonly DARK_THEME_CLASS = 'dark-theme';
+  private readonly LIGHT_THEME_COLOR = '#123836';
+  private readonly DARK_THEME_COLOR = '#141e1e';
 
   private readonly _allowDarkMode = signal<boolean>(false);
   public readonly allowDarkMode = this._allowDarkMode.asReadonly();
   public readonly allowDarkMode$ = toObservable(this._allowDarkMode);
 
-  private readonly _isDarkTheme = signal<boolean>(false);
+  private readonly _isDarkTheme = signal<boolean>(this.readSavedTheme());
   public readonly isDarkTheme = this._isDarkTheme.asReadonly();
   public readonly isDarkTheme$ = toObservable(this._isDarkTheme);
 
   private readonly facade = inject(PublicSettingsFacade);
 
   constructor() {
-    // Always start in light mode immediately (no OS theme auto-detection by design)
-    this.applyTheme(false);
+    this.applyTheme(this._isDarkTheme());
 
     effect(() => {
       const settings = this.facade.settings();
@@ -30,15 +31,7 @@ export class ThemeService {
         this._allowDarkMode.set(allow);
 
         if (allow) {
-          const savedTheme = localStorage.getItem(this.THEME_KEY);
-          let isDark = false;
-          if (savedTheme !== null) {
-            try {
-              isDark = Boolean(JSON.parse(savedTheme));
-            } catch {
-              localStorage.removeItem(this.THEME_KEY);
-            }
-          }
+          const isDark = this.readSavedTheme();
           this._isDarkTheme.set(isDark);
           this.applyTheme(isDark);
         } else {
@@ -57,11 +50,28 @@ export class ThemeService {
     this.applyTheme(isDark);
   }
 
+  private readSavedTheme(): boolean {
+    if (typeof localStorage === 'undefined') return false;
+    const savedTheme = localStorage.getItem(this.THEME_KEY);
+    if (savedTheme === null) return false;
+    try {
+      return Boolean(JSON.parse(savedTheme));
+    } catch {
+      localStorage.removeItem(this.THEME_KEY);
+      return false;
+    }
+  }
+
   private applyTheme(isDark: boolean): void {
     if (isDark) {
       document.body.classList.add(this.DARK_THEME_CLASS);
     } else {
       document.body.classList.remove(this.DARK_THEME_CLASS);
+    }
+
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', isDark ? this.DARK_THEME_COLOR : this.LIGHT_THEME_COLOR);
     }
   }
 }

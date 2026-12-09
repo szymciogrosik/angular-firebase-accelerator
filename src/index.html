@@ -73,6 +73,15 @@
   </head>
 
   <body class="mat-typography">
+    <script>
+      try {
+        if (localStorage.getItem('app-theme') === 'true') {
+          document.body.classList.add('dark-theme');
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#141e1e');
+        }
+      } catch (e) {}
+    </script>
     <app-root></app-root>
     <noscript>Please enable JavaScript to continue using this application.</noscript>
   </body>

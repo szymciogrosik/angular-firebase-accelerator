@@ -18,22 +18,30 @@
           @if (allowForRegistering()) {
             <div class="auth-mode-switch" role="tablist" [attr.aria-label]="'login.mode.switch' | translate">
               <button
+                id="auth-tab-login"
                 type="button"
                 role="tab"
                 class="auth-mode-option"
                 [class.active]="!isRegistrationMode()"
                 [attr.aria-selected]="!isRegistrationMode()"
+                [attr.tabindex]="!isRegistrationMode() ? 0 : -1"
+                aria-controls="auth-tabpanel"
                 (click)="setRegistrationMode(false)"
+                (keydown)="onTabKeydown($event)"
               >
                 {{ 'login.mode.login' | translate }}
               </button>
               <button
+                id="auth-tab-register"
                 type="button"
                 role="tab"
                 class="auth-mode-option"
                 [class.active]="isRegistrationMode()"
                 [attr.aria-selected]="isRegistrationMode()"
+                [attr.tabindex]="isRegistrationMode() ? 0 : -1"
+                aria-controls="auth-tabpanel"
                 (click)="setRegistrationMode(true)"
+                (keydown)="onTabKeydown($event)"
               >
                 {{ 'login.mode.register' | translate }}
               </button>
@@ -69,7 +77,14 @@
             <span>{{ 'login.or' | translate }}</span>
           </div>
 
-          <div class="login-tabs-container">
+          <div
+            id="auth-tabpanel"
+            class="login-tabs-container"
+            [attr.role]="allowForRegistering() ? 'tabpanel' : null"
+            [attr.aria-labelledby]="
+              allowForRegistering() ? (isRegistrationMode() ? 'auth-tab-register' : 'auth-tab-login') : null
+            "
+          >
             @if (!allowForRegistering() || !isRegistrationMode()) {
               <div class="tab-content-padding">
                 <form [formGroup]="loginForm" (ngSubmit)="onSubmitLogin()">

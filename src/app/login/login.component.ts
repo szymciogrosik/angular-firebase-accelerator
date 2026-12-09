@@ -156,6 +156,13 @@ export class LoginComponent {
   readonly termsRoute = '/' + RedirectionEnum.TERMS;
   readonly privacyRoute = '/' + RedirectionEnum.PRIVACY_POLICY;
 
+  public onTabKeydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.setRegistrationMode(!this.isRegistrationMode());
+    }
+  }
+
   private calculatePasswordStrength(password: string): 'none' | 'weak' | 'medium' | 'strong' {
     if (!password) {
       return 'none';

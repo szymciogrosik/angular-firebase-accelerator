@@ -2,7 +2,9 @@
   <a class="skip-link" href="#main-content">{{ 'a11y.skipToContent' | translate }}</a>
   <app-offline-banner></app-offline-banner>
   @if (showMaintenanceScreen()) {
-    <app-maintenance></app-maintenance>
+    <main id="main-content" class="main-content">
+      <app-maintenance></app-maintenance>
+    </main>
   } @else {
     @if (!isMaintenanceLoginMode()) {
       <app-navbar></app-navbar>

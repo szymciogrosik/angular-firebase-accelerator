@@ -42,9 +42,7 @@ export class PwaUpdateService {
     });
 
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.ready
-        .then(() => this.checkForUpdate())
-        .catch(() => undefined);
+      navigator.serviceWorker.ready.then(() => this.checkForUpdate()).catch(() => undefined);
     }
   }
 
