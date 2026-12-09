@@ -75,17 +75,19 @@ test.describe('Admin Panel Flows', () => {
     await page.goto('/admin-panel/settings/global/public');
     await expect(page.locator('app-public-settings')).toBeVisible({timeout: 10000});
 
-    const registeringToggle = page.locator('mat-slide-toggle[formcontrolname="allowForRegistering"] button[role="switch"]');
-    await expect(registeringToggle).toBeVisible({timeout: 10000});
+    const profilePicToggle = page.locator(
+      'mat-slide-toggle[formcontrolname="allowForProfilePictureChange"] button[role="switch"]'
+    );
+    await expect(profilePicToggle).toBeVisible({timeout: 10000});
 
-    const initialChecked = (await registeringToggle.getAttribute('aria-checked')) === 'true';
+    const initialChecked = (await profilePicToggle.getAttribute('aria-checked')) === 'true';
     try {
-      await registeringToggle.click();
-      await expect(registeringToggle).toHaveAttribute('aria-checked', String(!initialChecked), {timeout: 10000});
+      await profilePicToggle.click();
+      await expect(profilePicToggle).toHaveAttribute('aria-checked', String(!initialChecked), {timeout: 10000});
 
       // Toggle back to original state
-      await registeringToggle.click();
-      await expect(registeringToggle).toHaveAttribute('aria-checked', String(initialChecked), {timeout: 10000});
+      await profilePicToggle.click();
+      await expect(profilePicToggle).toHaveAttribute('aria-checked', String(initialChecked), {timeout: 10000});
     } finally {
       await restoreDefaultPublicSettings();
     }
