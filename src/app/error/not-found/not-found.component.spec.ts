@@ -24,7 +24,7 @@ describe('NotFoundComponent', () => {
 
   it('should render brand logo, translated title/message, and home link', () => {
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('img.brand-logo')).toBeTruthy();
+    expect(el.querySelector('app-brand-icon.brand-logo')).toBeTruthy();
     expect(el.textContent).toContain('error.notFound.title');
     expect(el.textContent).toContain('error.notFound.message');
 
