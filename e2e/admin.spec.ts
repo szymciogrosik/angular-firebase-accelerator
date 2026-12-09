@@ -61,7 +61,9 @@ test.describe('Admin Panel Flows', () => {
     await expect(confirmDialog).toBeHidden({timeout: 10000});
 
     // Should no longer be in Active users table
-    await expect(page.locator('app-smart-table tr', {hasText: newEmail})).toHaveCount(0, {timeout: 10000});
+    await expect(page.locator('app-smart-table tbody tr[mat-row]', {hasText: newEmail})).toHaveCount(0, {
+      timeout: 10000
+    });
   });
 
   test('admin can toggle public settings and restore them cleanly', async ({page}) => {

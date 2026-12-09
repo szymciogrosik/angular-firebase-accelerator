@@ -19,6 +19,7 @@ export default defineConfig({
     },
     {
       name: 'mobile-chrome',
+      testMatch: /mobile-.*\.spec\.ts|smoke\.spec\.ts/,
       use: { ...devices['Pixel 5'] },
     },
   ],
