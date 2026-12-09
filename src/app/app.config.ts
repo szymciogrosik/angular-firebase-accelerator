@@ -18,6 +18,7 @@ import {provideTranslateService} from '@ngx-translate/core';
 import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
 import {provideLuxonDateAdapter} from '@angular/material-luxon-adapter';
 import {MatPaginatorIntl} from '@angular/material/paginator';
+import {MAT_DIALOG_DEFAULT_OPTIONS} from '@angular/material/dialog';
 import {appRoutes} from './app.routes';
 import {environment} from '../environments/environment';
 import {AssetsService} from './_services/util/assets.service';
@@ -114,6 +115,7 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerImmediately'
     }),
-    {provide: MatPaginatorIntl, useClass: CustomPaginatorIntl}
+    {provide: MatPaginatorIntl, useClass: CustomPaginatorIntl},
+    {provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: {restoreFocus: false}}
   ]
 };
