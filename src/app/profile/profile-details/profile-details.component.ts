@@ -21,6 +21,7 @@ import {ChangeEmailDialogComponent} from '../change-email-dialog/change-email-di
 import {ReauthenticateDialogComponent} from '../reauthenticate-dialog/reauthenticate-dialog.component';
 import {ImageCropperData, ImageCropperDialogComponent} from '../image-cropper-dialog/image-cropper-dialog.component';
 import {ImagePreviewData, ImagePreviewDialogComponent} from '../image-preview-dialog/image-preview-dialog.component';
+import {HasUnsavedChanges} from '../../_services/guard/unsavedChangesGuard';
 
 @Component({
   selector: 'app-profile-details',
@@ -38,7 +39,7 @@ import {ImagePreviewData, ImagePreviewDialogComponent} from '../image-preview-di
   templateUrl: './profile-details.component.html',
   styleUrl: './profile-details.component.scss'
 })
-export class ProfileDetailsComponent {
+export class ProfileDetailsComponent implements HasUnsavedChanges {
   readonly allowedImageAccept = StorageService.ALLOWED_IMAGE_ACCEPT;
   readonly userFormComponent = viewChild(UserFormComponent);
 
@@ -59,6 +60,10 @@ export class ProfileDetailsComponent {
   readonly linkedProviders = this.authService.linkedProviders;
   readonly isGoogleLinked = computed(() => this.linkedProviders().includes('google.com'));
   readonly canUnlinkGoogle = computed(() => this.isGoogleLinked() && this.linkedProviders().length > 1);
+
+  hasUnsavedChanges(): boolean {
+    return !this.isSaving() && Boolean(this.userFormComponent()?.userForm?.dirty);
+  }
 
   openChangePasswordDialog(): void {
     this.dialog.open(ChangePasswordDialogComponent, {

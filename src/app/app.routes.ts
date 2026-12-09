@@ -5,6 +5,7 @@ import {adminPageGuard} from './_services/guard/adminPageGuard';
 import {adminRoleGuard} from './_services/guard/adminRoleGuard';
 import {guestGuard} from './_services/guard/guestGuard';
 import {emailVerifiedGuard} from './_services/guard/emailVerifiedGuard';
+import {unsavedChangesGuard} from './_services/guard/unsavedChangesGuard';
 import {AccessRole} from './_models/user/access-role';
 
 export const appRoutes: Routes = [
@@ -66,6 +67,7 @@ export const appRoutes: Routes = [
       {
         path: RedirectionEnum.PROFILE_DETAILS,
         title: 'page.titles.profile',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./profile/profile-details/profile-details.component').then(m => m.ProfileDetailsComponent)
       },
