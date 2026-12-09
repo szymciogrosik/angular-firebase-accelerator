@@ -49,6 +49,8 @@ describe('unsavedChangesGuard', () => {
       title: 'guard.unsavedChanges.title',
       message: 'guard.unsavedChanges.message',
       popupType: DialogType.WARNING,
+      icon: 'edit_note',
+      iconColor: 'warn',
       cancelButtonText: 'guard.unsavedChanges.stay',
       confirmButtonText: 'guard.unsavedChanges.leave'
     });

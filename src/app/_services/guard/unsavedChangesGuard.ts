@@ -22,6 +22,8 @@ export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = component
       title: translateService.get('guard.unsavedChanges.title'),
       message: translateService.get('guard.unsavedChanges.message'),
       popupType: DialogType.WARNING,
+      icon: 'edit_note',
+      iconColor: 'warn',
       cancelButtonText: translateService.get('guard.unsavedChanges.stay'),
       confirmButtonText: translateService.get('guard.unsavedChanges.leave')
     })
