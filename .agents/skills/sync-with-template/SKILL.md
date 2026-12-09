@@ -114,14 +114,15 @@ After merging and resolving conflicts, always regenerate `package-lock.json`, ve
    rm -f package-lock.json
    npm install
    ```
-2. **Verify Build**:
-   Run the local build to ensure everything compiles cleanly:
+2. **Verify Quality Gate**:
+   Run the full local check suite to ensure linting, formatting, i18n parity, unit tests, and production build all pass cleanly:
    ```bash
-   npx ng build --configuration=local
+   npm run check:all
+   npm run check:i18n
    ```
    - Fix all TypeScript compilation errors, missing imports, or type mismatches.
-   - Resolve any SCSS compile or variable reference errors.
-   - Re-run `npx ng build --configuration=local` until the exit code is `0`.
+   - Resolve any ESLint, Stylelint, Prettier, i18n parity, or unit test failures.
+   - Re-run `npm run check:all` and `npm run check:i18n` until both exit with code `0`.
 3. **Stage Resolved Files & Lockfile**:
    Stage all resolved files and explicitly ensure the newly generated `package-lock.json` is added to git:
    ```bash
@@ -139,7 +140,7 @@ Once all conflicts are resolved, `package-lock.json` is regenerated and staged, 
    - Summary of resolved conflicts and adopted template features.
    - Confirmation of branding & style adaptation (highlighting any incoming template styles/colors adapted to the application's brand identity instead of blindly copied).
    - Confirmation that `package-lock.json` was removed, freshly regenerated, and added to git.
-   - Confirmation of successful build (`npx ng build --configuration=local`).
+   - Confirmation of passing quality gate (`npm run check:all` and `npm run check:i18n`).
    - Remind the developer to review diffs and commit manually when ready:
      ```bash
      git commit -m "Merged latest changes from template repository"

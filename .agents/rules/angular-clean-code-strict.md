@@ -23,7 +23,8 @@
 
 ## Code Example
 ```typescript
-import {Component, ChangeDetectionStrategy, input, output, computed, effect, untracked} from '@angular/core';
+import {Component, ChangeDetectionStrategy, inject, input, output, computed, effect, untracked} from '@angular/core';
+import {LoggerService} from '../_services/logger/logger.service';
 
 export interface UserDTO {
   readonly id: string;
@@ -38,6 +39,8 @@ export interface UserDTO {
   styleUrl: './user-card.component.scss'
 })
 export class UserCardComponent {
+  private readonly logger = inject(LoggerService);
+
   // Strict Signal API
   readonly user = input.required<UserDTO>();
   readonly isActive = input(false);
@@ -53,7 +56,7 @@ export class UserCardComponent {
       const activeState = this.isActive();
       const currentId = untracked(this.user).id;
       
-      console.log(`State changed for ${currentId}: Active=${activeState}`);
+      this.logger.debug(`State changed for ${currentId}: Active=${activeState}`);
     });
   }
 

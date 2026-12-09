@@ -50,6 +50,9 @@ jobs:
       - name: 🔍 Run ESLint
         run: npm run lint
 
+      - name: 💅 Run Stylelint (SCSS)
+        run: npm run lint:styles
+
       - name: 🎨 Check Code Formatting (Prettier)
         run: npm run format:check
 

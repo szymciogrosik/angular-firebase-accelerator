@@ -1,7 +1,7 @@
 # Angular 21+ & Firebase Best Practices
 
 ## Core Architecture
-- **Zoneless Strategy**: Use `provideZonelessChangeDetection()` in `main.ts`. Avoid `NgZone`.
+- **Zoneless Strategy**: Use `provideZonelessChangeDetection()` in `src/app/app.config.ts`. Avoid `NgZone`.
 - **Reactivity**: Prefer Signals for UI state and template binding. Use RxJS only for async streams (Firestore listeners, Auth state) and convert them immediately using `toSignal`.
 - **Dependency Injection**: Use `inject()` function for all services and Firebase modules (`Firestore`, `Auth`, `Functions`).
 - **Signal-based Components**: Use `input()`, `output()`, and `model()` functions instead of decorators.
@@ -16,32 +16,46 @@
 ## Code Standards (English)
 ```typescript
 import {Injectable, inject, signal, computed} from '@angular/core';
-import {Firestore, collection, collectionData, query, where, doc, setDoc} from '@angular/fire/firestore';
+import {Firestore, collection, collectionData, doc, setDoc} from '@angular/fire/firestore';
 import {toSignal} from '@angular/core/rxjs-interop';
+import {Observable} from 'rxjs';
 import {User} from './user.model';
 import {userConverter} from './user.converter';
 
+// 1. Data Service: handles raw Firebase SDK calls & FirestoreDataConverter
 @Injectable({ providedIn: 'root' })
-export class UserFacade {
+export class UserDataService {
   private readonly firestore = inject(Firestore);
-  
-  // Define all variables at the top
-  // Define collection with converter
   private readonly usersRef = collection(this.firestore, 'users').withConverter(userConverter);
 
-  // Expose state as Signal from RxJS stream
-  readonly allUsers = toSignal(collectionData(this.usersRef), { initialValue: [] });
-  
-  // Selection state
-  readonly selectedId = signal<string | null>(null);
-  
-  // Derived state
-  readonly activeUser = computed(() => 
-    this.allUsers().find(u => u.id === this.selectedId())
-  );
+  getAll$(): Observable<ReadonlyArray<User>> {
+    return collectionData(this.usersRef);
+  }
 
-  async updateUser(user: User): Promise<void> {
+  async save(user: User): Promise<void> {
     const userDoc = doc(this.firestore, `users/${user.id}`).withConverter(userConverter);
     await setDoc(userDoc, user, { merge: true });
   }
 }
+
+// 2. Signal Facade: orchestrates state using Signals, never touches Firestore directly
+@Injectable({ providedIn: 'root' })
+export class UserFacade {
+  private readonly dataService = inject(UserDataService);
+
+  // Expose state as Signal from RxJS stream
+  readonly allUsers = toSignal(this.dataService.getAll$(), { initialValue: [] });
+
+  // Selection state
+  readonly selectedId = signal<string | null>(null);
+
+  // Derived state
+  readonly activeUser = computed(() =>
+    this.allUsers().find(u => u.id === this.selectedId())
+  );
+
+  async updateUser(user: User): Promise<void> {
+    await this.dataService.save(user);
+  }
+}
+```

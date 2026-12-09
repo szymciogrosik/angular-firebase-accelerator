@@ -36,7 +36,7 @@ Everytime when in the following README file occur
   - **Adding new editable profile fields**: update the `keys().hasOnly([...])`, `affectedKeys().hasOnly([...])`, and `isValidUserProfileFields(...)` whitelists in `firestore.rules` or Firestore will reject user profile writes with `permission-denied`.
 - **Firebase Hosting Security Headers (`firebase.json`)**:
   - Includes `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Content-Security-Policy` (CSP). When integrating new third-party APIs, fonts, or image CDNs, allowlist their domains in the CSP header.
-- **Privacy & Offline Support (`src/main.ts`)**:
+- **Privacy & Offline Support (`src/app/app.config.ts`)**:
   - Firestore uses `persistentLocalCache` (`persistentMultipleTabManager`) for offline resilience.
   - Firebase Analytics is initialized only when `cookie_consent` is `'all'` in `localStorage` (selecting "Necessary only" stores `'essential'` and skips Analytics).
 - **Component Styling (`src/styles/_variables.scss`)**:
@@ -430,7 +430,7 @@ ng version
 - **Dynamic Analytics & Cookie Consent**:
   - `AnalyticsConsentService` initializes Firebase Analytics dynamically when the user accepts cookies (no reload required) and lets users reopen cookie preferences from the footer.
 - **Firebase App Check**:
-  - Set `appCheckSiteKey` in your environment files; in non-production builds, `FIREBASE_APPCHECK_DEBUG_TOKEN` is enabled automatically in `src/main.ts`.
+  - Set `appCheckSiteKey` in your environment files; in non-production builds, `FIREBASE_APPCHECK_DEBUG_TOKEN` is enabled automatically in `src/app/app.config.ts`.
 - **License**:
   - Non-Commercial License — see [`LICENSE`](./LICENSE). Commercial use is not permitted without prior written permission.
 

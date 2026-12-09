@@ -12,3 +12,13 @@ When generating a new feature:
 4. **View Layer**: Create Standalone Components using `OnPush` and Signal inputs (`input()`, `output()`), split into separate `.ts`, `.html`, and `.scss` files.
 5. **Security Check**: Output and apply the required Firestore Security Rules changes for the new collection, plus unit tests in `firestore-rules-tests/firestore.rules.spec.ts`.
 6. **Account Deletion Cleanup (Mandatory for Per-User Collections)**: Whenever adding a new Firestore collection (or Storage path) that stores data per user, ALWAYS update `AuthService.cleanupUserData()` (`src/app/_services/auth/auth.service.ts`) so that all of the user's documents/files in that collection are deleted when the user deletes their account.
+
+## Reference Implementation
+Follow the existing `users` and `public_settings` modules as canonical examples of this workflow:
+- Model: `src/app/_models/user/custom-user.ts`, `src/app/_models/settings/public-settings.ts`
+- Converter: `src/app/_database/auth/user.converter.ts`, `src/app/_database/settings/public-settings.converter.ts`
+- DataService: `src/app/_database/auth/user-db-service.service.ts`, `src/app/_database/settings/public-settings.service.ts`
+- Signal Facade: `src/app/_database/auth/user.facade.ts`, `src/app/_database/settings/public-settings.facade.ts`
+- Standalone Components: `src/app/profile/profile-details/`, `src/app/admin/settings/global-settings/public-settings/`
+- Rules & Rules Tests: `firestore.rules` and `firestore-rules-tests/firestore.rules.spec.ts`
+- Cleanup: `AuthService.cleanupUserData()` in `src/app/_services/auth/auth.service.ts`

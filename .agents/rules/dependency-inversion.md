@@ -11,6 +11,7 @@
 ## Code Example
 ```typescript
 import {InjectionToken, inject, Injectable} from '@angular/core';
+import {LoggerService} from './_services/logger/logger.service';
 
 export interface AppConfig {
   readonly apiUrl: string;
@@ -22,8 +23,9 @@ export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG');
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly config = inject(APP_CONFIG);
+  private readonly logger = inject(LoggerService);
 
   fetchData(): void {
-    console.log(`Connecting to: ${this.config.apiUrl}`);
+    this.logger.debug(`Connecting to: ${this.config.apiUrl}`);
   }
 }

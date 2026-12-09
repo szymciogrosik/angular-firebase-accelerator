@@ -1,10 +1,20 @@
 # Firebase Security & Performance
 
-## Firestore Rules
-- Enforce `request.auth != null` for all private data.
-- Use `get()` and `exists()` in rules to validate cross-document relationships.
-- Prohibit `allow write` without specific field validation using `request.resource.data`.
+## Firestore Rules (`firestore.rules`)
+- Default-deny everything (`match /{document=**} { allow read, write: if false; }`).
+- Enforce `request.auth != null` for all private data, and verify ownership (`resource.data.ownerId == request.auth.uid`) or active admin roles (`isAdmin()` / `isCoreAdmin()`).
+- Use `get()` and `exists()` in rules to validate cross-document relationships (e.g., active user check, registration toggles).
+- Prohibit `allow write` without strict schema validation on `request.resource.data`:
+  - Whitelist allowed keys with `request.resource.data.keys().hasOnly([...])` on `create` and `request.resource.data.diff(resource.data).affectedKeys().hasOnly([...])` on `update`.
+  - Validate field types, maximum string lengths (e.g., `size() <= 100`), numeric bounds, and safe URL prefixes where applicable.
+  - Prevent privilege escalation: never allow non-admin users to modify `roles`, `isDeleted`, `ownerId`, or `uid`.
+- **Mandatory Rules Tests**: Every change to `firestore.rules` MUST include unit tests in `firestore-rules-tests/firestore.rules.spec.ts` covering allowed and denied paths, verified via `npm run test:rules`.
 
-## Performance
-- **Queries**: Always use `query()` with specific `where()` clauses. Never fetch entire collections for client-side filtering.
+## App Check & Hosting Security
+- Configure `appCheckSiteKey` (reCAPTCHA v3) in production environments; `FIREBASE_APPCHECK_DEBUG_TOKEN` is enabled automatically in non-production builds in `src/app/app.config.ts`.
+- Keep `firebase.json` security headers (CSP, HSTS, `X-Frame-Options`, `Permissions-Policy`) up to date whenever adding external domains.
+
+## Performance & Indexes
+- **Queries**: Always use `query()` with specific `where()` clauses and `limit()` where appropriate. Never fetch entire collections for client-side filtering.
+- **Composite Indexes**: Whenever adding a Firestore query combining `where()` + `orderBy()` or multiple `where()` clauses on different fields, declare the composite index in `firestore.indexes.json`.
 - **Hydration (SSR only)**: Only if SSR is enabled in a downstream project, enable `provideClientHydration()` and ensure Firebase data is serialized to avoid double fetching on the client. Do not add hydration in pure SPA builds.

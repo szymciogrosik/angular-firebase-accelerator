@@ -42,25 +42,22 @@ const CUSTOM_DATE_FORMATS = {
   }
 };
 
-const envConfig = environment as typeof environment & {
-  useEmulators?: boolean;
-  appCheckSiteKey?: string;
-};
+const appCheckSiteKey = environment.appCheckSiteKey;
 
 const cookieConsentValue = typeof window !== 'undefined' ? localStorage.getItem('cookie_consent') : null;
 const hasCookieConsent =
   cookieConsentValue === 'all' || (cookieConsentValue !== null && cookieConsentValue !== 'essential');
 
-if (!environment.production && envConfig.appCheckSiteKey && typeof self !== 'undefined') {
+if (!environment.production && appCheckSiteKey && typeof self !== 'undefined') {
   (self as unknown as Record<string, unknown>)['FIREBASE_APPCHECK_DEBUG_TOKEN'] = true;
 }
 
 const optionalProviders = [
-  ...(envConfig.appCheckSiteKey
+  ...(appCheckSiteKey
     ? [
         provideAppCheck(() =>
           initializeAppCheck(undefined, {
-            provider: new ReCaptchaV3Provider(envConfig.appCheckSiteKey!),
+            provider: new ReCaptchaV3Provider(appCheckSiteKey),
             isTokenAutoRefreshEnabled: true
           })
         )
@@ -96,7 +93,7 @@ export const appConfig: ApplicationConfig = {
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => {
       const auth = getAuth();
-      if (envConfig.useEmulators) {
+      if (environment.useEmulators) {
         connectAuthEmulator(auth, 'http://127.0.0.1:9099', {disableWarnings: true});
       }
       return auth;
@@ -107,7 +104,7 @@ export const appConfig: ApplicationConfig = {
           tabManager: persistentMultipleTabManager()
         })
       });
-      if (envConfig.useEmulators) {
+      if (environment.useEmulators) {
         connectFirestoreEmulator(firestore, '127.0.0.1', 8080);
       }
       return firestore;

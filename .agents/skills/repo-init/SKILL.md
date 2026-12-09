@@ -92,7 +92,7 @@ If the user requested custom brand colors:
 
 ## Phase 4: Verification & Handoff
 
-1. Run `npm run build` to confirm the application compiles cleanly without errors.
+1. Run `npm run check:all` and `npm run check:i18n` to confirm linting, formatting, i18n parity, unit tests, and production build all pass cleanly without errors.
 2. Summarize all files updated.
 3. Give the user a short checklist of the **manual steps** still required in external consoles (referencing `README.md`):
    - Running `firebase init` (Hosting + GitHub integration) if not yet done.
