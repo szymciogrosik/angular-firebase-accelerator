@@ -457,6 +457,7 @@ mat-error {
     border-radius: 14px !important;
     position: relative;
     overflow: hidden;
+    touch-action: pan-y;
   }
 
   &.snackbar-timed {
