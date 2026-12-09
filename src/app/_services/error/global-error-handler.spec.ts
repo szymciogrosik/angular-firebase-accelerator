@@ -12,6 +12,7 @@ describe('GlobalErrorHandler', () => {
 
   beforeEach(() => {
     snackbarSpy = {
+      error: vi.fn().mockName('SnackbarService.error'),
       openShortSnackBar: vi.fn().mockName('SnackbarService.openShortSnackBar')
     };
     translateSpy = {
@@ -38,7 +39,7 @@ describe('GlobalErrorHandler', () => {
 
     expect(consoleErrorSpy).toHaveBeenCalledWith('Unhandled error:', error);
     expect(translateSpy.get).toHaveBeenCalledWith('error.unexpected');
-    expect(snackbarSpy.openShortSnackBar).toHaveBeenCalledWith('Unexpected error occurred');
+    expect(snackbarSpy.error).toHaveBeenCalledWith('Unexpected error occurred');
   });
 
   it('should throttle snackbar notifications within 5 seconds', () => {
@@ -48,11 +49,11 @@ describe('GlobalErrorHandler', () => {
       handler.handleError(new Error('First'));
       vi.setSystemTime(12000);
       handler.handleError(new Error('Second'));
-      expect(snackbarSpy.openShortSnackBar).toHaveBeenCalledTimes(1);
+      expect(snackbarSpy.error).toHaveBeenCalledTimes(1);
 
       vi.setSystemTime(16000);
       handler.handleError(new Error('Third'));
-      expect(snackbarSpy.openShortSnackBar).toHaveBeenCalledTimes(2);
+      expect(snackbarSpy.error).toHaveBeenCalledTimes(2);
       expect(consoleErrorSpy).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();

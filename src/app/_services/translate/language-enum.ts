@@ -1,6 +1,6 @@
 export enum LanguageEnum {
-  POLISH = "pl",
-  ENGLISH = "en"
+  POLISH = 'pl',
+  ENGLISH = 'en'
 }
 
 export class LanguageEnumUtils {
@@ -11,8 +11,6 @@ export class LanguageEnumUtils {
 
   static getValue(key: string): LanguageEnum | undefined {
     let values = Object.values(LanguageEnum) as string[];
-    return values.includes(key)
-      ? (key as LanguageEnum)
-      : undefined;
+    return values.includes(key) ? (key as LanguageEnum) : undefined;
   }
 }

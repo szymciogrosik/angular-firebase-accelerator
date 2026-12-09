@@ -5,7 +5,7 @@ export const userConverter: FirestoreDataConverter<CustomUser> = {
   toFirestore(user: CustomUser): any {
     // Document ID in Firestore is the user's Auth UID.
     // We do not store "id" or "uid" explicitly in the document data.
-    const { id, uid, ...dataToSave } = user;
+    const {id, uid, ...dataToSave} = user;
     return dataToSave;
   },
   fromFirestore(snapshot: QueryDocumentSnapshot, options: SnapshotOptions): CustomUser {

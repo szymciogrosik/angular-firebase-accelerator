@@ -11,9 +11,7 @@ export function adminRoleGuard(roles: AccessRole[]): CanActivateFn {
     const accessRoleService = inject(AccessRoleService);
     const router = inject(Router);
 
-    return from(
-      Promise.all(roles.map(role => accessRoleService.isAuthorized(role)))
-    ).pipe(
+    return from(Promise.all(roles.map(role => accessRoleService.isAuthorized(role)))).pipe(
       map(results => {
         if (results.some(Boolean)) {
           return true;

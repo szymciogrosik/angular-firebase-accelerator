@@ -7,8 +7,7 @@ import {DateTime} from 'luxon';
 export class DateService {
   public static timeZone: string = 'Europe/Warsaw';
 
-  constructor() {
-  }
+  constructor() {}
 
   public presentCurrentDateTime(): string {
     return this.getCurrentDateTime().toFormat('dd.MM.yyyy HH:mm:ss');
@@ -33,5 +32,4 @@ export class DateService {
   public presentCurrentDateTimeForFileName(): string {
     return this.getCurrentDateTime().toFormat('dd-MM-yyyy_HH-mm-ss');
   }
-
 }

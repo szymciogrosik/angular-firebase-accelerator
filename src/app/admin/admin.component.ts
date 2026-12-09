@@ -22,12 +22,7 @@ export interface AdminNavItem extends SectionNavItem {
   styleUrl: './admin.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    RouterOutlet,
-    TranslatePipe,
-    MatCardModule,
-    SectionNavLayoutComponent
-  ],
+  imports: [RouterOutlet, TranslatePipe, MatCardModule, SectionNavLayoutComponent]
 })
 export class AdminComponent {
   protected readonly environment = inject(APP_CONFIG);
@@ -74,10 +69,7 @@ export class AdminComponent {
     return this.filterTreeByAccess(this.rawNavTree, userRoles);
   });
 
-  private filterTreeByAccess(
-    nodes: ReadonlyArray<AdminNavItem>,
-    userRoles: ReadonlyArray<AccessRole>
-  ): AdminNavItem[] {
+  private filterTreeByAccess(nodes: ReadonlyArray<AdminNavItem>, userRoles: ReadonlyArray<AccessRole>): AdminNavItem[] {
     const result: AdminNavItem[] = [];
     for (const node of nodes) {
       const hasRole = !node.roles || node.roles.some(role => userRoles.includes(role));

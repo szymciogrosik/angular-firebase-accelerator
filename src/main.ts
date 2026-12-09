@@ -1,7 +1,6 @@
 import {enableProdMode, ErrorHandler, provideZonelessChangeDetection} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {provideHttpClient, withInterceptors} from '@angular/common/http';
-import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
 import {provideRouter, TitleStrategy, withComponentInputBinding, withInMemoryScrolling} from '@angular/router';
 import {initializeApp, provideFirebaseApp} from '@angular/fire/app';
 import {connectAuthEmulator, getAuth, provideAuth} from '@angular/fire/auth';
@@ -19,8 +18,8 @@ import {provideTranslateService} from '@ngx-translate/core';
 import {AppComponent} from './app/app.component';
 import {appRoutes} from './app/app.routes';
 import {environment} from './environments/environment';
-import {provideTranslateHttpLoader} from "@ngx-translate/http-loader";
-import {AssetsService} from "./app/_services/util/assets.service";
+import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
+import {AssetsService} from './app/_services/util/assets.service';
 import {provideLuxonDateAdapter} from '@angular/material-luxon-adapter';
 import {MatPaginatorIntl} from '@angular/material/paginator';
 import {CustomPaginatorIntl} from './app/_services/util/custom-paginator-intl.service';
@@ -32,7 +31,7 @@ import {LocalizedTitleStrategy} from './app/_services/util/localized-title.strat
 const CUSTOM_DATE_FORMATS = {
   parse: {
     dateInput: 'dd.MM.yyyy',
-    timeInput: 'HH:mm:ss',
+    timeInput: 'HH:mm:ss'
   },
   display: {
     dateInput: 'dd.MM.yyyy',
@@ -40,8 +39,8 @@ const CUSTOM_DATE_FORMATS = {
     dateA11yLabel: 'dd LLLL yyyy',
     monthYearA11yLabel: 'LLLL yyyy',
     timeInput: 'HH:mm:ss',
-    timeOptionLabel: 'HH:mm:ss',
-  },
+    timeOptionLabel: 'HH:mm:ss'
+  }
 };
 
 if (environment.production) {
@@ -54,7 +53,12 @@ const envConfig = environment as typeof environment & {
 };
 
 const cookieConsentValue = typeof window !== 'undefined' ? localStorage.getItem('cookie_consent') : null;
-const hasCookieConsent = cookieConsentValue === 'all' || (cookieConsentValue !== null && cookieConsentValue !== 'essential');
+const hasCookieConsent =
+  cookieConsentValue === 'all' || (cookieConsentValue !== null && cookieConsentValue !== 'essential');
+
+if (!environment.production && envConfig.appCheckSiteKey && typeof self !== 'undefined') {
+  (self as unknown as Record<string, unknown>)['FIREBASE_APPCHECK_DEBUG_TOKEN'] = true;
+}
 
 const optionalProviders = [
   ...(envConfig.appCheckSiteKey
@@ -73,13 +77,12 @@ const optionalProviders = [
 bootstrapApplication(AppComponent, {
   providers: [
     provideZonelessChangeDetection(),
-    provideAnimationsAsync(),
     provideHttpClient(withInterceptors([httpErrorInterceptor])),
     {provide: ErrorHandler, useClass: GlobalErrorHandler},
     {provide: APP_CONFIG, useValue: environment},
     provideTranslateService({
       loader: provideTranslateHttpLoader({
-        prefix: AssetsService.BASE_PATH + "i18n/",
+        prefix: AssetsService.BASE_PATH + 'i18n/',
         suffix: `.json?v=${environment.buildVersion}`
       }),
       fallbackLang: `${environment.default_language}`,
@@ -116,8 +119,8 @@ bootstrapApplication(AppComponent, {
       return firestore;
     }),
     ...optionalProviders,
-    {provide: MatPaginatorIntl, useClass: CustomPaginatorIntl},
+    {provide: MatPaginatorIntl, useClass: CustomPaginatorIntl}
   ]
 }).catch(error => {
-  console.error("Init failed: " + error);
+  console.error('Init failed: ' + error);
 });

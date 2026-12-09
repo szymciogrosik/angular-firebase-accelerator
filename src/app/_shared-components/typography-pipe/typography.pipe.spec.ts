@@ -1,8 +1,8 @@
-import { TestBed } from '@angular/core/testing';
-import { TypographyPipe } from './typography.pipe';
-import { CustomTranslateService } from '../../_services/translate/custom-translate.service';
-import { LanguageEnum } from '../../_services/translate/language-enum';
-import { signal } from '@angular/core';
+import {TestBed} from '@angular/core/testing';
+import {TypographyPipe} from './typography.pipe';
+import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
+import {LanguageEnum} from '../../_services/translate/language-enum';
+import {signal} from '@angular/core';
 
 describe('TypographyPipe', () => {
   let pipe: TypographyPipe;
@@ -16,10 +16,7 @@ describe('TypographyPipe', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        TypographyPipe,
-        { provide: CustomTranslateService, useValue: mockTranslateService }
-      ]
+      providers: [TypographyPipe, {provide: CustomTranslateService, useValue: mockTranslateService}]
     });
 
     pipe = TestBed.inject(TypographyPipe);

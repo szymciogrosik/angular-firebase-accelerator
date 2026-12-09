@@ -25,9 +25,11 @@ export class CustomPaginatorIntl extends MatPaginatorIntl {
   }
 
   private getTranslations(): void {
-    this.itemsPerPageLabel = this.customTranslateService.get('admin.panel.table.paginator.itemsPerPageLabel') || 'Items per page:';
+    this.itemsPerPageLabel =
+      this.customTranslateService.get('admin.panel.table.paginator.itemsPerPageLabel') || 'Items per page:';
     this.nextPageLabel = this.customTranslateService.get('admin.panel.table.paginator.nextPageLabel') || 'Next page';
-    this.previousPageLabel = this.customTranslateService.get('admin.panel.table.paginator.previousPageLabel') || 'Previous page';
+    this.previousPageLabel =
+      this.customTranslateService.get('admin.panel.table.paginator.previousPageLabel') || 'Previous page';
     this.firstPageLabel = this.customTranslateService.get('admin.panel.table.paginator.firstPageLabel') || 'First page';
     this.lastPageLabel = this.customTranslateService.get('admin.panel.table.paginator.lastPageLabel') || 'Last page';
   }

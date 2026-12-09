@@ -1,7 +1,5 @@
 import {DOCUMENT} from '@angular/common';
 import {computed, DestroyRef, effect, inject, Injectable, isDevMode, signal} from '@angular/core';
-import {SwUpdate, VersionReadyEvent} from '@angular/service-worker';
-import {filter} from 'rxjs/operators';
 import {PublicSettingsFacade} from '../../_database/settings/public-settings.facade';
 import {CustomTranslateService} from '../translate/custom-translate.service';
 import {DialogService} from './dialog.service';
@@ -20,7 +18,6 @@ export class PwaService {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly publicSettings = inject(PublicSettingsFacade);
-  private readonly swUpdate = inject(SwUpdate, {optional: true});
   private readonly snackbarService = inject(SnackbarService);
   private readonly translateService = inject(CustomTranslateService);
   private readonly dialogService = inject(DialogService);
@@ -34,6 +31,9 @@ export class PwaService {
   private updateCheckIntervalId: ReturnType<typeof setInterval> | null = null;
   private readonly updateCheckIntervalMs = 15 * 60 * 1000;
 
+  private swMessageListener: ((event: MessageEvent) => void) | null = null;
+  private visibilityChangeListener: (() => void) | null = null;
+
   public readonly canShowInstallButton = computed(() => {
     if (!this.publicSettings.allowPwa() || this.isStandalone()) {
       return false;
@@ -45,7 +45,11 @@ export class PwaService {
   });
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.clearUpdateCheckInterval());
+    this.destroyRef.onDestroy(() => {
+      this.clearUpdateCheckInterval();
+      this.detachUpdateListeners();
+    });
+
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeinstallprompt', (event: Event) => {
         event.preventDefault();
@@ -119,18 +123,14 @@ export class PwaService {
     this.attachManifestLink();
 
     if (!isDevMode() && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('ngsw-worker.js').then(registration => {
-        this.watchForUpdates(registration);
-      }).catch(err => {
-        console.error('PWA Service Worker registration failed:', err);
-      });
-    }
-
-    if (this.swUpdate?.isEnabled && !this.updateListenerAttached) {
-      this.updateListenerAttached = true;
-      this.swUpdate.versionUpdates
-        .pipe(filter((evt): evt is VersionReadyEvent => evt.type === 'VERSION_READY'))
-        .subscribe(() => this.showUpdateSnackbar());
+      navigator.serviceWorker
+        .register('ngsw-worker.js')
+        .then(registration => {
+          this.watchForUpdates(registration);
+        })
+        .catch(err => {
+          console.error('PWA Service Worker registration failed:', err);
+        });
     }
   }
 
@@ -157,23 +157,29 @@ export class PwaService {
       notifyWhenInstalled(registration.installing);
     });
 
-    navigator.serviceWorker.addEventListener('message', (event: MessageEvent) => {
+    this.swMessageListener = (event: MessageEvent) => {
       if (event.data?.type === 'VERSION_READY') {
         this.showUpdateSnackbar();
       }
-    });
+    };
+    navigator.serviceWorker.addEventListener('message', this.swMessageListener);
 
     this.checkForUpdates(registration);
 
-    this.document.addEventListener('visibilitychange', () => {
+    this.visibilityChangeListener = () => {
       if (this.document.visibilityState === 'visible' && this.publicSettings.allowPwa()) {
         this.checkForUpdates(registration);
       }
-    });
+    };
+    this.document.addEventListener('visibilitychange', this.visibilityChangeListener);
 
     if (typeof window !== 'undefined' && this.updateCheckIntervalId === null) {
       this.updateCheckIntervalId = setInterval(() => {
-        if (this.document.visibilityState === 'visible' && this.publicSettings.allowPwa() && !this.updateSnackbarShown) {
+        if (
+          this.document.visibilityState === 'visible' &&
+          this.publicSettings.allowPwa() &&
+          !this.updateSnackbarShown
+        ) {
           this.checkForUpdates(registration);
         }
       }, this.updateCheckIntervalMs);
@@ -194,37 +200,69 @@ export class PwaService {
     this.snackbarService.openForeverSnackBar(
       this.translateService.get('pwa.updateAvailable'),
       this.translateService.get('pwa.reload'),
-      () => {
-        if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-          navigator.serviceWorker.controller?.postMessage({action: 'ACTIVATE_UPDATE'});
-        }
-        this.document.location.reload();
-      }
+      () => this.activateUpdate()
     );
+  }
+
+  private activateUpdate(): void {
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      let reloaded = false;
+      const reloadOnce = () => {
+        if (reloaded) return;
+        reloaded = true;
+        this.document.location.reload();
+      };
+
+      navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, {once: true});
+      navigator.serviceWorker.controller?.postMessage({action: 'ACTIVATE_UPDATE'});
+
+      // Fallback reload in case controllerchange doesn't fire promptly
+      setTimeout(reloadOnce, 1500);
+    } else {
+      this.document.location.reload();
+    }
   }
 
   private disablePwa(): void {
     this.removeManifestLink();
     this.clearUpdateCheckInterval();
+    this.detachUpdateListeners();
     this.updateListenerAttached = false;
     this.updateSnackbarShown = false;
 
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(registrations => {
-        for (const registration of registrations) {
-          registration.unregister();
-        }
-      }).catch(err => console.error('PWA Service Worker unregister failed:', err));
+      navigator.serviceWorker
+        .getRegistrations()
+        .then(registrations => {
+          for (const registration of registrations) {
+            registration.unregister();
+          }
+        })
+        .catch(err => console.error('PWA Service Worker unregister failed:', err));
     }
 
     if (typeof caches !== 'undefined') {
-      caches.keys().then(keys => {
-        for (const key of keys) {
-          if (key.startsWith('ngsw:')) {
-            caches.delete(key);
+      caches
+        .keys()
+        .then(keys => {
+          for (const key of keys) {
+            if (key.startsWith('ngsw:')) {
+              caches.delete(key);
+            }
           }
-        }
-      }).catch(err => console.error('PWA cache cleanup failed:', err));
+        })
+        .catch(err => console.error('PWA cache cleanup failed:', err));
+    }
+  }
+
+  private detachUpdateListeners(): void {
+    if (this.swMessageListener && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.removeEventListener('message', this.swMessageListener);
+      this.swMessageListener = null;
+    }
+    if (this.visibilityChangeListener) {
+      this.document.removeEventListener('visibilitychange', this.visibilityChangeListener);
+      this.visibilityChangeListener = null;
     }
   }
 

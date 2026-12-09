@@ -36,7 +36,10 @@ describe('AdminComponent', () => {
     fixture.detectChanges();
 
     const component = fixture.componentInstance as unknown as {
-      navTree: () => ReadonlyArray<{id: string; children?: ReadonlyArray<{children?: ReadonlyArray<{route?: string}>}>}>;
+      navTree: () => ReadonlyArray<{
+        id: string;
+        children?: ReadonlyArray<{children?: ReadonlyArray<{route?: string}>}>;
+      }>;
     };
     const tree = component.navTree();
     expect(tree.length).toBe(1);

@@ -1,0 +1,41 @@
+<div class="dialog-container">
+  <h1 mat-dialog-title class="dialog-title">{{ 'profile.emailChange.title' | translate }}</h1>
+
+  <form [formGroup]="emailForm" (ngSubmit)="onSubmit()">
+    <mat-dialog-content class="mat-typography dialog-font dialog-content-container">
+      <p>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'profile.emailChange.newEmailLabel' | translate }}</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="email" required />
+          @if (emailForm.controls.email.hasError('required')) {
+            <mat-error>{{ 'login.validation.mandatoryField' | translate }}</mat-error>
+          } @else if (emailForm.controls.email.hasError('email')) {
+            <mat-error>{{ 'login.validation.invalidEmail' | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </p>
+    </mat-dialog-content>
+
+    <mat-dialog-actions>
+      <div class="app-popup-full-width-actions">
+        <button
+          type="button"
+          mat-raised-button
+          color="warn"
+          class="app-action-button"
+          (click)="onCancel()"
+          [disabled]="isLoading()"
+        >
+          {{ 'dialog.cancel' | translate }}
+        </button>
+        <button type="submit" mat-raised-button color="primary" class="app-action-button" [disabled]="isLoading()">
+          @if (isLoading()) {
+            <mat-spinner [diameter]="20"></mat-spinner>
+          } @else {
+            {{ 'profile.emailChange.submit' | translate }}
+          }
+        </button>
+      </div>
+    </mat-dialog-actions>
+  </form>
+</div>

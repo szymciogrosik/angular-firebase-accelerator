@@ -4,7 +4,7 @@
     <header class="section-nav-bar">
       <div class="section-nav-heading">
         @if (activeParents().length > 0) {
-          <nav class="section-nav-breadcrumb" aria-label="Breadcrumb">
+          <nav class="section-nav-breadcrumb" [attr.aria-label]="'a11y.breadcrumb' | translate">
             @for (parent of activeParents(); track parent.id; let last = $last) {
               <span class="section-nav-breadcrumb-item">{{ parent.labelKey | translate }}</span>
               @if (!last) {
@@ -32,11 +32,7 @@
           <span class="section-nav-selector-label">
             {{ menuLabelKey() | translate }}
           </span>
-          <mat-icon
-            class="section-nav-selector-chevron"
-            [class.is-open]="isAnyMenuOpen()"
-            aria-hidden="true"
-          >
+          <mat-icon class="section-nav-selector-chevron" [class.is-open]="isAnyMenuOpen()" aria-hidden="true">
             expand_more
           </mat-icon>
         </button>
@@ -46,7 +42,7 @@
             <nav class="section-nav-tree">
               <ng-container
                 [ngTemplateOutlet]="navTreeTemplate"
-                [ngTemplateOutletContext]="{ $implicit: navTree(), depth: 0, isSheet: false }"
+                [ngTemplateOutletContext]="{$implicit: navTree(), depth: 0, isSheet: false}"
               ></ng-container>
             </nav>
           </div>
@@ -55,9 +51,9 @@
     </header>
 
     <!-- Full-Width Content Pane -->
-    <main class="section-nav-body">
+    <section class="section-nav-body">
       <ng-content></ng-content>
-    </main>
+    </section>
   </div>
 
   <!-- Mobile Bottom Sheet (< 768px) -->
@@ -65,8 +61,10 @@
     <div
       class="section-nav-sheet-overlay"
       [class.is-open]="mobileNavOpen()"
+      [cdkTrapFocus]="mobileNavOpen()"
       role="dialog"
       aria-modal="true"
+      [attr.aria-label]="navTitleKey() | translate"
       id="section-nav-mobile-sheet"
     >
       <div class="section-nav-sheet-backdrop" (click)="closeMobileNav()"></div>
@@ -91,7 +89,7 @@
         <nav class="section-nav-sheet-body">
           <ng-container
             [ngTemplateOutlet]="navTreeTemplate"
-            [ngTemplateOutletContext]="{ $implicit: navTree(), depth: 0, isSheet: true }"
+            [ngTemplateOutletContext]="{$implicit: navTree(), depth: 0, isSheet: true}"
           ></ng-container>
         </nav>
       </div>
@@ -118,7 +116,7 @@
         <div class="section-nav-children">
           <ng-container
             [ngTemplateOutlet]="navTreeTemplate"
-            [ngTemplateOutletContext]="{ $implicit: node.children, depth: depth + 1, isSheet: isSheet }"
+            [ngTemplateOutletContext]="{$implicit: node.children, depth: depth + 1, isSheet: isSheet}"
           ></ng-container>
         </div>
       </div>

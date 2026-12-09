@@ -1,7 +1,7 @@
 // Custom Theming for Angular Material
 @use '@angular/material' as mat;
 @use 'sass:map';
-@use "src/styles/_variables.scss" as *;
+@use 'src/styles/_variables.scss' as *;
 
 // Palettes
 $main-palette: (
@@ -19,7 +19,9 @@ $main-palette: (
   A200: #6d908d,
   A400: #4e7975,
   A700: #103230,
-  contrast: (500: $app-on-primary-color)
+  contrast: (
+    500: $app-on-primary-color
+  )
 );
 
 $accent-palette: (
@@ -37,7 +39,9 @@ $accent-palette: (
   A200: #4db6ac,
   A400: #26a69a,
   A700: #0f766e,
-  contrast: (500: $app-on-accent-color)
+  contrast: (
+    500: $app-on-accent-color
+  )
 );
 
 $warn-palette: (
@@ -55,30 +59,36 @@ $warn-palette: (
   A200: #fb7185,
   A400: #f43f5e,
   A700: #e11d48,
-  contrast: (500: $app-on-warn-color)
+  contrast: (
+    500: $app-on-warn-color
+  )
 );
 
-$light-theme: mat.m2-define-light-theme((
-  color: (
-    primary: mat.m2-define-palette($main-palette),
-    accent: mat.m2-define-palette($accent-palette),
-    warn: mat.m2-define-palette($warn-palette)
-  ),
-  typography: mat.m2-define-typography-config(
-    $font-family: 'Inter, sans-serif'
+$light-theme: mat.m2-define-light-theme(
+  (
+    color: (
+      primary: mat.m2-define-palette($main-palette),
+      accent: mat.m2-define-palette($accent-palette),
+      warn: mat.m2-define-palette($warn-palette)
+    ),
+    typography: mat.m2-define-typography-config(
+        $font-family: 'Inter, sans-serif'
+      )
   )
-));
+);
 
-$dark-theme: mat.m2-define-dark-theme((
-  color: (
-    primary: mat.m2-define-palette($main-palette),
-    accent: mat.m2-define-palette($accent-palette, A200, A100, A400),
-    warn: mat.m2-define-palette($warn-palette)
-  ),
-  typography: mat.m2-define-typography-config(
-    $font-family: 'Inter, sans-serif'
+$dark-theme: mat.m2-define-dark-theme(
+  (
+    color: (
+      primary: mat.m2-define-palette($main-palette),
+      accent: mat.m2-define-palette($accent-palette, A200, A100, A400),
+      warn: mat.m2-define-palette($warn-palette)
+    ),
+    typography: mat.m2-define-typography-config(
+        $font-family: 'Inter, sans-serif'
+      )
   )
-));
+);
 
 @include mat.all-component-themes($light-theme);
 
@@ -145,7 +155,8 @@ html {
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 0, 0, 0.2) rgba(0, 0, 0, 0.02);
 }
-html, body {
+html,
+body {
   height: 100%;
 }
 
@@ -180,7 +191,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -194,11 +210,15 @@ mat-card {
   background-color: $app-surface-color !important;
   border-radius: 20px !important; // Bento style
   border: 1px solid var(--app-primary-color) !important;
-  box-shadow: 0 10px 40px -10px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.02) !important;
+  box-shadow:
+    0 10px 40px -10px rgba(0, 0, 0, 0.06),
+    0 1px 3px rgba(0, 0, 0, 0.02) !important;
   transition: box-shadow 0.3s ease;
 
   &:hover {
-    box-shadow: 0 15px 35px -5px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.02) !important;
+    box-shadow:
+      0 15px 35px -5px rgba(0, 0, 0, 0.12),
+      0 1px 3px rgba(0, 0, 0, 0.02) !important;
   }
 }
 
@@ -256,7 +276,8 @@ mat-card-content {
     }
   }
 }
-.mat-mdc-raised-button, .mat-mdc-unelevated-button {
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button {
   box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.1) !important;
   &:hover {
     transform: translateY(-1px);
@@ -281,9 +302,11 @@ mat-form-field {
   .mdc-text-field--outlined {
     --mdc-outlined-text-field-container-shape: 12px;
   }
-  .mdc-notched-outline__leading, .mdc-notched-outline__notch, .mdc-notched-outline__trailing {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
     border-width: 1.5px !important;
-    border-color: rgba(0,0,0,0.1) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
   }
 
   // Fix for vertical line glitch (subpixel rendering / CSS conflict)
@@ -298,8 +321,13 @@ mat-form-field {
     border-left: none !important;
   }
 }
-mat-spinner { margin: 0 auto; }
-mat-hint, mat-error { font-size: 0.85rem; }
+mat-spinner {
+  margin: 0 auto;
+}
+mat-hint,
+mat-error {
+  font-size: 0.85rem;
+}
 
 // Utility Layouts
 .short-page-content {
@@ -312,11 +340,11 @@ mat-hint, mat-error { font-size: 0.85rem; }
 // 8pt grid. Every routed page wraps its content in `.app-page-container`, so the distance
 // between navbar/footer and the main element, and the side gutters, are identical everywhere.
 :root {
-  --app-page-gutter: clamp(16px, 4vw, 32px);       // left/right edge of the page
-  --app-page-block: clamp(24px, 4vw, 48px);        // top/bottom gap to navbar & footer
-  --app-section-gap: clamp(16px, 2.5vw, 24px);     // vertical gap between stacked sections/cards
-  --app-card-padding: clamp(20px, 3vw, 32px);      // inner padding of main page cards
-  --app-tab-content-gap: 24px;                     // gap between a tab header and its content
+  --app-page-gutter: clamp(16px, 4vw, 32px); // left/right edge of the page
+  --app-page-block: clamp(24px, 4vw, 48px); // top/bottom gap to navbar & footer
+  --app-section-gap: clamp(16px, 2.5vw, 24px); // vertical gap between stacked sections/cards
+  --app-card-padding: clamp(20px, 3vw, 32px); // inner padding of main page cards
+  --app-tab-content-gap: 24px; // gap between a tab header and its content
 }
 
 .app-page-container {
@@ -328,15 +356,23 @@ mat-hint, mat-error { font-size: 0.85rem; }
   box-sizing: border-box;
   width: 100%;
 }
-.app-card-wide, .app-card-medium, .app-card-narrow {
+.app-card-wide,
+.app-card-medium,
+.app-card-narrow {
   width: 100%;
   box-sizing: border-box;
   margin: 0 !important;
   padding: var(--app-card-padding) !important;
 }
-.app-card-wide { max-width: 1200px; }
-.app-card-medium { max-width: 800px; }
-.app-card-narrow { max-width: 500px; }
+.app-card-wide {
+  max-width: 1200px;
+}
+.app-card-medium {
+  max-width: 800px;
+}
+.app-card-narrow {
+  max-width: 500px;
+}
 
 .mat-mdc-tab-body-content {
   box-sizing: border-box;
@@ -353,7 +389,7 @@ mat-hint, mat-error { font-size: 0.85rem; }
   padding: var(--app-card-padding);
   margin-top: 0;
   background-color: #ffffff;
-  box-shadow: 0 4px 20px -5px rgba(0,0,0,0.04);
+  box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.04);
 }
 
 // Dialogs & Popups
@@ -373,17 +409,14 @@ mat-hint, mat-error { font-size: 0.85rem; }
 
   .mat-mdc-menu-item,
   .mat-mdc-option {
-    --mat-menu-item-hover-state-layer-color: transparent;
-    --mat-menu-item-focus-state-layer-color: transparent;
-    --mat-option-hover-state-layer-color: transparent;
-    --mat-option-focus-state-layer-color: transparent;
-    --mat-option-selected-state-layer-color: transparent;
-
     &:hover:not([disabled]),
-    &:focus:not([disabled]),
-    &.mat-mdc-option-active,
-    &.mdc-list-item--selected {
-      background-color: transparent !important;
+    &:focus-visible:not([disabled]),
+    &.mat-mdc-option-active {
+      background-color: var(--app-accent-selected-bg);
+    }
+
+    &.mdc-list-item--selected:not([disabled]) {
+      background-color: var(--app-accent-selected-bg);
     }
   }
 }
@@ -394,9 +427,55 @@ mat-hint, mat-error { font-size: 0.85rem; }
   .mdc-snackbar__surface {
     border-radius: 14px !important;
   }
+
+  &.snackbar-success {
+    --mdc-snackbar-container-color: #15803d;
+    --mdc-snackbar-supporting-text-color: #ffffff;
+    --mat-snack-bar-button-color: #dcfce7;
+
+    .mdc-snackbar__surface {
+      background-color: #15803d !important;
+      color: #ffffff !important;
+    }
+  }
+
+  &.snackbar-error {
+    --mdc-snackbar-container-color: #be123c;
+    --mdc-snackbar-supporting-text-color: #ffffff;
+    --mat-snack-bar-button-color: #ffe4e6;
+
+    .mdc-snackbar__surface {
+      background-color: #be123c !important;
+      color: #ffffff !important;
+    }
+  }
+
+  &.snackbar-warning {
+    --mdc-snackbar-container-color: #b45309;
+    --mdc-snackbar-supporting-text-color: #ffffff;
+    --mat-snack-bar-button-color: #fef3c7;
+
+    .mdc-snackbar__surface {
+      background-color: #b45309 !important;
+      color: #ffffff !important;
+    }
+  }
+
+  &.snackbar-info {
+    --mdc-snackbar-container-color: #0f766e;
+    --mdc-snackbar-supporting-text-color: #ffffff;
+    --mat-snack-bar-button-color: #ccfbf1;
+
+    .mdc-snackbar__surface {
+      background-color: #0f766e !important;
+      color: #ffffff !important;
+    }
+  }
 }
 
-.dialog-font { font-size: 0.92rem; }
+.dialog-font {
+  font-size: 0.92rem;
+}
 .dialog-title {
   margin-top: 5px;
   font-weight: 700;
@@ -422,16 +501,22 @@ mat-hint, mat-error { font-size: 0.85rem; }
     background-color: transparent !important;
     color: var(--alert-warning-text) !important;
 
-    span, p {
+    span,
+    p {
       color: var(--alert-warning-text) !important;
       word-break: break-word;
       white-space: normal;
     }
   }
-  mat-icon { color: var(--alert-warning-accent) !important; flex-shrink: 0; margin-right: 8px; }
+  mat-icon {
+    color: var(--alert-warning-accent) !important;
+    flex-shrink: 0;
+    margin-right: 8px;
+  }
 }
 
-.app-full-width-actions, .app-popup-full-width-actions {
+.app-full-width-actions,
+.app-popup-full-width-actions {
   display: flex;
   width: 100%;
   box-sizing: border-box;
@@ -439,7 +524,9 @@ mat-hint, mat-error { font-size: 0.85rem; }
   margin-top: 16px;
   justify-content: space-between;
 }
-.app-popup-full-width-actions { padding: 0 16px 16px 16px; }
+.app-popup-full-width-actions {
+  padding: 0 16px 16px 16px;
+}
 .app-action-button {
   flex: 1;
   width: 100%;
@@ -451,7 +538,8 @@ mat-hint, mat-error { font-size: 0.85rem; }
 }
 
 @media (max-width: 450px) {
-  .app-full-width-actions, .app-popup-full-width-actions {
+  .app-full-width-actions,
+  .app-popup-full-width-actions {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
@@ -468,7 +556,9 @@ mat-hint, mat-error { font-size: 0.85rem; }
   }
 }
 @media (min-width: 471px) {
-  .cdk-overlay-pane.mat-mdc-dialog-panel { width: 450px; }
+  .cdk-overlay-pane.mat-mdc-dialog-panel {
+    width: 450px;
+  }
 }
 @media (max-width: 470px) {
   .cdk-overlay-pane.mat-mdc-dialog-panel {
@@ -485,8 +575,12 @@ mat-hint, mat-error { font-size: 0.85rem; }
   border-radius: 8px;
 }
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 // --- DARK THEME EXPLICIT OVERRIDES ---
@@ -529,10 +623,15 @@ mat-hint, mat-error { font-size: 0.85rem; }
   }
 
   background-color: $dark-background !important;
-  color: $dark-text-primary !important;
+  color: var(--app-text-primary);
 
-  h1, h2, h3, h4, h5, h6, p, span, div, mat-label, .mat-mdc-cell, .mat-mdc-header-cell {
-    color: $dark-text-primary !important;
+  mat-label {
+    color: var(--app-text-secondary);
+  }
+
+  .mat-mdc-cell,
+  .mat-mdc-header-cell {
+    color: var(--app-text-primary);
   }
 
   mat-card-title > h1 {
@@ -557,19 +656,32 @@ mat-hint, mat-error { font-size: 0.85rem; }
   }
 
   /* Material Surfaces */
-  mat-card, .mat-mdc-card, .mdc-dialog__surface, .mat-mdc-menu-panel, .mat-mdc-select-panel, .mat-mdc-table, .mat-mdc-paginator {
+  mat-card,
+  .mat-mdc-card,
+  .mdc-dialog__surface,
+  .mat-mdc-menu-panel,
+  .mat-mdc-select-panel,
+  .mat-mdc-table,
+  .mat-mdc-paginator {
     background-color: $dark-surface !important;
     color: $dark-text-primary !important;
     border-color: $dark-border-primary !important;
-    box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.1) !important;
+    box-shadow:
+      0 10px 40px -10px rgba(0, 0, 0, 0.5),
+      0 1px 3px rgba(0, 0, 0, 0.1) !important;
   }
 
-  mat-card, .mat-mdc-card {
+  mat-card,
+  .mat-mdc-card {
     border-color: var(--app-primary-color) !important;
   }
 
   /* Table borders */
-  .mat-mdc-header-row, .mdc-data-table__header-row, .mat-mdc-row, .mdc-data-table__row, .mat-mdc-paginator-outer-container {
+  .mat-mdc-header-row,
+  .mdc-data-table__header-row,
+  .mat-mdc-row,
+  .mdc-data-table__row,
+  .mat-mdc-paginator-outer-container {
     border-bottom-color: $dark-border-primary !important;
   }
   .smart-table-border-wrapper {
@@ -588,7 +700,8 @@ mat-hint, mat-error { font-size: 0.85rem; }
   .mdc-text-field--outlined:hover .mdc-notched-outline__trailing {
     border-color: $dark-border-hover !important;
   }
-  .mat-mdc-input-element, .mat-mdc-select-value-text {
+  .mat-mdc-input-element,
+  .mat-mdc-select-value-text {
     color: $dark-text-primary !important;
   }
   .mat-mdc-form-field.mat-form-field-disabled .mat-mdc-input-element,
@@ -599,20 +712,27 @@ mat-hint, mat-error { font-size: 0.85rem; }
   .mat-form-field-disabled .mdc-notched-outline__leading,
   .mat-form-field-disabled .mdc-notched-outline__notch,
   .mat-form-field-disabled .mdc-notched-outline__trailing {
-    border-color: rgba(255,255,255,0.05) !important;
+    border-color: rgba(255, 255, 255, 0.05) !important;
   }
 
-  input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
     -webkit-box-shadow: 0 0 0 30px $dark-input-bg inset !important;
     -webkit-text-fill-color: $dark-text-primary !important;
   }
 
   .mat-mdc-form-field.mat-form-field-invalid .mdc-text-field--outlined {
-    .mdc-notched-outline__leading, .mdc-notched-outline__notch, .mdc-notched-outline__trailing {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
       border-color: $dark-error !important;
     }
   }
-  mat-error { color: $dark-error !important; }
+  mat-error {
+    color: $dark-error !important;
+  }
 
   /* Primary Icon Legibility Fix (dark primary brand color on dark surfaces) */
   .mat-icon.mat-primary {
@@ -620,11 +740,19 @@ mat-hint, mat-error { font-size: 0.85rem; }
   }
 
   /* Accent Button Fix */
-  .mat-mdc-button.mat-accent, .mat-mdc-raised-button.mat-accent, .mat-mdc-unelevated-button.mat-accent,
-  .mat-mdc-stroked-button.mat-accent, .mat-mdc-fab.mat-accent, .mat-mdc-mini-fab.mat-accent, .mat-mdc-icon-button.mat-accent {
+  .mat-mdc-button.mat-accent,
+  .mat-mdc-raised-button.mat-accent,
+  .mat-mdc-unelevated-button.mat-accent,
+  .mat-mdc-stroked-button.mat-accent,
+  .mat-mdc-fab.mat-accent,
+  .mat-mdc-mini-fab.mat-accent,
+  .mat-mdc-icon-button.mat-accent {
     color: $app-on-accent-color !important;
   }
-  .mat-mdc-raised-button.mat-accent, .mat-mdc-unelevated-button.mat-accent, .mat-mdc-fab.mat-accent, .mat-mdc-mini-fab.mat-accent {
+  .mat-mdc-raised-button.mat-accent,
+  .mat-mdc-unelevated-button.mat-accent,
+  .mat-mdc-fab.mat-accent,
+  .mat-mdc-mini-fab.mat-accent {
     background-color: $app-accent-color !important;
   }
 
@@ -636,7 +764,10 @@ mat-hint, mat-error { font-size: 0.85rem; }
     border-left: 6px solid var(--alert-warning-accent) !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
 
-    mat-card-content, span, p, div {
+    mat-card-content,
+    span,
+    p,
+    div {
       background-color: transparent !important;
       color: var(--alert-warning-text) !important;
     }
@@ -656,16 +787,26 @@ mat-hint, mat-error { font-size: 0.85rem; }
     background-color: $dark-tab-background !important;
     box-shadow: none !important;
   }
-  .mat-mdc-tab .mdc-tab__text-label { color: $dark-text-secondary !important; }
-  .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label { color: $dark-text-primary !important; }
-  .mat-mdc-tab .mdc-tab-indicator__content--underline { border-color: $app-accent-color !important; }
+  .mat-mdc-tab .mdc-tab__text-label {
+    color: $dark-text-secondary !important;
+  }
+  .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
+    color: $dark-text-primary !important;
+  }
+  .mat-mdc-tab .mdc-tab-indicator__content--underline {
+    border-color: $app-accent-color !important;
+  }
 
-  .mat-toolbar.mat-primary, .footer {
+  .mat-toolbar.mat-primary,
+  .footer {
     background-color: $dark-surface !important;
     color: $dark-text-primary !important;
     border-bottom: 1px solid $dark-border-primary;
   }
-  .footer { border-top: 1px solid $dark-border-primary; border-bottom: none; }
+  .footer {
+    border-top: 1px solid $dark-border-primary;
+    border-bottom: none;
+  }
 
   .mdc-tooltip__surface {
     background-color: $dark-text-primary !important;
@@ -679,14 +820,25 @@ mat-hint, mat-error { font-size: 0.85rem; }
 }
 
 // --- REMOVE PASSWORD REVEAL ICON ---
-input[type="password"]::-ms-reveal,
-input[type="password"]::-ms-clear {
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
   display: none !important;
 }
 
 .dialog-temporarily-hidden {
   visibility: hidden !important;
   pointer-events: none !important;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .skeleton-loader {
+    animation: none;
+  }
 }
 
 /* Skip-to-content accessibility link */

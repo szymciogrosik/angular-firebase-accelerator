@@ -1,10 +1,10 @@
-import { TestBed } from '@angular/core/testing';
-import { AccessRoleService } from './access-role.service';
-import { AuthService } from './auth.service';
-import { signal } from '@angular/core';
-import { of } from 'rxjs';
-import { AccessRole } from '../../_models/user/access-role';
-import { CustomUser } from '../../_models/user/custom-user';
+import {TestBed} from '@angular/core/testing';
+import {AccessRoleService} from './access-role.service';
+import {AuthService} from './auth.service';
+import {signal} from '@angular/core';
+import {of} from 'rxjs';
+import {AccessRole} from '../../_models/user/access-role';
+import {CustomUser} from '../../_models/user/custom-user';
 
 describe('AccessRoleService', () => {
   let service: AccessRoleService;
@@ -39,10 +39,7 @@ describe('AccessRoleService', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        AccessRoleService,
-        { provide: AuthService, useValue: mockAuthService }
-      ]
+      providers: [AccessRoleService, {provide: AuthService, useValue: mockAuthService}]
     });
 
     service = TestBed.inject(AccessRoleService);

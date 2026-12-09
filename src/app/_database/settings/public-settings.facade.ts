@@ -12,7 +12,7 @@ export class PublicSettingsFacade {
 
   public readonly settings = toSignal(
     this.settingsDb.getDocument('general').pipe(
-      map(val => val === undefined ? null : val),
+      map(val => (val === undefined ? null : val)),
       catchError(err => {
         console.error('Failed to load public settings', err);
         return of(null);
@@ -30,8 +30,9 @@ export class PublicSettingsFacade {
   public async saveSettings(payload: PublicSettings): Promise<void> {
     try {
       await this.settingsDb.update('general', payload);
-    } catch (e: any) {
-      if (e.code === 'not-found') {
+    } catch (e: unknown) {
+      const code = (e as {code?: string} | null)?.code;
+      if (code === 'not-found') {
         await this.settingsDb.setDocument('general', payload);
       } else {
         throw e;

@@ -37,12 +37,19 @@ describe('ThemeService', () => {
   it('should toggle theme when allowDarkMode is true', async () => {
     TestBed.flushEffects();
 
+    expect(service.allowDarkMode()).toBe(true);
+    expect(service.isDarkTheme()).toBe(false);
+
     service.toggleTheme();
+    TestBed.flushEffects();
+    expect(service.isDarkTheme()).toBe(true);
     expect(await firstValueFrom(service.isDarkTheme$)).toBe(true);
     expect(document.body.classList.contains('dark-theme')).toBe(true);
     expect(localStorage.getItem('app-theme')).toBe('true');
 
     service.toggleTheme();
+    TestBed.flushEffects();
+    expect(service.isDarkTheme()).toBe(false);
     expect(await firstValueFrom(service.isDarkTheme$)).toBe(false);
     expect(document.body.classList.contains('dark-theme')).toBe(false);
     expect(localStorage.getItem('app-theme')).toBe('false');
@@ -52,7 +59,9 @@ describe('ThemeService', () => {
     settingsSignal.set({allowDarkMode: false});
     TestBed.flushEffects();
 
+    expect(service.allowDarkMode()).toBe(false);
     service.toggleTheme();
+    expect(service.isDarkTheme()).toBe(false);
     expect(await firstValueFrom(service.isDarkTheme$)).toBe(false);
     expect(document.body.classList.contains('dark-theme')).toBe(false);
   });
@@ -107,14 +116,20 @@ describe('ThemeService', () => {
     expect(await firstValueFrom(reactiveService.isDarkTheme$)).toBe(false);
 
     changeListener?.({matches: true} as MediaQueryListEvent);
+    TestBed.flushEffects();
+    expect(reactiveService.isDarkTheme()).toBe(true);
     expect(await firstValueFrom(reactiveService.isDarkTheme$)).toBe(true);
     expect(document.body.classList.contains('dark-theme')).toBe(true);
 
     // Once user manually toggles, system changes should be ignored
     reactiveService.toggleTheme();
+    TestBed.flushEffects();
+    expect(reactiveService.isDarkTheme()).toBe(false);
     expect(await firstValueFrom(reactiveService.isDarkTheme$)).toBe(false);
 
     changeListener?.({matches: true} as MediaQueryListEvent);
+    TestBed.flushEffects();
+    expect(reactiveService.isDarkTheme()).toBe(false);
     expect(await firstValueFrom(reactiveService.isDarkTheme$)).toBe(false);
   });
 });

@@ -8,6 +8,12 @@
   flex-direction: column;
   align-items: center;
   gap: 20px;
+
+  .avatar-skeleton {
+    width: auto;
+    display: flex;
+    justify-content: center;
+  }
 }
 
 .error-container {
@@ -64,10 +70,27 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
+.avatar-preview-btn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--app-accent-color);
+    outline-offset: -2px;
+  }
+}
+
 .avatar-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .avatar-clickable {
@@ -85,6 +108,27 @@
   color: var(--app-text-secondary);
   text-transform: uppercase;
   letter-spacing: 2px;
+}
+
+.profile-security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--separator-line);
+
+  .app-action-button {
+    flex: 1 1 200px;
+    width: auto;
+  }
+
+  @media (max-width: 767px) {
+    .app-action-button {
+      flex: 1 1 100%;
+      width: 100%;
+    }
+  }
 }
 
 .profile-danger-zone {

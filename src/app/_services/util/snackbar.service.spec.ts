@@ -63,4 +63,58 @@ describe('SnackbarService', () => {
     service.openForeverSnackBar('Forever message');
     expect(mockSnackBar.open).toHaveBeenCalledWith('Forever message', 'Dismiss');
   });
+
+  it('should open forever snackbar with custom action and invoke onAction callback', () => {
+    const actionCallback = vi.fn();
+    let actionSubscriber: (() => void) | undefined;
+    mockSnackBar.open.mockReturnValue({
+      onAction: () => ({
+        subscribe: (cb: () => void) => {
+          actionSubscriber = cb;
+        }
+      })
+    });
+
+    service.openForeverSnackBar('Update ready', 'Reload', actionCallback);
+    expect(mockSnackBar.open).toHaveBeenCalledWith('Update ready', 'Reload');
+
+    actionSubscriber?.();
+    expect(actionCallback).toHaveBeenCalledTimes(1);
+  });
+
+  it('should open success snackbar with polite politeness and success panelClass', () => {
+    service.success('Saved!');
+    expect(mockSnackBar.open).toHaveBeenCalledWith('Saved!', 'Dismiss', {
+      duration: SnackbarService.SHORT_DURATION,
+      panelClass: ['snackbar-success'],
+      politeness: 'polite'
+    });
+  });
+
+  it('should open error snackbar with assertive politeness and error panelClass', () => {
+    service.error('Failed!');
+    expect(mockSnackBar.open).toHaveBeenCalledWith('Failed!', 'Dismiss', {
+      duration: SnackbarService.MEDIUM_DURATION,
+      panelClass: ['snackbar-error'],
+      politeness: 'assertive'
+    });
+  });
+
+  it('should open warning snackbar with polite politeness and warning panelClass', () => {
+    service.warning('Careful!', 3000);
+    expect(mockSnackBar.open).toHaveBeenCalledWith('Careful!', 'Dismiss', {
+      duration: 3000,
+      panelClass: ['snackbar-warning'],
+      politeness: 'polite'
+    });
+  });
+
+  it('should open info snackbar with polite politeness and info panelClass', () => {
+    service.info('FYI');
+    expect(mockSnackBar.open).toHaveBeenCalledWith('FYI', 'Dismiss', {
+      duration: SnackbarService.SHORT_DURATION,
+      panelClass: ['snackbar-info'],
+      politeness: 'polite'
+    });
+  });
 });

@@ -1,4 +1,14 @@
-import {ChangeDetectionStrategy, Component, effect, ElementRef, inject, input, OnInit, output, viewChild} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  OnInit,
+  output,
+  viewChild
+} from '@angular/core';
 import {AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {CustomUser} from '../../_models/user/custom-user';
 import {AccessRole} from '../../_models/user/access-role';
@@ -50,12 +60,15 @@ export class UserFormComponent implements OnInit {
     effect(() => {
       const user = this.user();
       if (user && this.userForm) {
-        this.userForm.patchValue({
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          roles: user.roles || []
-        }, { emitEvent: false });
+        this.userForm.patchValue(
+          {
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            roles: user.roles || []
+          },
+          {emitEvent: false}
+        );
       }
     });
   }
@@ -69,7 +82,7 @@ export class UserFormComponent implements OnInit {
     this.userForm = this.formBuilder.group({
       email: [{value: userVal?.email || '', disabled: this.disableEmail()}, [Validators.required, Validators.email]],
       firstName: [userVal?.firstName || '', [Validators.required]],
-      lastName: [userVal?.lastName || '', [Validators.required]],
+      lastName: [userVal?.lastName || '', [Validators.required]]
     });
 
     if (this.showRoles()) {
@@ -133,8 +146,7 @@ export class UserFormComponent implements OnInit {
     return '';
   }
 
-  get formControls(): { [key: string]: AbstractControl; } {
+  get formControls(): {[key: string]: AbstractControl} {
     return this.userForm.controls;
   }
 }
-

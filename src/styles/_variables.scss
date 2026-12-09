@@ -1,6 +1,6 @@
 // Pure SCSS variables only — this partial MUST NOT emit any CSS rules.
 // Safe to @use in component stylesheets without duplicating global styles or Angular Material themes.
-@forward "src/environments/variables.scss";
+@forward 'src/environments/variables.scss';
 
 $app-red-color: #ef4444;
 $app-green-color: #10b981;

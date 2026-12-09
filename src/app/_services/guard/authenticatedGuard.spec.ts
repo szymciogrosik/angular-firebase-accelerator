@@ -16,7 +16,10 @@ describe('authenticatedGuard', () => {
       isLoggedIn: signal(false)
     };
     mockRouter = {
-      createUrlTree: vi.fn().mockName('Router.createUrlTree').mockReturnValue({} as any)
+      createUrlTree: vi
+        .fn()
+        .mockName('Router.createUrlTree')
+        .mockReturnValue({} as any)
     };
 
     TestBed.configureTestingModule({

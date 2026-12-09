@@ -11,12 +11,7 @@ import {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [
-    RouterOutlet,
-    TranslatePipe,
-    MatCardModule,
-    SectionNavLayoutComponent
-  ],
+  imports: [RouterOutlet, TranslatePipe, MatCardModule, SectionNavLayoutComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

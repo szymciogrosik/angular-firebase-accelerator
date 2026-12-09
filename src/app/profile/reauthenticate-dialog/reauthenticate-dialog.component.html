@@ -12,11 +12,29 @@
 
     <mat-dialog-actions>
       <div class="app-popup-full-width-actions">
-        <button type="button" mat-raised-button color="warn" class="app-action-button" (click)="onCancel()" [disabled]="isLoading()">
+        <button
+          type="button"
+          mat-raised-button
+          color="warn"
+          class="app-action-button"
+          (click)="onCancel()"
+          [disabled]="isLoading()"
+        >
           {{ 'dialog.cancel' | translate }}
         </button>
-        <button type="button" mat-raised-button color="primary" class="app-action-button" (click)="onGoogleReauth()" [disabled]="isLoading()">
-          {{ 'reauth.googleButton' | translate }}
+        <button
+          type="button"
+          mat-raised-button
+          color="primary"
+          class="app-action-button"
+          (click)="onGoogleReauth()"
+          [disabled]="isLoading()"
+        >
+          @if (isLoading()) {
+            <mat-spinner [diameter]="20"></mat-spinner>
+          } @else {
+            {{ 'reauth.googleButton' | translate }}
+          }
         </button>
       </div>
     </mat-dialog-actions>
@@ -27,10 +45,22 @@
 
         <mat-form-field appearance="outline" class="reauth-field">
           <mat-label>{{ 'reauth.passwordLabel' | translate }}</mat-label>
-          <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" autocomplete="current-password" required>
-          <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()"
-                  [attr.aria-label]="'reauth.passwordLabel' | translate" [attr.aria-pressed]="hidePassword()">
-            <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          <input
+            matInput
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="'a11y.togglePasswordVisibility' | translate"
+            [attr.aria-pressed]="hidePassword()"
+          >
+            <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
           <mat-error>{{ 'registration.validation.mandatoryField' | translate }}</mat-error>
         </mat-form-field>
@@ -42,11 +72,22 @@
 
       <mat-dialog-actions>
         <div class="app-popup-full-width-actions">
-          <button type="button" mat-raised-button color="warn" class="app-action-button" (click)="onCancel()" [disabled]="isLoading()">
+          <button
+            type="button"
+            mat-raised-button
+            color="warn"
+            class="app-action-button"
+            (click)="onCancel()"
+            [disabled]="isLoading()"
+          >
             {{ 'dialog.cancel' | translate }}
           </button>
           <button type="submit" mat-raised-button color="primary" class="app-action-button" [disabled]="isLoading()">
-            {{ 'reauth.confirmButton' | translate }}
+            @if (isLoading()) {
+              <mat-spinner [diameter]="20"></mat-spinner>
+            } @else {
+              {{ 'reauth.confirmButton' | translate }}
+            }
           </button>
         </div>
       </mat-dialog-actions>

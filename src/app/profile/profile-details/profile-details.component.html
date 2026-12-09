@@ -1,7 +1,7 @@
 <div class="profile-details-wrapper">
   @if (isLoading()) {
     <div class="loader-container">
-      <app-skeleton width="150px" appearance="circle"></app-skeleton>
+      <app-skeleton class="avatar-skeleton" width="150px" appearance="circle"></app-skeleton>
       <app-skeleton height="56px"></app-skeleton>
       <app-skeleton height="56px"></app-skeleton>
       <app-skeleton height="56px"></app-skeleton>
@@ -15,54 +15,123 @@
       <div class="avatar-container">
         <div class="avatar-wrapper">
           @if (user()!.photoUrl) {
-            <img [src]="user()!.photoUrl" alt="Profile Picture" class="avatar-image avatar-clickable"
-                 fetchpriority="high"
-                 (click)="openPreviewDialog(user()!.photoUrl!)">
+            <button
+              type="button"
+              class="avatar-preview-btn"
+              [attr.aria-label]="'profile.photo.previewAriaLabel' | translate"
+              (click)="openPreviewDialog(user()!.photoUrl!)"
+            >
+              <img
+                [src]="user()!.photoUrl"
+                [alt]="'profile.photo.alt' | translate"
+                class="avatar-image avatar-clickable"
+                fetchpriority="high"
+              />
+            </button>
           } @else {
-            <div class="avatar-fallback">{{ user()!.firstName.charAt(0) || '' }}{{ user()!.lastName.charAt(0) || '' }}</div>
+            <div class="avatar-fallback">
+              {{ user()!.firstName.charAt(0) || '' }}{{ user()!.lastName.charAt(0) || '' }}
+            </div>
           }
         </div>
         @if (allowForProfilePictureChange()) {
           @if (user()!.photoUrl) {
-            <button mat-mini-fab color="warn" class="remove-photo-fab" (click)="onRemovePhoto()"
-                    [matTooltip]="'profile.button.removePhoto' | translate">
-              <mat-icon>delete_outline</mat-icon>
+            <button
+              type="button"
+              mat-mini-fab
+              color="warn"
+              class="remove-photo-fab"
+              (click)="onRemovePhoto()"
+              [matTooltip]="'profile.button.removePhoto' | translate"
+              [attr.aria-label]="'profile.button.removePhoto' | translate"
+            >
+              <mat-icon aria-hidden="true">delete_outline</mat-icon>
             </button>
           }
-          <button mat-mini-fab color="primary" class="change-photo-fab" (click)="fileInput.click()"
-                  [matTooltip]="'profile.button.changePhoto' | translate">
-            <mat-icon>photo_camera</mat-icon>
+          <button
+            type="button"
+            mat-mini-fab
+            color="primary"
+            class="change-photo-fab"
+            (click)="fileInput.click()"
+            [matTooltip]="'profile.button.changePhoto' | translate"
+            [attr.aria-label]="'profile.button.changePhoto' | translate"
+          >
+            <mat-icon aria-hidden="true">photo_camera</mat-icon>
           </button>
-          <input type="file" #fileInput hidden [accept]="allowedImageAccept" (change)="onFileSelected($event)">
+          <input type="file" #fileInput hidden [accept]="allowedImageAccept" (change)="onFileSelected($event)" />
         }
       </div>
     </div>
 
-    <app-user-form #userFormComponent [user]="user()" [showPassword]="false" [showRoles]="false" [disableEmail]="true"
-                   (formSubmit)="onFormSubmit($event)"></app-user-form>
+    <app-user-form
+      #userFormComponent
+      [user]="user()"
+      [showPassword]="false"
+      [showRoles]="false"
+      [disableEmail]="true"
+      (formSubmit)="onFormSubmit($event)"
+    ></app-user-form>
+
+    <div class="app-full-width-actions">
+      <button
+        type="button"
+        mat-raised-button
+        color="primary"
+        class="app-action-button"
+        [disabled]="userFormComponent.userForm.invalid"
+        (click)="userFormComponent.triggerSubmit()"
+      >
+        {{ 'profile.button.save' | translate }}
+      </button>
+    </div>
+
+    <div class="profile-security-actions">
+      <button
+        type="button"
+        mat-raised-button
+        color="accent"
+        class="app-action-button"
+        (click)="openChangePasswordDialog()"
+      >
+        <mat-icon aria-hidden="true">lock</mat-icon>
+        {{ 'profile.button.changePassword' | translate }}
+      </button>
+
+      <button
+        type="button"
+        mat-raised-button
+        color="accent"
+        class="app-action-button"
+        (click)="openChangeEmailDialog()"
+      >
+        <mat-icon aria-hidden="true">mail</mat-icon>
+        {{ 'profile.emailChange.button' | translate }}
+      </button>
+
+      @if (!isGoogleLinked()) {
+        <button type="button" mat-raised-button color="accent" class="app-action-button" (click)="onLinkGoogle()">
+          <mat-icon aria-hidden="true">link</mat-icon>
+          {{ 'profile.providers.linkGoogle' | translate }}
+        </button>
+      } @else if (canUnlinkGoogle()) {
+        <button type="button" mat-raised-button color="warn" class="app-action-button" (click)="onUnlinkGoogle()">
+          <mat-icon aria-hidden="true">link_off</mat-icon>
+          {{ 'profile.providers.unlinkGoogle' | translate }}
+        </button>
+      }
+    </div>
+
+    <div class="profile-danger-zone">
+      <button type="button" mat-raised-button color="warn" class="app-action-button" (click)="onDeleteAccount()">
+        <mat-icon aria-hidden="true">delete_forever</mat-icon>
+        {{ 'profile.button.deleteAccount' | translate }}
+      </button>
+    </div>
   } @else {
     <div class="error-container">
-      <mat-icon color="warn">error</mat-icon>
+      <mat-icon color="warn" aria-hidden="true">error</mat-icon>
       <p>{{ 'profile.error.notFound' | translate }}</p>
     </div>
   }
-
-  <div class="app-full-width-actions">
-    <button mat-raised-button color="accent" class="app-action-button" [disabled]="isLoading() || !user()"
-            (click)="openChangePasswordDialog()">
-      {{ 'profile.button.changePassword' | translate }}
-    </button>
-    <button mat-raised-button color="primary" class="app-action-button" [disabled]="isLoading() || userFormComponent()?.userForm?.invalid"
-            (click)="userFormComponent()?.triggerSubmit()">
-      {{ 'profile.button.save' | translate }}
-    </button>
-  </div>
-
-  <div class="profile-danger-zone">
-    <button mat-raised-button color="warn" class="app-action-button" [disabled]="isLoading() || !user()"
-            (click)="onDeleteAccount()">
-      <mat-icon aria-hidden="true">delete_forever</mat-icon>
-      {{ 'profile.button.deleteAccount' | translate }}
-    </button>
-  </div>
 </div>

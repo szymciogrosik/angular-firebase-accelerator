@@ -40,10 +40,11 @@ module.exports = tseslint.config(
           style: 'kebab-case',
         },
       ],
-      '@typescript-eslint/no-explicit-any': 'warn',
+      '@angular-eslint/prefer-on-push-component-change-detection': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-empty-function': 'warn',
-      '@angular-eslint/no-empty-lifecycle-method': 'warn',
-      'prefer-const': 'warn',
+      '@angular-eslint/no-empty-lifecycle-method': 'error',
+      'prefer-const': 'error',
       '@typescript-eslint/no-unused-vars': [
         'warn',
         {
@@ -54,14 +55,21 @@ module.exports = tseslint.config(
     },
   },
   {
+    files: ['**/*.spec.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-empty-function': 'off',
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [
       ...angular.configs.templateRecommended,
       ...angular.configs.templateAccessibility,
     ],
     rules: {
-      '@angular-eslint/template/click-events-have-key-events': 'warn',
-      '@angular-eslint/template/interactive-supports-focus': 'warn',
+      '@angular-eslint/template/click-events-have-key-events': 'error',
+      '@angular-eslint/template/interactive-supports-focus': 'error',
     },
   },
 );

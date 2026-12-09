@@ -12,9 +12,7 @@ export class StandardUserDbService {
   constructor() {}
 
   public watchUser(uid: string, _email?: string | null): Observable<CustomUser | null> {
-    return this.userDbService.getUser(uid).pipe(
-      map(user => user ?? null)
-    );
+    return this.userDbService.getUser(uid).pipe(map(user => user ?? null));
   }
 
   public async create(newUser: CustomUser): Promise<void> {

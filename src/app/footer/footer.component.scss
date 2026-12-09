@@ -1,4 +1,4 @@
-@use "src/styles/_variables.scss" as *;
+@use 'src/styles/_variables.scss' as *;
 
 .footer {
   margin: 0;
@@ -41,7 +41,10 @@
 }
 
 .footer-shadow {
-  box-shadow: 0 -3px 5px -1px #0003, 0 -6px 10px #00000024, 0 -1px 18px #0000001f;
+  box-shadow:
+    0 -3px 5px -1px #0003,
+    0 -6px 10px #00000024,
+    0 -1px 18px #0000001f;
 }
 
 .icons-container {
@@ -81,6 +84,20 @@
   &:hover {
     color: $footer-element-color;
     text-decoration: underline;
+  }
+}
+
+.legal-link-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--app-accent-color);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 }
 

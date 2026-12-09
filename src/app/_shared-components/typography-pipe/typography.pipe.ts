@@ -1,6 +1,6 @@
-import { Pipe, PipeTransform, inject } from '@angular/core';
-import { CustomTranslateService } from '../../_services/translate/custom-translate.service';
-import { LanguageEnum } from '../../_services/translate/language-enum';
+import {Pipe, PipeTransform, inject} from '@angular/core';
+import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
+import {LanguageEnum} from '../../_services/translate/language-enum';
 
 @Pipe({
   name: 'typography',
@@ -15,11 +15,47 @@ export class TypographyPipe implements PipeTransform {
    */
   private readonly orphansConfig: Record<string, string[]> = {
     [LanguageEnum.POLISH]: [
-      'i', 'a', 'o', 'u', 'w', 'z',
-      'oraz', 'lecz', 'pod', 'nad', 'za', 'dla', 'przed', 'przy', 'po', 'od', 'do', 'na', 'ze', 'we', 'co', 'że'
+      'i',
+      'a',
+      'o',
+      'u',
+      'w',
+      'z',
+      'oraz',
+      'lecz',
+      'pod',
+      'nad',
+      'za',
+      'dla',
+      'przed',
+      'przy',
+      'po',
+      'od',
+      'do',
+      'na',
+      'ze',
+      'we',
+      'co',
+      'że'
     ],
     [LanguageEnum.ENGLISH]: [
-      'a', 'an', 'the', 'and', 'or', 'in', 'on', 'at', 'to', 'by', 'of', 'with', 'for', 'is', 'it', 'as', 'if'
+      'a',
+      'an',
+      'the',
+      'and',
+      'or',
+      'in',
+      'on',
+      'at',
+      'to',
+      'by',
+      'of',
+      'with',
+      'for',
+      'is',
+      'it',
+      'as',
+      'if'
     ]
   };
 

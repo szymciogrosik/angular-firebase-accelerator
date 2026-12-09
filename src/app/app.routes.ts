@@ -33,13 +33,17 @@ export const appRoutes: Routes = [
       {
         path: RedirectionEnum.ADMIN_SETTINGS_GLOBAL_USERS,
         title: 'page.titles.adminUsers',
-        loadComponent: () => import('./admin/settings/global-settings/users/users.component').then(m => m.UsersComponent),
+        loadComponent: () =>
+          import('./admin/settings/global-settings/users/users.component').then(m => m.UsersComponent),
         canActivate: [adminRoleGuard([AccessRole.ADMIN_CORE_SETTINGS])]
       },
       {
         path: RedirectionEnum.ADMIN_SETTINGS_GLOBAL_PUBLIC,
         title: 'page.titles.adminSettings',
-        loadComponent: () => import('./admin/settings/global-settings/public-settings/public-settings.component').then(m => m.PublicSettingsComponent),
+        loadComponent: () =>
+          import('./admin/settings/global-settings/public-settings/public-settings.component').then(
+            m => m.PublicSettingsComponent
+          ),
         canActivate: [adminRoleGuard([AccessRole.ADMIN_CORE_SETTINGS])]
       },
       {
@@ -62,12 +66,14 @@ export const appRoutes: Routes = [
       {
         path: RedirectionEnum.PROFILE_DETAILS,
         title: 'page.titles.profile',
-        loadComponent: () => import('./profile/profile-details/profile-details.component').then(m => m.ProfileDetailsComponent)
+        loadComponent: () =>
+          import('./profile/profile-details/profile-details.component').then(m => m.ProfileDetailsComponent)
       },
       {
         path: RedirectionEnum.PROFILE_ROLES,
         title: 'page.titles.profileRoles',
-        loadComponent: () => import('./profile/profile-roles/profile-roles.component').then(m => m.ProfileRolesComponent)
+        loadComponent: () =>
+          import('./profile/profile-roles/profile-roles.component').then(m => m.ProfileRolesComponent)
       },
       {
         path: RedirectionEnum.HOME,
@@ -88,7 +94,8 @@ export const appRoutes: Routes = [
   {
     path: RedirectionEnum.TERMS,
     title: 'page.titles.terms',
-    loadComponent: () => import('./legal/terms-of-service/terms-of-service.component').then(m => m.TermsOfServiceComponent)
+    loadComponent: () =>
+      import('./legal/terms-of-service/terms-of-service.component').then(m => m.TermsOfServiceComponent)
   },
   {
     path: RedirectionEnum.COOKIES,

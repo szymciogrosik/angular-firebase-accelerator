@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
-import { MaintenanceComponent } from './maintenance.component';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {provideTranslateService} from '@ngx-translate/core';
+import {MaintenanceComponent} from './maintenance.component';
 
 describe('MaintenanceComponent', () => {
   let component: MaintenanceComponent;

@@ -1,4 +1,4 @@
-import {Select} from "./select";
+import {Select} from './select';
 
 export const select_genders: Select[] = [
   new Select('female', 'registration.select.gender.female'),

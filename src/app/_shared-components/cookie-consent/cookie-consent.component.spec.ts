@@ -44,10 +44,17 @@ describe('CookieConsentComponent', () => {
     vi.useFakeTimers();
     try {
       localStorage.setItem('cookie_consent', 'essential');
-      component.ngOnInit();
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [CookieConsentComponent],
+        providers: [provideRouter([]), provideTranslateService()]
+      });
+      const freshFixture = TestBed.createComponent(CookieConsentComponent);
+      const freshComponent = freshFixture.componentInstance;
+      freshComponent.ngOnInit();
 
       vi.advanceTimersByTime(850);
-      expect(component.visible()).toBe(false);
+      expect(freshComponent.visible()).toBe(false);
     } finally {
       vi.useRealTimers();
     }

@@ -5,9 +5,11 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatIconModule} from '@angular/material/icon';
 import {MatInputModule} from '@angular/material/input';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {TranslatePipe} from '@ngx-translate/core';
 import {AuthService} from '../../_services/auth/auth.service';
 import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
+import {getFirebaseAuthErrorKey, isPopupClosedError} from '../../_services/auth/firebase-error.util';
 
 export interface ReauthenticateDialogData {
   providerId?: string;
@@ -24,7 +26,8 @@ export interface ReauthenticateDialogData {
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    MatIconModule
+    MatIconModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './reauthenticate-dialog.component.html',
   styleUrl: './reauthenticate-dialog.component.scss'
@@ -62,12 +65,8 @@ export class ReauthenticateDialogComponent {
     try {
       await this.authService.reauthenticateWithPassword(this.passwordForm.controls.password.value);
       this.dialogRef.close(true);
-    } catch (error: any) {
-      if (error?.code === 'auth/wrong-password' || error?.code === 'auth/invalid-credential') {
-        this.errorMessage.set(this.translateService.get('reauth.error.wrongPassword'));
-      } else {
-        this.errorMessage.set(this.translateService.get('reauth.error.generic'));
-      }
+    } catch (error: unknown) {
+      this.errorMessage.set(this.translateService.get(getFirebaseAuthErrorKey(error, 'reauth.error.generic')));
     } finally {
       this.isLoading.set(false);
     }
@@ -79,11 +78,11 @@ export class ReauthenticateDialogComponent {
     try {
       await this.authService.reauthenticateWithGoogle();
       this.dialogRef.close(true);
-    } catch (error: any) {
-      if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') {
+    } catch (error: unknown) {
+      if (isPopupClosedError(error)) {
         return;
       }
-      this.errorMessage.set(this.translateService.get('reauth.error.generic'));
+      this.errorMessage.set(this.translateService.get(getFirebaseAuthErrorKey(error, 'reauth.error.generic')));
     } finally {
       this.isLoading.set(false);
     }

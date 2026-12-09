@@ -1,17 +1,16 @@
 import {Injectable, inject} from '@angular/core';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {CustomTranslateService} from "../translate/custom-translate.service";
+import {CustomTranslateService} from '../translate/custom-translate.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SnackbarService {
-
   static SHORT_DURATION: number = 5000;
   static MEDIUM_DURATION: number = 7500;
   static LONG_DURATION: number = 20000;
 
-  static DISMISS_ACTION: string = "snackbar.default.dismiss";
+  static DISMISS_ACTION: string = 'snackbar.default.dismiss';
 
   private snackBar = inject(MatSnackBar);
   private translateService = inject(CustomTranslateService);
@@ -47,4 +46,35 @@ export class SnackbarService {
     }
   }
 
+  public success(message: string, duration: number = SnackbarService.SHORT_DURATION): void {
+    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+      duration,
+      panelClass: ['snackbar-success'],
+      politeness: 'polite'
+    });
+  }
+
+  public error(message: string, duration: number = SnackbarService.MEDIUM_DURATION): void {
+    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+      duration,
+      panelClass: ['snackbar-error'],
+      politeness: 'assertive'
+    });
+  }
+
+  public warning(message: string, duration: number = SnackbarService.MEDIUM_DURATION): void {
+    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+      duration,
+      panelClass: ['snackbar-warning'],
+      politeness: 'polite'
+    });
+  }
+
+  public info(message: string, duration: number = SnackbarService.SHORT_DURATION): void {
+    this.snackBar.open(message, this.translateService.get(SnackbarService.DISMISS_ACTION), {
+      duration,
+      panelClass: ['snackbar-info'],
+      politeness: 'polite'
+    });
+  }
 }

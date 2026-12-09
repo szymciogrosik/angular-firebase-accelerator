@@ -17,8 +17,7 @@ export class UserFacade {
     this.authService.loggedUser().pipe(
       switchMap(user => {
         const isAdmin =
-          user?.roles?.includes(AccessRole.ADMIN_CORE_SETTINGS) ||
-          user?.roles?.includes(AccessRole.ADMIN_PAGE_ACCESS);
+          user?.roles?.includes(AccessRole.ADMIN_CORE_SETTINGS) || user?.roles?.includes(AccessRole.ADMIN_PAGE_ACCESS);
         if (isAdmin) {
           return this.userDb.getAll().pipe(
             catchError(err => {

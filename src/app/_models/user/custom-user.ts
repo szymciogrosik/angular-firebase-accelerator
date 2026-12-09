@@ -1,4 +1,4 @@
-import {AccessRole} from "./access-role";
+import {AccessRole} from './access-role';
 
 export interface CustomUser {
   readonly id: string;

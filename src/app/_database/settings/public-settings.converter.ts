@@ -3,7 +3,7 @@ import {PublicSettings} from '../../_models/settings/public-settings';
 
 export const publicSettingsConverter: FirestoreDataConverter<PublicSettings> = {
   toFirestore(settings: PublicSettings): any {
-    const { id, ...dataToSave } = settings;
+    const {id, ...dataToSave} = settings;
     return dataToSave;
   },
   fromFirestore(snapshot: QueryDocumentSnapshot, options: SnapshotOptions): PublicSettings {

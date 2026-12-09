@@ -27,8 +27,9 @@ Before editing any files, ask the user for the following details (group them int
 3. **Cloudinary Config** *(optional, local only)*
    - `cloudName` and `uploadPreset` (only for local `src/environments/environment.ts`; CI files keep placeholders).
 
-4. **Legal & Contact Info**
+4. **Legal, Contact & Social Links**
    - App owner / administrator name and contact email (for Privacy Policy / Terms of Service in `pl.json` and `en.json`).
+   - *(Optional)* Social links (`environment.socialLinks` for Footer) and Firebase `appCheckSiteKey` (reCAPTCHA v3 site key).
 
 5. **Branding & Colors**
    - Desired **Primary Brand Color** (hex code or color description, e.g. `#1e3a5f` deep navy) and optional **Accent Color** — or confirm if they want to keep the template's default palette for now.

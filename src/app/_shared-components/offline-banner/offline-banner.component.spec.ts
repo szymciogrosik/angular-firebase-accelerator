@@ -1,8 +1,8 @@
-import { signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService } from '@ngx-translate/core';
-import { NetworkStatusService } from '../../_services/util/network-status.service';
-import { OfflineBannerComponent } from './offline-banner.component';
+import {signal} from '@angular/core';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {provideTranslateService} from '@ngx-translate/core';
+import {NetworkStatusService} from '../../_services/util/network-status.service';
+import {OfflineBannerComponent} from './offline-banner.component';
 
 describe('OfflineBannerComponent', () => {
   let fixture: ComponentFixture<OfflineBannerComponent>;
@@ -18,7 +18,7 @@ describe('OfflineBannerComponent', () => {
         provideTranslateService(),
         {
           provide: NetworkStatusService,
-          useValue: { isOnline: isOnlineSignal }
+          useValue: {isOnline: isOnlineSignal}
         }
       ]
     }).compileComponents();

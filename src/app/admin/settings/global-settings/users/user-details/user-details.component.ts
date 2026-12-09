@@ -47,28 +47,29 @@ export class UserDetailsComponent {
     if (this.data.user && this.data.user.email) {
       const email = this.data.user.email;
       const message = `${this.translateService.get('admin.panel.users.sendResetEmail.confirmMessage')} ${email}?`;
-      
+
       const confirmPopup = this.dialogService.openConfirmDialogWithData({
-          title: this.translateService.get('admin.panel.users.sendResetEmail.confirmTitle'),
-          popupType: null,
-          icon: 'mail',
-          iconColor: 'primary',
-          message: message,
-          cancelButtonText: this.translateService.get('registeredUsers.details.cancel'),
-          confirmButtonText: this.translateService.get('registeredUsers.details.confirm')
+        title: this.translateService.get('admin.panel.users.sendResetEmail.confirmTitle'),
+        popupType: null,
+        icon: 'mail',
+        iconColor: 'primary',
+        message: message,
+        cancelButtonText: this.translateService.get('registeredUsers.details.cancel'),
+        confirmButtonText: this.translateService.get('registeredUsers.details.confirm')
       });
 
       const result = await firstValueFrom(confirmPopup.afterClosed());
       if (result) {
-        this.authService.sendPasswordResetLink(email).then(() => {
-          this.snackbarService.openSnackBar(this.translateService.get('admin.panel.users.sendResetEmail.success'));
-        }).catch(err => {
-          console.error(err);
-          this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
-        });
+        this.authService
+          .sendPasswordResetLink(email)
+          .then(() => {
+            this.snackbarService.openSnackBar(this.translateService.get('admin.panel.users.sendResetEmail.success'));
+          })
+          .catch(err => {
+            console.error(err);
+            this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
+          });
       }
     }
   }
-
 }
-

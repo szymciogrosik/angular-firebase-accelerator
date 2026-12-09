@@ -1,18 +1,13 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SkeletonComponent } from './skeleton.component';
-import { Component, signal } from '@angular/core';
-import { provideZonelessChangeDetection } from '@angular/core';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {SkeletonComponent} from './skeleton.component';
+import {Component, signal} from '@angular/core';
+import {provideZonelessChangeDetection} from '@angular/core';
 
 @Component({
   standalone: true,
   imports: [SkeletonComponent],
   template: `
-    <app-skeleton
-      [width]="width()"
-      [height]="height()"
-      [borderRadius]="borderRadius()"
-      [appearance]="appearance()"
-    />
+    <app-skeleton [width]="width()" [height]="height()" [borderRadius]="borderRadius()" [appearance]="appearance()" />
   `
 })
 class TestHostComponent {

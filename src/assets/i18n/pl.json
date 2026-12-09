@@ -331,8 +331,41 @@
   "a11y": {
     "skipToContent": "Przejdź do głównej treści",
     "togglePasswordVisibility": "Pokaż lub ukryj hasło",
-    "toggleConfirmPasswordVisibility": "Pokaż lub ukryj potwierdzenie hasła"
+    "toggleConfirmPasswordVisibility": "Pokaż lub ukryj potwierdzenie hasła",
+    "avatar": "Awatar użytkownika",
+    "menu": "Menu",
+    "mainNavigation": "Nawigacja główna",
+    "breadcrumb": "Ścieżka nawigacji"
   },
+  "footer.cookieSettings": "Ustawienia cookies",
+  "page.description": "Aplikacja Angular & Firebase Accelerator.",
+  "datepicker.yearRangeLabel": "{{start}} do {{end}}",
+  "table": {
+    "filter": "Filtr",
+    "filterPlaceholder": "Szukaj...",
+    "noResult": "Brak danych pasujących do filtra",
+    "noData": "Brak danych",
+    "selectPage": "Wybierz stronę"
+  },
+  "login.confirmPassword": "Potwierdź hasło",
+  "login.passwordStrength.weak": "Słabe",
+  "login.passwordStrength.medium": "Średnie",
+  "login.passwordStrength.strong": "Silne",
+  "profile.photo.alt": "Zdjęcie profilowe",
+  "profile.photo.previewAriaLabel": "Podgląd zdjęcia profilowego",
+  "profile.emailChange.button": "Zmień adres e-mail",
+  "profile.emailChange.newEmailLabel": "Nowy adres e-mail",
+  "profile.emailChange.submit": "Wyślij link weryfikacyjny",
+  "profile.emailChange.sameEmail": "Nowy adres e-mail musi różnić się od obecnego.",
+  "profile.emailChange.verificationSent": "Wysłano wiadomość weryfikacyjną na nowy adres. Potwierdź go, aby zakończyć zmianę.",
+  "profile.emailChange.error": "Nie udało się zmienić adresu e-mail. Spróbuj ponownie.",
+  "profile.providers.linkGoogle": "Połącz konto Google",
+  "profile.providers.unlinkGoogle": "Odłącz konto Google",
+  "profile.providers.linkSuccess": "Konto Google zostało pomyślnie połączone.",
+  "profile.providers.linkError": "Nie udało się połączyć konta Google.",
+  "profile.providers.unlinkSuccess": "Konto Google zostało odłączone.",
+  "profile.providers.unlinkError": "Nie udało się odłączyć konta Google.",
+  "profile.providers.cannotUnlinkLast": "Nie można odłączyć jedynej metody logowania.",
   "cookie.banner.ariaLabel": "Zgoda na pliki cookies",
   "cookie.banner.reject": "Tylko niezbędne",
   "login.forgotPassword.link": "Nie pamiętasz hasła?",
@@ -340,11 +373,32 @@
   "login.forgotPassword.sent": "Jeśli konto istnieje, wysłaliśmy link do zresetowania hasła na podany adres e-mail.",
   "login.forgotPassword.error": "Nie udało się wysłać linku do resetu hasła. Spróbuj ponownie.",
   "auth": {
+    "errors": {
+      "generic": "Wystąpił błąd uwierzytelniania. Spróbuj ponownie.",
+      "invalidCredential": "Nieprawidłowy adres e-mail lub hasło.",
+      "invalidEmail": "Wprowadź poprawny adres e-mail.",
+      "emailAlreadyInUse": "Ten adres e-mail jest już używany.",
+      "weakPassword": "Hasło jest zbyt słabe. Wybierz silniejsze hasło.",
+      "tooManyRequests": "Zbyt wiele prób. Spróbuj ponownie później.",
+      "requiresRecentLogin": "Ze względów bezpieczeństwa zaloguj się ponownie, aby kontynuować.",
+      "popupClosed": "Okno logowania zostało zamknięte przed zakończeniem.",
+      "popupBlocked": "Okno logowania zostało zablokowane przez przeglądarkę. Zezwól na wyskakujące okna i spróbuj ponownie.",
+      "networkError": "Błąd sieci. Sprawdź połączenie z internetem.",
+      "userDisabled": "To konto zostało zablokowane.",
+      "operationNotAllowed": "Ta metoda logowania jest obecnie wyłączona.",
+      "providerAlreadyLinked": "Ten dostawca logowania jest już połączony z Twoim kontem.",
+      "credentialAlreadyInUse": "To konto jest już połączone z innym użytkownikiem.",
+      "noSuchProvider": "Ten dostawca logowania nie jest połączony z Twoim kontem."
+    },
     "emailVerification": {
       "banner": "Zweryfikuj swój adres e-mail, aby odblokować wszystkie funkcje.",
       "resend": "Wyślij ponownie",
       "sent": "Wysłano wiadomość weryfikacyjną!",
-      "error": "Nie udało się wysłać wiadomości. Spróbuj później."
+      "error": "Nie udało się wysłać wiadomości. Spróbuj później.",
+      "checkStatus": "Zweryfikowałem adres e-mail",
+      "verified": "Twój adres e-mail został zweryfikowany!",
+      "notYetVerified": "Adres e-mail nie jest jeszcze zweryfikowany. Sprawdź swoją skrzynkę.",
+      "checkError": "Nie udało się sprawdzić statusu weryfikacji. Spróbuj ponownie."
     }
   },
   "error": {
@@ -362,5 +416,11 @@
       "title": "Brak dostępu",
       "message": "Nie masz uprawnień do wyświetlenia tej strony."
     }
-  }
+  },
+  "profile.tab.security": "Bezpieczeństwo",
+  "page.titles.profileSecurity": "Profil — Bezpieczeństwo",
+  "profile.emailChange.title": "Zmień adres e-mail",
+  "profile.providers.unlinkConfirmTitle": "Odłączyć konto Google?",
+  "profile.providers.unlinkConfirmMessage": "Po odłączeniu konta Google do logowania będziesz potrzebować swojego adresu e-mail (nazwy użytkownika) oraz hasła. Upewnij się, że pamiętasz swoje dane logowania, zanim przejdziesz dalej.",
+  "profile.providers.unlinkConfirmButton": "Odłącz Google"
 }

@@ -7,8 +7,12 @@ import {AuthService} from '../_services/auth/auth.service';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
 import {EmbeddedBrowserPopupComponent} from './embedded-browser-popup/embedded-browser-popup.component';
 import {EmbeddedBrowserWarningData} from '../_models/dialog/embedded-browser-warning/embedded-browser-warning-data';
-import {FirebaseError} from '@angular/fire/app';
 import {CustomValidators} from '../_services/validator/custom-validators';
+import {
+  getFirebaseAuthErrorCode,
+  getFirebaseAuthErrorKey,
+  isPopupClosedError
+} from '../_services/auth/firebase-error.util';
 import {PublicSettingsFacade} from '../_database/settings/public-settings.facade';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatCardModule} from '@angular/material/card';
@@ -51,7 +55,9 @@ export class LoginComponent {
   readonly loading = signal(false);
   readonly submitted = signal(false);
   readonly hidePassword = signal(true);
+  readonly hideConfirmPassword = signal(true);
   readonly isRegistrationMode = signal(false);
+  readonly passwordStrength = signal<'none' | 'weak' | 'medium' | 'strong'>('none');
   returnUrl = '';
 
   private readonly formBuilder = inject(FormBuilder);
@@ -84,7 +90,8 @@ export class LoginComponent {
       }
     });
 
-    this.authService.getAuthErrorLogout()
+    this.authService
+      .getAuthErrorLogout()
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
         this.loading.set(false);
@@ -93,7 +100,10 @@ export class LoginComponent {
 
     const rawReturnUrl = this.route.snapshot.queryParams['returnUrl'];
     this.returnUrl =
-      typeof rawReturnUrl === 'string' && rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//') && !rawReturnUrl.startsWith('/' + RedirectionEnum.LOGIN)
+      typeof rawReturnUrl === 'string' &&
+      rawReturnUrl.startsWith('/') &&
+      !rawReturnUrl.startsWith('//') &&
+      !rawReturnUrl.startsWith('/' + RedirectionEnum.LOGIN)
         ? rawReturnUrl
         : '/';
   }
@@ -112,16 +122,54 @@ export class LoginComponent {
       lastName: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6), CustomValidators.passwordValidator]],
+      confirmPassword: ['', [Validators.required]],
       acceptTerms: [false, [Validators.requiredTrue]]
+    });
+
+    this.registerForm.controls['password'].valueChanges.pipe(takeUntilDestroyed()).subscribe((value: string) => {
+      this.passwordStrength.set(this.calculatePasswordStrength(value || ''));
+      this.validateConfirmPasswordMatch();
+    });
+
+    this.registerForm.controls['confirmPassword'].valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.validateConfirmPasswordMatch();
     });
   }
 
+  private calculatePasswordStrength(password: string): 'none' | 'weak' | 'medium' | 'strong' {
+    if (!password) {
+      return 'none';
+    }
+    let score = 0;
+    if (password.length >= 8) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/\d/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+    if (score <= 2) return 'weak';
+    if (score <= 4) return 'medium';
+    return 'strong';
+  }
+
+  private validateConfirmPasswordMatch(): void {
+    const password = this.registerForm.controls['password'].value;
+    const confirmControl = this.registerForm.controls['confirmPassword'];
+    const confirmPassword = confirmControl.value;
+    if (confirmPassword && password !== confirmPassword) {
+      confirmControl.setErrors({...confirmControl.errors, mismatched: true});
+    } else if (confirmControl.hasError('mismatched')) {
+      const rest = {...confirmControl.errors};
+      delete rest['mismatched'];
+      confirmControl.setErrors(Object.keys(rest).length ? rest : null);
+    }
+  }
+
   // convenience getter for easy access to form fields
-  get loginFormControls(): { [key: string]: AbstractControl; } {
+  get loginFormControls(): {[key: string]: AbstractControl} {
     return this.loginForm.controls;
   }
 
-  get registerFormControls(): { [key: string]: AbstractControl; } {
+  get registerFormControls(): {[key: string]: AbstractControl} {
     return this.registerForm.controls;
   }
 
@@ -130,6 +178,7 @@ export class LoginComponent {
     this.isRegistrationMode.set(isRegister);
     this.submitted.set(false);
     this.hidePassword.set(true);
+    this.hideConfirmPassword.set(true);
   }
 
   async onForgotPassword(): Promise<void> {
@@ -162,12 +211,13 @@ export class LoginComponent {
     this.loading.set(true);
     this.loginForm.disable();
 
-    this.authService.loginWithEmailAndPassword(email, password)
+    this.authService
+      .loginWithEmailAndPassword(email, password)
       .then((): void => {
         // success
       })
       .catch((err): void => {
-        this.snackbarService.openLongSnackBar(err);
+        this.snackbarService.openLongSnackBar(this.resolveAuthErrorMessage(err));
         this.loading.set(false);
         this.loginForm.enable();
       });
@@ -175,25 +225,33 @@ export class LoginComponent {
 
   onSubmitRegister(): void {
     this.submitted.set(true);
+    this.validateConfirmPasswordMatch();
     if (this.registerForm.invalid) return;
 
     const {email, password, firstName, lastName} = this.registerForm.getRawValue();
     this.loading.set(true);
     this.registerForm.disable();
 
-    this.authService.registerUserWithDetails(email, password, firstName, lastName)
+    this.authService
+      .registerUserWithDetails(email, password, firstName, lastName)
       .then((): void => {
         // success
       })
       .catch((err): void => {
-        if (err instanceof FirebaseError && err.code === 'auth/email-already-in-use') {
-          this.snackbarService.openLongSnackBar(this.translateService.get('login.error.emailAlreadyUsed'));
-        } else {
-          this.snackbarService.openLongSnackBar(err);
-        }
+        this.snackbarService.openLongSnackBar(this.resolveAuthErrorMessage(err));
         this.loading.set(false);
         this.registerForm.enable();
       });
+  }
+
+  private resolveAuthErrorMessage(err: unknown): string {
+    if (getFirebaseAuthErrorCode(err)) {
+      return this.translateService.get(getFirebaseAuthErrorKey(err));
+    }
+    if (err instanceof Error && err.message) {
+      return err.message;
+    }
+    return this.translateService.get('auth.errors.generic');
   }
 
   protected getErrorMessage(formControlName: string, isRegister: boolean = false): string {
@@ -213,11 +271,25 @@ export class LoginComponent {
     if (control.hasError('invalidPasswordSecurity')) {
       return this.translateService.get('registration.validation.invalidPasswordSecurity');
     }
+    if (control.hasError('mismatched')) {
+      return this.translateService.get('profile.password.mismatch');
+    }
 
     return '';
   }
 
   protected openPopupIfEmbeddedBrowserOpenOtherwiseOpenPopup(): void {
+    const isRegister = this.isRegistrationMode() && this.allowForRegistering();
+    if (isRegister) {
+      const acceptTermsControl = this.registerFormControls['acceptTerms'];
+      acceptTermsControl?.markAsTouched();
+      this.submitted.set(true);
+      if (acceptTermsControl?.invalid) {
+        this.snackbarService.openLongSnackBar(this.translateService.get('login.accept.terms.error'));
+        return;
+      }
+    }
+
     const isMessengerBrowser = navigator.userAgent.match(/FBAN|FBAV/i);
     if (isMessengerBrowser) {
       this.openWarningPopup();
@@ -227,15 +299,12 @@ export class LoginComponent {
   }
 
   private async openWarningPopup(): Promise<void> {
-    const dialogRef = this.dialog.open(
-      EmbeddedBrowserPopupComponent,
-      {
-        maxWidth: '600px',
-        width: '400px',
-        disableClose: true,
-        data: new EmbeddedBrowserWarningData('Messenger'),
-      }
-    );
+    const dialogRef = this.dialog.open(EmbeddedBrowserPopupComponent, {
+      maxWidth: '600px',
+      width: '400px',
+      disableClose: true,
+      data: new EmbeddedBrowserWarningData('Messenger')
+    });
 
     const result = await firstValueFrom(dialogRef.afterClosed());
     if (result) {
@@ -280,25 +349,21 @@ export class LoginComponent {
 
     window.addEventListener('focus', onWindowFocus);
 
-    this.authService.loginWithGoogleSso(isRegister)
+    this.authService
+      .loginWithGoogleSso(isRegister)
       .then((): void => {
         settled = true;
         cleanup();
         // success; leave loading = true so spinner stays until redirection
       })
-      .catch((err: any): void => {
+      .catch((err: unknown): void => {
         const wasAlreadyReset = settled;
         settled = true;
         cleanup();
-        const isPopupClosed =
-          err?.code === 'auth/popup-closed-by-user' ||
-          err?.code === 'auth/cancelled-popup-request';
-        if (!isPopupClosed && !wasAlreadyReset) {
-          this.snackbarService.openLongSnackBar(err);
+        if (!isPopupClosedError(err) && !wasAlreadyReset) {
+          this.snackbarService.openLongSnackBar(this.resolveAuthErrorMessage(err));
         }
         resetUi();
       });
   }
-
 }
-

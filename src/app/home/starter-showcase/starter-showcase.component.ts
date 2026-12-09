@@ -61,19 +61,22 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
       account: {
         label: 'Konto',
         heading: 'Logowanie i profil',
-        summary: 'Szybkie logowanie przez Google lub e-mail, edycja danych, wgrywanie awatara oraz możliwość trwałego usunięcia konta.',
+        summary:
+          'Szybkie logowanie przez Google lub e-mail, edycja danych, wgrywanie awatara oraz możliwość trwałego usunięcia konta.',
         meta: 'Firebase Authentication · Firestore'
       },
       pwa: {
         label: 'PWA',
         heading: 'Instalacja na telefonie',
-        summary: 'Aplikacja działa jak natywna na iOS i Androidzie, z automatycznym powiadomieniem o nowej wersji po wdrożeniu.',
+        summary:
+          'Aplikacja działa jak natywna na iOS i Androidzie, z automatycznym powiadomieniem o nowej wersji po wdrożeniu.',
         meta: 'Service Worker · Jasny / Ciemny · PL / EN'
       },
       privacy: {
         label: 'RODO',
         heading: 'Prywatność i kontrola',
-        summary: 'Wbudowana zgoda na cookies, Polityka Prywatności, Regulamin oraz pełne czyszczenie danych przy usunięciu konta.',
+        summary:
+          'Wbudowana zgoda na cookies, Polityka Prywatności, Regulamin oraz pełne czyszczenie danych przy usunięciu konta.',
         meta: 'Zgodność z RODO · Przejrzyste zasady'
       }
     },
@@ -117,19 +120,22 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
       account: {
         label: 'Account',
         heading: 'Sign-in & profile',
-        summary: 'Quick Google or email sign-in, profile editing, avatar upload with cropping, and permanent self-service account deletion.',
+        summary:
+          'Quick Google or email sign-in, profile editing, avatar upload with cropping, and permanent self-service account deletion.',
         meta: 'Firebase Authentication · Firestore'
       },
       pwa: {
         label: 'PWA',
         heading: 'Installable mobile app',
-        summary: 'Works like a native app on iOS and Android with automatic update prompts whenever a new release is deployed.',
+        summary:
+          'Works like a native app on iOS and Android with automatic update prompts whenever a new release is deployed.',
         meta: 'Service Worker · Light / Dark · PL / EN'
       },
       privacy: {
         label: 'GDPR',
         heading: 'Privacy & control',
-        summary: 'Built-in cookie consent, Privacy Policy, Terms of Service, and complete user data cleanup on account removal.',
+        summary:
+          'Built-in cookie consent, Privacy Policy, Terms of Service, and complete user data cleanup on account removal.',
         meta: 'GDPR-ready · Full user control'
       }
     },

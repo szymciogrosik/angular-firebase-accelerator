@@ -103,7 +103,7 @@ describe('LoginComponent', () => {
     component.onSubmitLogin();
     await fixture.whenStable();
 
-    expect(mockSnackbarService.openLongSnackBar).toHaveBeenCalledWith('Login failed');
+    expect(mockSnackbarService.openLongSnackBar).toHaveBeenCalledWith('auth.errors.generic');
     expect(component.loading()).toBe(false);
     expect(component.loginForm.enabled).toBe(true);
   });
@@ -114,6 +114,7 @@ describe('LoginComponent', () => {
       lastName: 'Doe',
       email: 'john@example.com',
       password: 'SecurePassword1!',
+      confirmPassword: 'SecurePassword1!',
       acceptTerms: false
     });
     expect(component.registerForm.valid).toBe(false);
@@ -128,6 +129,7 @@ describe('LoginComponent', () => {
       lastName: 'Doe',
       email: 'john@example.com',
       password: 'SecurePassword1!',
+      confirmPassword: 'SecurePassword1!',
       acceptTerms: true
     });
 
@@ -149,13 +151,14 @@ describe('LoginComponent', () => {
       lastName: 'Doe',
       email: 'john@example.com',
       password: 'SecurePassword1!',
+      confirmPassword: 'SecurePassword1!',
       acceptTerms: true
     });
 
     component.onSubmitRegister();
     await fixture.whenStable();
 
-    expect(mockSnackbarService.openLongSnackBar).toHaveBeenCalledWith('login.error.emailAlreadyUsed');
+    expect(mockSnackbarService.openLongSnackBar).toHaveBeenCalledWith('auth.errors.emailAlreadyInUse');
     expect(component.loading()).toBe(false);
     expect(component.registerForm.enabled).toBe(true);
   });

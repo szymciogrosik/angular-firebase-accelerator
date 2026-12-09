@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
-import {DialogData} from "../../_models/dialog/dialog-data";
-import {DialogType} from "../../_models/dialog/dialog-type";
+import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
+import {DialogData} from '../../_models/dialog/dialog-data';
+import {DialogType} from '../../_models/dialog/dialog-type';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 
@@ -14,7 +14,6 @@ import {MatIconModule} from '@angular/material/icon';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DialogComponent {
-
   public dialogRef = inject<MatDialogRef<DialogComponent>>(MatDialogRef);
   public data = inject<DialogData>(MAT_DIALOG_DATA);
 
@@ -27,5 +26,4 @@ export class DialogComponent {
   protected onApproveClick(): void {
     this.dialogRef.close(true);
   }
-
 }

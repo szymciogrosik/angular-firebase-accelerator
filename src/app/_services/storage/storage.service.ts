@@ -122,9 +122,7 @@ export class StorageService {
     }
 
     const response = await firstValueFrom(
-      this.http
-        .post<CloudinaryUploadResponse>(endpoint, formData)
-        .pipe(timeout(StorageService.UPLOAD_TIMEOUT_MS))
+      this.http.post<CloudinaryUploadResponse>(endpoint, formData).pipe(timeout(StorageService.UPLOAD_TIMEOUT_MS))
     );
 
     if (!response?.secure_url) {

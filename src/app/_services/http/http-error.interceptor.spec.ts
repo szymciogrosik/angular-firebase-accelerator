@@ -15,6 +15,7 @@ describe('httpErrorInterceptor', () => {
 
   beforeEach(() => {
     snackbarSpy = {
+      error: vi.fn().mockName('SnackbarService.error'),
       openShortSnackBar: vi.fn().mockName('SnackbarService.openShortSnackBar')
     };
     translateSpy = {
@@ -54,7 +55,7 @@ describe('httpErrorInterceptor', () => {
     expect(caughtError?.status).toBe(0);
     expect(consoleErrorSpy).toHaveBeenCalled();
     expect(translateSpy.get).toHaveBeenCalledWith('error.network');
-    expect(snackbarSpy.openShortSnackBar).toHaveBeenCalledWith('error.network');
+    expect(snackbarSpy.error).toHaveBeenCalledWith('error.network');
   });
 
   it('should notify with error.server on 5xx error and rethrow', () => {
@@ -71,7 +72,7 @@ describe('httpErrorInterceptor', () => {
     expect(caughtError?.status).toBe(500);
     expect(consoleErrorSpy).toHaveBeenCalled();
     expect(translateSpy.get).toHaveBeenCalledWith('error.server');
-    expect(snackbarSpy.openShortSnackBar).toHaveBeenCalledWith('error.server');
+    expect(snackbarSpy.error).toHaveBeenCalledWith('error.server');
   });
 
   it('should log and rethrow 4xx errors without showing snackbar', () => {
@@ -87,6 +88,6 @@ describe('httpErrorInterceptor', () => {
     expect(caughtError).toBeDefined();
     expect(caughtError?.status).toBe(404);
     expect(consoleErrorSpy).toHaveBeenCalled();
-    expect(snackbarSpy.openShortSnackBar).not.toHaveBeenCalled();
+    expect(snackbarSpy.error).not.toHaveBeenCalled();
   });
 });

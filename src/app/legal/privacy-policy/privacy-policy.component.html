@@ -1,6 +1,5 @@
 <div class="app-page-container">
   <mat-card class="app-card-medium legal-card">
-
     <div class="legal-top-nav">
       <a mat-button [routerLink]="homeRoute" class="back-btn">
         <mat-icon>arrow_back</mat-icon>
@@ -70,7 +69,12 @@
 
       <section>
         <h2>{{ 'privacy.s7.title' | translate }}</h2>
-        <p>{{ 'privacy.s7.text' | translate }}&#32;<a [routerLink]="rp.SEP + rp.COOKIES">{{ 'privacy.s7.link' | translate }}</a>.</p>
+        <p>
+          {{ 'privacy.s7.text' | translate }}&#32;<a [routerLink]="rp.SEP + rp.COOKIES">{{
+            'privacy.s7.link' | translate
+          }}</a
+          >.
+        </p>
       </section>
 
       <section>

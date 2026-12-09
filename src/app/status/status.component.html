@@ -2,16 +2,16 @@
   <mat-card class="app-card-medium">
     <mat-card-title>
       <h1>{{ 'status.lastBuildTime' | translate }}</h1>
-      <p>
+      <div>
         @if (lastDeployTime()) {
-          <div style="text-align: center;">{{ lastDeployTime() }}</div>
+          <p style="text-align: center">{{ lastDeployTime() }}</p>
         }
         @if (!lastDeployTime()) {
-          <div style="display: flex; justify-content: center;">
+          <div style="display: flex; justify-content: center">
             <app-skeleton width="250px" height="30px" borderRadius="8px"></app-skeleton>
           </div>
         }
-      </p>
+      </div>
     </mat-card-title>
   </mat-card>
 </div>

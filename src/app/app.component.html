@@ -11,8 +11,21 @@
       <div class="verification-banner" role="status">
         <mat-icon aria-hidden="true">mark_email_unread</mat-icon>
         <span>{{ 'auth.emailVerification.banner' | translate }}</span>
-        <button mat-flat-button color="primary" [disabled]="resendingVerification()" (click)="resendVerificationEmail()">
+        <button
+          mat-flat-button
+          color="primary"
+          [disabled]="resendingVerification()"
+          (click)="resendVerificationEmail()"
+        >
           {{ 'auth.emailVerification.resend' | translate }}
+        </button>
+        <button
+          mat-stroked-button
+          color="primary"
+          [disabled]="checkingVerification()"
+          (click)="checkEmailVerification()"
+        >
+          {{ 'auth.emailVerification.checkStatus' | translate }}
         </button>
       </div>
     }

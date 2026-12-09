@@ -88,7 +88,7 @@ describe('AuthService', () => {
   });
 
   it('should update local user and signal when updateLocalUser() is called', () => {
-    (service as any).userSubject.next(sampleUser);
+    (service as any)._currentUser.set(sampleUser);
     expect(service.currentUser()?.firstName).toBe('Jan');
 
     service.updateLocalUser({firstName: 'Adam'});
@@ -97,23 +97,26 @@ describe('AuthService', () => {
   });
 
   it('should not update local user when current user is null', () => {
-    (service as any).userSubject.next(null);
+    (service as any)._currentUser.set(null);
     service.updateLocalUser({firstName: 'Adam'});
     expect(service.currentUser()).toBeNull();
   });
 
   it('should reflect authentication state through isAuthenticated()', async () => {
+    TestBed.flushEffects();
     expect(await firstValueFrom(service.isAuthenticated())).toBe(false);
 
-    (service as any).userSubject.next(sampleUser);
+    (service as any)._currentUser.set(sampleUser);
+    TestBed.flushEffects();
     expect(await firstValueFrom(service.isAuthenticated())).toBe(true);
 
-    (service as any).userSubject.next(null);
+    (service as any)._currentUser.set(null);
+    TestBed.flushEffects();
     expect(await firstValueFrom(service.isAuthenticated())).toBe(false);
   });
 
   it('should clean up subscription and set user to null on unsubscribe()', () => {
-    (service as any).userSubject.next(sampleUser);
+    (service as any)._currentUser.set(sampleUser);
     expect(service.currentUser()).not.toBeNull();
 
     (service as any).unsubscribe();
@@ -142,7 +145,7 @@ describe('AuthService', () => {
 
   describe('logout', () => {
     it('should unsubscribe and reset user on logout', async () => {
-      (service as any).userSubject.next(sampleUser);
+      (service as any)._currentUser.set(sampleUser);
       service.logout(false);
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(service.currentUser()).toBeNull();

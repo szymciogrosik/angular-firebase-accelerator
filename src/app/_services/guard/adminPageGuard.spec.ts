@@ -16,7 +16,10 @@ describe('adminPageGuard', () => {
     };
     mockRouter = {
       navigate: vi.fn().mockName('Router.navigate'),
-      createUrlTree: vi.fn().mockName('Router.createUrlTree').mockReturnValue({} as any)
+      createUrlTree: vi
+        .fn()
+        .mockName('Router.createUrlTree')
+        .mockReturnValue({} as any)
     };
 
     TestBed.configureTestingModule({

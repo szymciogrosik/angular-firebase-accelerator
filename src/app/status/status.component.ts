@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {catchError, map, of} from 'rxjs';
-import {AssetsService} from "../_services/util/assets.service";
+import {AssetsService} from '../_services/util/assets.service';
 import {TranslatePipe} from '@ngx-translate/core';
 import {SkeletonComponent} from '../_shared-components/skeleton/skeleton.component';
 import {MatCardModule} from '@angular/material/card';
@@ -28,8 +28,6 @@ export class StatusComponent {
         return of('');
       })
     ),
-    { initialValue: '' }
+    {initialValue: ''}
   );
-
 }
-

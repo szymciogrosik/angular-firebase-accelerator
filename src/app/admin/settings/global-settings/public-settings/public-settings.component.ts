@@ -11,13 +11,7 @@ import {SkeletonComponent} from '../../../../_shared-components/skeleton/skeleto
 @Component({
   selector: 'app-public-settings',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatProgressSpinnerModule,
-    MatSlideToggleModule,
-    SkeletonComponent,
-    TranslatePipe
-  ],
+  imports: [ReactiveFormsModule, MatProgressSpinnerModule, MatSlideToggleModule, SkeletonComponent, TranslatePipe],
   templateUrl: './public-settings.component.html',
   styleUrl: './public-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -44,16 +38,19 @@ export class PublicSettingsComponent {
 
     effect(() => {
       const settings = this.facade.settings();
-      if (settings !== undefined) {  // Finished fetching
-         this.settingsForm.patchValue(settings || {
+      if (settings !== undefined) {
+        // Finished fetching
+        this.settingsForm.patchValue(
+          settings || {
             allowForRegistering: false,
             allowForProfilePictureChange: false,
             allowDarkMode: false,
             allowPwa: false,
             requireEmailVerification: false,
             maintenanceMode: false
-         });
-         this.loading.set(false);
+          }
+        );
+        this.loading.set(false);
       }
     });
   }
@@ -72,13 +69,13 @@ export class PublicSettingsComponent {
       };
 
       await this.facade.saveSettings({
-         id: 'general',
-         allowForRegistering: payload.allowForRegistering ?? false,
-         allowForProfilePictureChange: payload.allowForProfilePictureChange ?? false,
-         allowDarkMode: payload.allowDarkMode ?? false,
-         allowPwa: payload.allowPwa ?? false,
-         requireEmailVerification: payload.requireEmailVerification ?? false,
-         maintenanceMode: payload.maintenanceMode ?? false
+        id: 'general',
+        allowForRegistering: payload.allowForRegistering ?? false,
+        allowForProfilePictureChange: payload.allowForProfilePictureChange ?? false,
+        allowDarkMode: payload.allowDarkMode ?? false,
+        allowPwa: payload.allowPwa ?? false,
+        requireEmailVerification: payload.requireEmailVerification ?? false,
+        maintenanceMode: payload.maintenanceMode ?? false
       });
       this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.public.savedSuccessfully'));
     } catch (err) {
@@ -90,4 +87,3 @@ export class PublicSettingsComponent {
     }
   }
 }
-

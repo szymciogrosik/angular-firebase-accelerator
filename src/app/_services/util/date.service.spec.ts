@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
-import { DateService } from './date.service';
-import { DateTime } from 'luxon';
+import {TestBed} from '@angular/core/testing';
+import {DateService} from './date.service';
+import {DateTime} from 'luxon';
 
 describe('DateService', () => {
   let service: DateService;
@@ -23,12 +23,12 @@ describe('DateService', () => {
   });
 
   it('should format presentDateTime properly', () => {
-    const dt = DateTime.fromObject({ year: 2026, month: 5, day: 15, hour: 14, minute: 30, second: 45 });
+    const dt = DateTime.fromObject({year: 2026, month: 5, day: 15, hour: 14, minute: 30, second: 45});
     expect(service.presentDateTime(dt)).toBe('15.05.2026 14:30:45');
   });
 
   it('should format presentDate properly', () => {
-    const dt = DateTime.fromObject({ year: 2026, month: 12, day: 31 });
+    const dt = DateTime.fromObject({year: 2026, month: 12, day: 31});
     expect(service.presentDate(dt)).toBe('31.12.2026');
   });
 

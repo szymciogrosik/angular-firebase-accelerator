@@ -26,7 +26,7 @@ import {SkeletonComponent} from '../skeleton/skeleton.component';
     MatFormFieldModule,
     MatInputModule,
     MatTooltipModule,
-    SkeletonComponent,
+    SkeletonComponent
   ],
   templateUrl: './smart-table.component.html',
   styleUrl: './smart-table.component.scss',
@@ -36,13 +36,19 @@ export class SmartTableComponent<T> implements AfterViewInit {
   data = input<T[]>([]);
   loading = input<boolean>(false);
   columns = input<SmartTableColumn<T>[]>([]);
-  filterPlaceholderKey = input<string>('admin.panel.table.filter.placeholder');
-  headerAction = input<{
-    icon: string;
-    tooltipKey: string;
-    color?: 'primary' | 'accent' | 'warn';
-    onClick: () => void;
-  } | undefined>(undefined);
+  filterLabelKey = input<string>('table.filter');
+  filterPlaceholderKey = input<string>('table.filterPlaceholder');
+  noResultKey = input<string>('table.noResult');
+  noDataKey = input<string>('table.noData');
+  headerAction = input<
+    | {
+        icon: string;
+        tooltipKey: string;
+        color?: 'primary' | 'accent' | 'warn';
+        onClick: () => void;
+      }
+    | undefined
+  >(undefined);
 
   protected dataSource = new MatTableDataSource<T>([]);
   protected displayedColumns = computed(() => this.columns().map(col => col.key));
@@ -123,4 +129,3 @@ export class SmartTableComponent<T> implements AfterViewInit {
     return length !== undefined && String(value).length > length;
   }
 }
-

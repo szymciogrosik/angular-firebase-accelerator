@@ -1,4 +1,4 @@
-import {DialogType} from "./dialog-type";
+import {DialogType} from './dialog-type';
 
 export interface DialogData {
   readonly title: string;

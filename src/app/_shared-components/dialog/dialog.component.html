@@ -6,10 +6,12 @@
       <div class="dialog-image">
         @if (this.data.icon) {
           <div class="dialog-custom-image">
-            <mat-icon [color]="this.data.iconColor || 'primary'"
-                      [style.font-size]="this.data.iconSize"
-                      [style.width]="this.data.iconSize"
-                      [style.height]="this.data.iconSize">
+            <mat-icon
+              [color]="this.data.iconColor || 'primary'"
+              [style.font-size]="this.data.iconSize"
+              [style.width]="this.data.iconSize"
+              [style.height]="this.data.iconSize"
+            >
               {{ this.data.icon }}
             </mat-icon>
           </div>

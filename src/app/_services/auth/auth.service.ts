@@ -2,24 +2,27 @@ import {computed, inject, Injectable, Injector, runInInjectionContext, signal} f
 import {
   Auth,
   createUserWithEmailAndPassword,
+  deleteUser,
   EmailAuthProvider,
   getAdditionalUserInfo,
   GoogleAuthProvider,
+  linkWithPopup,
   onAuthStateChanged,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
+  reload,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  unlink,
   updatePassword,
   User,
-  deleteUser
+  verifyBeforeUpdateEmail
 } from '@angular/fire/auth';
-import {BehaviorSubject, map, Observable, Subject, Subscription} from 'rxjs';
-import {toSignal} from '@angular/core/rxjs-interop';
-import {FirebaseError} from '@angular/fire/app';
+import {map, Observable, Subject, Subscription} from 'rxjs';
+import {toObservable} from '@angular/core/rxjs-interop';
 import {Router} from '@angular/router';
 import {SnackbarService} from '../util/snackbar.service';
 import {StandardUserDbService} from '../../_database/auth/standard-user-db.service';
@@ -28,6 +31,7 @@ import {CustomTranslateService} from '../translate/custom-translate.service';
 import {CustomUser} from '../../_models/user/custom-user';
 import {RedirectionEnum} from '../../../utils/redirection.enum';
 import {AccessRole} from '../../_models/user/access-role';
+import {getFirebaseAuthErrorCode, isPopupClosedError} from './firebase-error.util';
 
 export type DeleteAccountResult = 'deleted' | 'requires-recent-login' | 'error';
 
@@ -43,25 +47,27 @@ export class AuthService {
   private readonly translateService = inject(CustomTranslateService);
   private readonly injector = inject(Injector);
 
-  private readonly userSubject = new BehaviorSubject<CustomUser | null>(null);
-  private readonly user$ = this.userSubject.asObservable();
+  private readonly _currentUser = signal<CustomUser | null>(null);
+  private readonly user$ = toObservable(this._currentUser);
   private readonly authErrorLogoutSubject = new Subject<void>();
   private userSubscription: Subscription | null = null;
 
-  private pendingRegistrationInfo: { firstName: string, lastName: string, roles: AccessRole[] } | null = null;
+  private pendingRegistrationInfo: {firstName: string; lastName: string; roles: AccessRole[]} | null = null;
   private googleSsoInProgress = false;
 
-  public readonly currentUser = toSignal(this.user$, {initialValue: null});
-  public readonly isLoggedIn = computed(() => !!this.currentUser());
+  public readonly currentUser = this._currentUser.asReadonly();
+  public readonly isLoggedIn = computed(() => !!this._currentUser());
   private readonly _isLoading = signal(true);
   public readonly isLoading = this._isLoading.asReadonly();
   public readonly isEmailVerified = signal<boolean>(true);
+  private readonly _linkedProviders = signal<string[]>([]);
+  public readonly linkedProviders = this._linkedProviders.asReadonly();
 
   constructor() {
     this.listenForAuthChanges();
   }
 
-  private listenForAuthChanges() {
+  private listenForAuthChanges(): void {
     onAuthStateChanged(this.auth, (firebaseUser: User | null) => {
       if (this.googleSsoInProgress) {
         return;
@@ -70,9 +76,15 @@ export class AuthService {
     });
   }
 
+  private updateLinkedProviders(firebaseUser: User | null): void {
+    const providers = firebaseUser?.providerData?.map(p => p.providerId).filter(Boolean) ?? [];
+    this._linkedProviders.set(providers);
+  }
+
   private handleAuthStateChange(firebaseUser: User | null): void {
     this._isLoading.set(true);
     this.isEmailVerified.set(firebaseUser ? firebaseUser.emailVerified : true);
+    this.updateLinkedProviders(firebaseUser);
     this.userSubscription?.unsubscribe();
 
     if (firebaseUser) {
@@ -85,69 +97,83 @@ export class AuthService {
 
   private watchCurrentUser(firebaseUser: User): void {
     this.userSubscription?.unsubscribe();
-    this.userSubscription = this.standardUserService.watchUser(firebaseUser.uid, firebaseUser.email)
-      .subscribe({
-        next: async (foundUser) => {
-          try {
-            if (foundUser) {
-              if (foundUser.isDeleted) {
-                this.logout(false);
-                this.authErrorLogoutSubject.next();
-                this.snackbarService.openLongSnackBar(this.translateService.get('login.error.invalidUser'));
-              } else {
-                this.userSubject.next(foundUser);
-              }
+    this.userSubscription = this.standardUserService.watchUser(firebaseUser.uid, firebaseUser.email).subscribe({
+      next: async foundUser => {
+        try {
+          if (foundUser) {
+            if (foundUser.isDeleted) {
+              this.logout(false);
+              this.authErrorLogoutSubject.next();
+              this.snackbarService.openLongSnackBar(this.translateService.get('login.error.invalidUser'));
             } else {
-              // Check if this is a pending registration
-              if (this.pendingRegistrationInfo) {
-                const registrationInfo = this.pendingRegistrationInfo;
-                this.pendingRegistrationInfo = null;
-                const newUser: CustomUser = {
-                  id: '',
-                  uid: firebaseUser.uid,
-                  email: firebaseUser.email || '',
-                  firstName: registrationInfo.firstName,
-                  lastName: registrationInfo.lastName,
-                  roles: registrationInfo.roles,
-                  isDeleted: false
-                };
-
-                await this.standardUserService.create(newUser);
-                // The watchUser subscription will trigger again when the user is created
-              } else {
-                this.logout(false);
-                this.authErrorLogoutSubject.next();
-                this.snackbarService.openLongSnackBar(this.translateService.get('login.error.invalidUser'));
-              }
+              this._currentUser.set(foundUser);
             }
-          } catch (err) {
-            console.error(err);
+          } else if (this.pendingRegistrationInfo) {
+            const registrationInfo = this.pendingRegistrationInfo;
             this.pendingRegistrationInfo = null;
+            const newUser: CustomUser = {
+              id: '',
+              uid: firebaseUser.uid,
+              email: firebaseUser.email || '',
+              firstName: registrationInfo.firstName,
+              lastName: registrationInfo.lastName,
+              roles: registrationInfo.roles,
+              isDeleted: false
+            };
+
+            try {
+              await this.standardUserService.create(newUser);
+            } catch (createErr) {
+              try {
+                await deleteUser(firebaseUser);
+              } catch (cleanupErr) {
+                console.error('Failed to clean up orphaned Firebase Auth user', cleanupErr);
+              }
+              throw createErr;
+            }
+            // The watchUser subscription will trigger again when the user is created
+          } else {
             this.logout(false);
             this.authErrorLogoutSubject.next();
-            this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
-          } finally {
-            this._isLoading.set(false);
+            this.snackbarService.openLongSnackBar(this.translateService.get('login.error.invalidUser'));
           }
-        },
-        error: (err) => {
+        } catch (err) {
           console.error(err);
           this.pendingRegistrationInfo = null;
           this.logout(false);
           this.authErrorLogoutSubject.next();
           this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
+        } finally {
           this._isLoading.set(false);
         }
-      });
+      },
+      error: err => {
+        console.error(err);
+        this.pendingRegistrationInfo = null;
+        this.logout(false);
+        this.authErrorLogoutSubject.next();
+        this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
+        this._isLoading.set(false);
+      }
+    });
   }
 
   public async registerUser(email: string, password: string): Promise<string> {
+    return this.registerUserWithRollback(email, password);
+  }
+
+  public async registerUserWithRollback(
+    email: string,
+    password: string,
+    onCreated?: (uid: string) => Promise<void>
+  ): Promise<string> {
     const cleanEmail = email?.trim() || '';
-    const { initializeApp, getApps } = await import('firebase/app');
+    const {initializeApp, getApps} = await import('firebase/app');
     const {
       getAuth,
       connectAuthEmulator,
       createUserWithEmailAndPassword: createSecondaryUser,
+      deleteUser: deleteSecondaryUser,
       signOut: signSecondaryOut
     } = await import('firebase/auth');
 
@@ -160,19 +186,40 @@ export class AuthService {
       connectAuthEmulator(secondaryAuth, 'http://127.0.0.1:9099', {disableWarnings: true});
     }
 
+    let createdUser: User | null = null;
     try {
       const userCredential = await createSecondaryUser(secondaryAuth, cleanEmail, password);
-      if (!userCredential.user?.uid) throw new Error('UID undefined');
-      return userCredential.user.uid;
+      createdUser = userCredential.user;
+      if (!createdUser?.uid) {
+        throw new Error('UID undefined');
+      }
+      if (onCreated) {
+        await onCreated(createdUser.uid);
+      }
+      return createdUser.uid;
+    } catch (err) {
+      if (createdUser) {
+        try {
+          await deleteSecondaryUser(createdUser);
+        } catch (cleanupErr) {
+          console.error('Failed to clean up secondary Auth user after creation error', cleanupErr);
+        }
+      }
+      throw err;
     } finally {
       await signSecondaryOut(secondaryAuth);
     }
   }
 
-  public async registerUserWithDetails(email: string, password: string, firstName: string, lastName: string): Promise<void> {
+  public async registerUserWithDetails(
+    email: string,
+    password: string,
+    firstName: string,
+    lastName: string
+  ): Promise<void> {
     this.pendingRegistrationInfo = {
-      firstName: firstName,
-      lastName: lastName,
+      firstName,
+      lastName,
       roles: []
     };
     try {
@@ -195,8 +242,48 @@ export class AuthService {
     await sendEmailVerification(this.auth.currentUser);
   }
 
+  public async refreshEmailVerification(): Promise<boolean> {
+    const firebaseUser = this.auth.currentUser;
+    if (!firebaseUser) {
+      return false;
+    }
+    await reload(firebaseUser);
+    const verified = firebaseUser.emailVerified;
+    this.isEmailVerified.set(verified);
+    return verified;
+  }
+
   public getAuthProviderId(): string {
     return this.auth.currentUser?.providerData?.[0]?.providerId || 'password';
+  }
+
+  public async requestEmailChange(newEmail: string): Promise<void> {
+    const user = this.auth.currentUser;
+    if (!user) {
+      throw new Error('No user currently logged in.');
+    }
+    await verifyBeforeUpdateEmail(user, newEmail.trim());
+  }
+
+  public async linkGoogleProvider(): Promise<void> {
+    const user = this.auth.currentUser;
+    if (!user) {
+      throw new Error('No user currently logged in.');
+    }
+    await linkWithPopup(user, new GoogleAuthProvider());
+    this.updateLinkedProviders(user);
+  }
+
+  public async unlinkProvider(providerId: string): Promise<void> {
+    const user = this.auth.currentUser;
+    if (!user) {
+      throw new Error('No user currently logged in.');
+    }
+    if ((user.providerData?.length ?? 0) <= 1) {
+      throw new Error(this.translateService.get('profile.providers.cannotUnlinkLast'));
+    }
+    await unlink(user, providerId);
+    this.updateLinkedProviders(user);
   }
 
   public async reauthenticateWithPassword(password: string): Promise<void> {
@@ -221,21 +308,22 @@ export class AuthService {
       await signInWithEmailAndPassword(this.auth, email, password);
     } catch (err: unknown) {
       console.error(err);
-      const code = err instanceof FirebaseError ? err.code : (err as {code?: string})?.code;
-      if (code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password') {
-        throw this.translateService.get('login.error.invalidCredentials');
-      }
-      throw this.translateService.get('login.error.internal');
+      throw err instanceof Error ? err : new Error(this.translateService.get('login.error.internal'));
     }
   }
 
   public async loginWithGoogleSso(isRegistration: boolean = false): Promise<void> {
     this.googleSsoInProgress = true;
+    let newlyCreatedUser: User | null = null;
     try {
       const provider = new GoogleAuthProvider();
       const userCredential = await signInWithPopup(this.auth, provider);
 
       const additionalInfo = getAdditionalUserInfo(userCredential);
+      if (additionalInfo?.isNewUser) {
+        newlyCreatedUser = userCredential.user;
+      }
+
       if (isRegistration && additionalInfo?.isNewUser) {
         const profile = additionalInfo.profile as {given_name?: string; name?: string; family_name?: string} | null;
         const firstName = profile?.given_name || profile?.name || '';
@@ -250,23 +338,28 @@ export class AuthService {
       } else if (!isRegistration && additionalInfo?.isNewUser) {
         this.pendingRegistrationInfo = null;
         await deleteUser(userCredential.user);
+        newlyCreatedUser = null;
         await signOut(this.auth);
-        throw this.translateService.get('login.error.invalidUser');
+        throw new Error(this.translateService.get('login.error.invalidUser'));
       }
       this.googleSsoInProgress = false;
       this.handleAuthStateChange(userCredential.user);
     } catch (err: unknown) {
       this.googleSsoInProgress = false;
       this.pendingRegistrationInfo = null;
-      const code = err instanceof FirebaseError ? err.code : (err as {code?: string})?.code;
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      if (newlyCreatedUser) {
+        try {
+          await deleteUser(newlyCreatedUser);
+          await signOut(this.auth);
+        } catch (cleanupErr) {
+          console.error('Failed to clean up orphaned Google SSO user', cleanupErr);
+        }
+      }
+      if (isPopupClosedError(err)) {
         throw err;
       }
       console.error(err);
-      if (err === this.translateService.get('login.error.invalidUser')) {
-        throw err;
-      }
-      throw this.translateService.get('login.error.internal');
+      throw err instanceof Error ? err : new Error(this.translateService.get('login.error.internal'));
     }
   }
 
@@ -293,29 +386,32 @@ export class AuthService {
   }
 
   public logout(withRedirection: boolean): void {
-    if (this.injector) {
-      runInInjectionContext(this.injector, () => {
-        signOut(this.auth).then(() => {
+    const performSignOut = () => {
+      signOut(this.auth)
+        .then(() => {
           this.unsubscribe();
           if (withRedirection) this.router.navigate([RedirectionEnum.LOGIN]);
-        }).catch(err => {
+        })
+        .catch(err => {
           console.error(err);
-          this.userSubject.next(null);
+          this._currentUser.set(null);
+          this._linkedProviders.set([]);
           this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
         });
-      });
+    };
+
+    if (this.injector) {
+      runInInjectionContext(this.injector, performSignOut);
     } else {
-      signOut(this.auth).then(() => {
-        this.unsubscribe();
-        if (withRedirection) this.router.navigate([RedirectionEnum.LOGIN]);
-      });
+      performSignOut();
     }
   }
 
   private unsubscribe(): void {
     this.userSubscription?.unsubscribe();
     this.userSubscription = null;
-    this.userSubject.next(null);
+    this._currentUser.set(null);
+    this._linkedProviders.set([]);
   }
 
   public isAuthenticated(): Observable<boolean> {
@@ -327,9 +423,9 @@ export class AuthService {
   }
 
   public updateLocalUser(data: Partial<CustomUser>): void {
-    const current = this.userSubject.value;
+    const current = this._currentUser();
     if (current) {
-      this.userSubject.next({ ...current, ...data });
+      this._currentUser.set({...current, ...data});
     }
   }
 
@@ -339,7 +435,7 @@ export class AuthService {
 
   public async deleteCurrentUserAccount(): Promise<DeleteAccountResult> {
     const firebaseUser = this.auth.currentUser;
-    const currentUser = this.userSubject.value;
+    const currentUser = this._currentUser();
     if (!firebaseUser || !currentUser) {
       return 'error';
     }
@@ -356,27 +452,20 @@ export class AuthService {
     this.userSubscription?.unsubscribe();
     this.userSubscription = null;
 
-    let cleanedUp = false;
     try {
       await this.cleanupUserData(currentUser);
-      cleanedUp = true;
       await deleteUser(firebaseUser);
-      this.userSubject.next(null);
+      this._currentUser.set(null);
+      this._linkedProviders.set([]);
       await this.router.navigate([RedirectionEnum.HOME]);
       return 'deleted';
     } catch (error) {
       console.error('Failed to delete user account', error);
-      if (cleanedUp) {
-        try {
-          await this.userDbService.create(currentUser);
-        } catch (restoreError) {
-          console.error('Failed to restore user data after failed account deletion', restoreError);
-        }
-      }
+      const code = getFirebaseAuthErrorCode(error);
       if (this.auth.currentUser) {
         this.watchCurrentUser(this.auth.currentUser);
       }
-      if (error instanceof FirebaseError && error.code === 'auth/requires-recent-login') {
+      if (code === 'auth/requires-recent-login') {
         return 'requires-recent-login';
       }
       return 'error';

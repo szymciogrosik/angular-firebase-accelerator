@@ -69,7 +69,13 @@ describe('UsersComponent', () => {
     mockTranslateService.get.mockImplementation((key: string) => key);
 
     mockAuthService = {
-      registerUser: vi.fn().mockReturnValue(Promise.resolve('new_uid_123'))
+      registerUser: vi.fn().mockReturnValue(Promise.resolve('new_uid_123')),
+      registerUserWithRollback: vi
+        .fn()
+        .mockImplementation(async (_email: string, _password: string, onSuccess: (uid: string) => Promise<void>) => {
+          await onSuccess('new_uid_123');
+          return 'new_uid_123';
+        })
     };
 
     mockDialog = {
@@ -207,7 +213,11 @@ describe('UsersComponent', () => {
       mockUserFacade.getUserByEmailAsync.mockResolvedValue([]);
 
       await component['openAddUser']();
-      expect(mockAuthService.registerUser).toHaveBeenCalledWith('brandnew@example.com', 'ValidPassword123!');
+      expect(mockAuthService.registerUserWithRollback).toHaveBeenCalledWith(
+        'brandnew@example.com',
+        'ValidPassword123!',
+        expect.any(Function)
+      );
       expect(mockUserFacade.createUser).toHaveBeenCalled();
       expect(mockSnackbarService.openSnackBar).toHaveBeenCalledWith('admin.panel.settings.users.addedSuccessfully');
     });

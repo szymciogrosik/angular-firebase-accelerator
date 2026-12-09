@@ -94,7 +94,8 @@ describe('PwaService', () => {
         if (type === 'message') {
           messageListener = cb;
         }
-      })
+      }),
+      removeEventListener: vi.fn()
     };
     Object.defineProperty(navigator, 'serviceWorker', {
       value: mockSwContainer,
@@ -125,10 +126,15 @@ describe('PwaService', () => {
 
       expect(snackbarService.openForeverSnackBar).toHaveBeenCalledTimes(1);
     } finally {
-      Object.defineProperty(navigator, 'serviceWorker', {
-        value: originalServiceWorker,
-        configurable: true
-      });
+      TestBed.resetTestingModule();
+      if (originalServiceWorker === undefined) {
+        delete (navigator as unknown as {serviceWorker?: ServiceWorkerContainer}).serviceWorker;
+      } else {
+        Object.defineProperty(navigator, 'serviceWorker', {
+          value: originalServiceWorker,
+          configurable: true
+        });
+      }
     }
   });
 
@@ -138,6 +144,7 @@ describe('PwaService', () => {
     const mockSwContainer = {
       controller: null,
       addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
       getRegistrations: vi.fn().mockReturnValue(Promise.resolve([]))
     };
     Object.defineProperty(navigator, 'serviceWorker', {
@@ -213,5 +220,138 @@ describe('PwaService', () => {
 
     window.dispatchEvent(new Event('appinstalled'));
     expect(service.canShowInstallButton()).toBe(false);
+  });
+
+  it('should detach service worker and visibilitychange listeners on disablePwa()', () => {
+    const originalServiceWorker = navigator.serviceWorker;
+    const removeSwListenerSpy = vi.fn();
+    const mockSwContainer = {
+      controller: null,
+      addEventListener: vi.fn(),
+      removeEventListener: removeSwListenerSpy,
+      getRegistrations: vi.fn().mockReturnValue(Promise.resolve([]))
+    };
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: mockSwContainer,
+      configurable: true
+    });
+
+    const removeDocListenerSpy = vi.spyOn(doc, 'removeEventListener');
+
+    try {
+      settingsSignal.set({
+        id: 'general',
+        allowForRegistering: true,
+        allowForProfilePictureChange: true,
+        allowDarkMode: true,
+        allowPwa: true
+      });
+      const service = TestBed.inject(PwaService);
+      TestBed.flushEffects();
+
+      const mockRegistration = {
+        active: {postMessage: vi.fn()},
+        waiting: null,
+        installing: null,
+        addEventListener: vi.fn(),
+        update: vi.fn().mockReturnValue(Promise.resolve())
+      } as unknown as ServiceWorkerRegistration;
+
+      (service as unknown as {watchForUpdates: (reg: ServiceWorkerRegistration) => void}).watchForUpdates(
+        mockRegistration
+      );
+
+      settingsSignal.set({
+        id: 'general',
+        allowForRegistering: true,
+        allowForProfilePictureChange: true,
+        allowDarkMode: true,
+        allowPwa: false
+      });
+      TestBed.flushEffects();
+
+      expect(removeSwListenerSpy).toHaveBeenCalledWith('message', expect.any(Function));
+      expect(removeDocListenerSpy).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
+    } finally {
+      removeDocListenerSpy.mockRestore();
+      Object.defineProperty(navigator, 'serviceWorker', {
+        value: originalServiceWorker,
+        configurable: true
+      });
+    }
+  });
+
+  it('should post ACTIVATE_UPDATE and reload once on controllerchange in activateUpdate()', () => {
+    vi.useFakeTimers();
+    const originalServiceWorker = navigator.serviceWorker;
+    let controllerChangeCb: (() => void) | undefined;
+    const postMessageSpy = vi.fn();
+    const mockSwContainer = {
+      controller: {postMessage: postMessageSpy},
+      addEventListener: vi.fn().mockImplementation((type: string, cb: () => void) => {
+        if (type === 'controllerchange') {
+          controllerChangeCb = cb;
+        }
+      }),
+      removeEventListener: vi.fn()
+    };
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: mockSwContainer,
+      configurable: true
+    });
+
+    const reloadSpy = vi.fn();
+    const mockDoc = {
+      head: doc.head,
+      visibilityState: 'visible',
+      createElement: doc.createElement.bind(doc),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      location: {reload: reloadSpy}
+    };
+
+    try {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          PwaService,
+          {provide: DOCUMENT, useValue: mockDoc},
+          {
+            provide: PublicSettingsFacade,
+            useValue: {
+              settings: settingsSignal,
+              allowPwa: () => settingsSignal()?.allowPwa ?? false
+            }
+          },
+          {provide: SnackbarService, useValue: {openForeverSnackBar: vi.fn()}},
+          {provide: DialogService, useValue: {openConfirmDialogWithData: vi.fn()}},
+          {provide: CustomTranslateService, useValue: {get: (key: string) => key}}
+        ]
+      });
+
+      const service = TestBed.inject(PwaService);
+      (service as unknown as {activateUpdate: () => void}).activateUpdate();
+
+      expect(postMessageSpy).toHaveBeenCalledWith({action: 'ACTIVATE_UPDATE'});
+      expect(controllerChangeCb).toBeDefined();
+
+      controllerChangeCb!();
+      expect(reloadSpy).toHaveBeenCalledTimes(1);
+
+      // Fallback timer should not trigger a second reload
+      vi.advanceTimersByTime(2000);
+      expect(reloadSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      TestBed.resetTestingModule();
+      vi.useRealTimers();
+      if (originalServiceWorker === undefined) {
+        delete (navigator as unknown as {serviceWorker?: ServiceWorkerContainer}).serviceWorker;
+      } else {
+        Object.defineProperty(navigator, 'serviceWorker', {
+          value: originalServiceWorker,
+          configurable: true
+        });
+      }
+    }
   });
 });

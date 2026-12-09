@@ -20,7 +20,14 @@ export interface ImageCropperData {
   selector: 'app-image-cropper-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ImageCropperComponent, TranslatePipe, MatButtonModule, MatProgressSpinnerModule, MatDialogModule, SkeletonComponent],
+  imports: [
+    ImageCropperComponent,
+    TranslatePipe,
+    MatButtonModule,
+    MatProgressSpinnerModule,
+    MatDialogModule,
+    SkeletonComponent
+  ],
   templateUrl: './image-cropper-dialog.component.html',
   styleUrls: ['./image-cropper-dialog.component.scss']
 })
@@ -64,7 +71,6 @@ export class ImageCropperDialogComponent {
       // 3. Inform the user and close dialog returns the photoUrl
       this.snackbarService.openSnackBar(this.translateService.get('profile.cropper.success'));
       this.dialogRef.close(photoUrl);
-
     } catch (error) {
       console.error('Failed to save profile picture', error);
       this.snackbarService.openLongSnackBar(this.translateService.get('profile.cropper.error'));
@@ -73,4 +79,3 @@ export class ImageCropperDialogComponent {
     }
   }
 }
-

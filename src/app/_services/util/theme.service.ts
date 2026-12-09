@@ -1,5 +1,5 @@
-import {DestroyRef, Injectable, effect, inject} from '@angular/core';
-import {BehaviorSubject} from 'rxjs';
+import {DestroyRef, Injectable, effect, inject, signal} from '@angular/core';
+import {toObservable} from '@angular/core/rxjs-interop';
 import {PublicSettingsFacade} from '../../_database/settings/public-settings.facade';
 
 @Injectable({
@@ -9,14 +9,16 @@ export class ThemeService {
   private readonly THEME_KEY = 'app-theme';
   private readonly DARK_THEME_CLASS = 'dark-theme';
 
-  private allowDarkMode = new BehaviorSubject<boolean>(false);
-  public allowDarkMode$ = this.allowDarkMode.asObservable();
+  private readonly _allowDarkMode = signal<boolean>(false);
+  public readonly allowDarkMode = this._allowDarkMode.asReadonly();
+  public readonly allowDarkMode$ = toObservable(this._allowDarkMode);
 
-  private isDarkTheme = new BehaviorSubject<boolean>(false);
-  public isDarkTheme$ = this.isDarkTheme.asObservable();
+  private readonly _isDarkTheme = signal<boolean>(false);
+  public readonly isDarkTheme = this._isDarkTheme.asReadonly();
+  public readonly isDarkTheme$ = toObservable(this._isDarkTheme);
 
-  private facade = inject(PublicSettingsFacade);
-  private destroyRef = inject(DestroyRef);
+  private readonly facade = inject(PublicSettingsFacade);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     // Always start in light mode immediately
@@ -25,8 +27,8 @@ export class ThemeService {
     const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
     if (mediaQuery?.addEventListener) {
       const listener = (event: MediaQueryListEvent) => {
-        if (this.allowDarkMode.value && localStorage.getItem(this.THEME_KEY) === null) {
-          this.isDarkTheme.next(event.matches);
+        if (this._allowDarkMode() && localStorage.getItem(this.THEME_KEY) === null) {
+          this._isDarkTheme.set(event.matches);
           this.applyTheme(event.matches);
         }
       };
@@ -38,7 +40,7 @@ export class ThemeService {
       const settings = this.facade.settings();
       if (settings !== undefined) {
         const allow = settings ? settings.allowDarkMode : false;
-        this.allowDarkMode.next(allow);
+        this._allowDarkMode.set(allow);
 
         if (allow) {
           const savedTheme = localStorage.getItem(this.THEME_KEY);
@@ -50,10 +52,10 @@ export class ThemeService {
               localStorage.removeItem(this.THEME_KEY);
             }
           }
-          this.isDarkTheme.next(isDark);
+          this._isDarkTheme.set(isDark);
           this.applyTheme(isDark);
         } else {
-          this.isDarkTheme.next(false);
+          this._isDarkTheme.set(false);
           this.applyTheme(false);
         }
       }
@@ -61,9 +63,9 @@ export class ThemeService {
   }
 
   public toggleTheme(): void {
-    if (!this.allowDarkMode.value) return;
-    const isDark = !this.isDarkTheme.value;
-    this.isDarkTheme.next(isDark);
+    if (!this._allowDarkMode()) return;
+    const isDark = !this._isDarkTheme();
+    this._isDarkTheme.set(isDark);
     localStorage.setItem(this.THEME_KEY, JSON.stringify(isDark));
     this.applyTheme(isDark);
   }

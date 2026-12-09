@@ -12,6 +12,8 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {getFirebaseAuthErrorCode, getFirebaseAuthErrorKey} from '../../_services/auth/firebase-error.util';
 
 interface PasswordFormControls {
   password: FormControl<string>;
@@ -22,7 +24,16 @@ interface PasswordFormControls {
   selector: 'app-change-password-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule, MatDialogModule],
+  imports: [
+    TranslatePipe,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressSpinnerModule,
+    ReactiveFormsModule,
+    MatDialogModule
+  ],
   templateUrl: './change-password-dialog.component.html',
   styleUrls: ['./change-password-dialog.component.scss']
 })
@@ -65,7 +76,7 @@ export class ChangePasswordDialogComponent implements OnInit {
       this.dialogRef.close(true);
     } catch (error: unknown) {
       console.error(error);
-      const code = (error as {code?: string})?.code;
+      const code = getFirebaseAuthErrorCode(error);
       if (code === 'auth/requires-recent-login') {
         this.isLoading.set(false);
         this.dialogRef.addPanelClass('dialog-temporarily-hidden');
@@ -84,14 +95,18 @@ export class ChangePasswordDialogComponent implements OnInit {
               return;
             } catch (retryError) {
               console.error(retryError);
-              this.snackbarService.openLongSnackBar(this.translateService.get('profile.password.error'));
+              this.snackbarService.openLongSnackBar(
+                this.translateService.get(getFirebaseAuthErrorKey(retryError, 'profile.password.error'))
+              );
             }
           }
         } finally {
           this.dialogRef.removePanelClass('dialog-temporarily-hidden');
         }
       } else {
-        this.snackbarService.openLongSnackBar(this.translateService.get('profile.password.error'));
+        this.snackbarService.openLongSnackBar(
+          this.translateService.get(getFirebaseAuthErrorKey(error, 'profile.password.error'))
+        );
       }
     } finally {
       this.isLoading.set(false);
@@ -107,10 +122,13 @@ export class ChangePasswordDialogComponent implements OnInit {
     if (!control) return '';
 
     if (control.hasError('required')) return this.translateService.get('registration.validation.mandatoryField');
-    if (control.hasError('minlength')) return this.translateService.get('registration.validation.minLength') + control.errors?.['minlength'].requiredLength;
-    if (control.hasError('invalidPasswordSecurity')) return this.translateService.get('registration.validation.invalidPasswordSecurity');
+    if (control.hasError('minlength'))
+      return (
+        this.translateService.get('registration.validation.minLength') + control.errors?.['minlength'].requiredLength
+      );
+    if (control.hasError('invalidPasswordSecurity'))
+      return this.translateService.get('registration.validation.invalidPasswordSecurity');
     if (control.hasError('mismatched')) return this.translateService.get('profile.password.mismatch');
     return '';
   }
 }
-

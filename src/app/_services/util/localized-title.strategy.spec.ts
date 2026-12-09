@@ -37,7 +37,7 @@ describe('LocalizedTitleStrategy', () => {
     vi.spyOn(strategy, 'buildTitle').mockReturnValue('page.title.admin');
     customTranslateSpy.get.mockReturnValue('Admin Panel');
 
-    strategy.updateTitle({} as RouterStateSnapshot);
+    strategy.updateTitle({root: {data: {}, firstChild: null}} as unknown as RouterStateSnapshot);
 
     expect(customTranslateSpy.get).toHaveBeenCalledWith('page.title.admin');
     expect(titleSpy.setTitle).toHaveBeenCalledWith('Admin Panel');
@@ -47,7 +47,7 @@ describe('LocalizedTitleStrategy', () => {
     vi.spyOn(strategy, 'buildTitle').mockReturnValue(undefined);
     customTranslateSpy.get.mockReturnValue('Default App Title');
 
-    strategy.updateTitle({} as RouterStateSnapshot);
+    strategy.updateTitle({root: {data: {}, firstChild: null}} as unknown as RouterStateSnapshot);
 
     expect(customTranslateSpy.get).toHaveBeenCalledWith('page.title');
     expect(titleSpy.setTitle).toHaveBeenCalledWith('Default App Title');
@@ -57,7 +57,7 @@ describe('LocalizedTitleStrategy', () => {
     vi.spyOn(strategy, 'buildTitle').mockReturnValue('page.title.admin');
     customTranslateSpy.get.mockReturnValue('Admin Panel');
 
-    strategy.updateTitle({} as RouterStateSnapshot);
+    strategy.updateTitle({root: {data: {}, firstChild: null}} as unknown as RouterStateSnapshot);
     expect(titleSpy.setTitle).toHaveBeenCalledWith('Admin Panel');
 
     customTranslateSpy.get.mockReturnValue('Panel Administratora');

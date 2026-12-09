@@ -16,6 +16,7 @@ import {NavigationEnd, Router, RouterLink, RouterLinkActive} from '@angular/rout
 import {filter, map, startWith} from 'rxjs/operators';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatIconModule} from '@angular/material/icon';
+import {A11yModule} from '@angular/cdk/a11y';
 
 export interface SectionNavItem {
   readonly id: string;
@@ -29,13 +30,7 @@ export interface SectionNavItem {
   selector: 'app-section-nav-layout',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    NgTemplateOutlet,
-    RouterLink,
-    RouterLinkActive,
-    TranslatePipe,
-    MatIconModule
-  ],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe, MatIconModule, A11yModule],
   templateUrl: './section-nav-layout.component.html',
   styleUrl: './section-nav-layout.component.scss'
 })

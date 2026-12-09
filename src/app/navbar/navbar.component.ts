@@ -26,6 +26,7 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatMenuModule} from '@angular/material/menu';
 import {MatToolbarModule} from '@angular/material/toolbar';
+import {A11yModule} from '@angular/cdk/a11y';
 import {toSignal} from '@angular/core/rxjs-interop';
 
 @Component({
@@ -40,7 +41,8 @@ import {toSignal} from '@angular/core/rxjs-interop';
     MatIconModule,
     MatMenuModule,
     RouterModule,
-    MatToolbarModule
+    MatToolbarModule,
+    A11yModule
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -131,9 +133,7 @@ export class NavbarComponent implements AfterViewInit {
     }
 
     const style = typeof getComputedStyle !== 'undefined' ? getComputedStyle(toolbarEl) : null;
-    const horizontalPadding = style
-      ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0)
-      : 32;
+    const horizontalPadding = style ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0) : 32;
     const availableWidth = toolbarWidth - horizontalPadding;
     const requiredWidth = brandEl.scrollWidth + fullMenuEl.scrollWidth + this.compactBufferPx;
     const shouldCollapse = availableWidth < requiredWidth;
@@ -250,4 +250,3 @@ export class NavbarComponent implements AfterViewInit {
   protected readonly AccessRoleService = AccessRoleService;
   protected readonly AccessRole = AccessRole;
 }
-

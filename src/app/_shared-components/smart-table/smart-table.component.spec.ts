@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SmartTableComponent } from './smart-table.component';
-import { provideTranslateService } from '@ngx-translate/core';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { SmartTableColumn } from './smart-table.model';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {SmartTableComponent} from './smart-table.component';
+import {provideTranslateService} from '@ngx-translate/core';
+import {NoopAnimationsModule} from '@angular/platform-browser/animations';
+import {SmartTableColumn} from './smart-table.model';
 
 interface TestItem {
   id: string;
@@ -15,13 +15,13 @@ describe('SmartTableComponent', () => {
   let fixture: ComponentFixture<SmartTableComponent<TestItem>>;
 
   const mockColumns: SmartTableColumn<TestItem>[] = [
-    { key: 'name', headerLabelKey: 'Name', type: 'text' },
-    { key: 'email', headerLabelKey: 'Email', type: 'text' }
+    {key: 'name', headerLabelKey: 'Name', type: 'text'},
+    {key: 'email', headerLabelKey: 'Email', type: 'text'}
   ];
 
   const mockData: TestItem[] = [
-    { id: '1', name: 'Alice', email: 'alice@example.com' },
-    { id: '2', name: 'Bob', email: 'bob@example.com' }
+    {id: '1', name: 'Alice', email: 'alice@example.com'},
+    {id: '2', name: 'Bob', email: 'bob@example.com'}
   ];
 
   beforeEach(async () => {
@@ -49,7 +49,7 @@ describe('SmartTableComponent', () => {
   it('should filter data properly', () => {
     component.ngAfterViewInit();
 
-    const event = { target: { value: 'alice' } } as unknown as Event;
+    const event = {target: {value: 'alice'}} as unknown as Event;
     (component as any).applyFilter(event);
 
     const filtered = (component as any).dataSource.filteredData;

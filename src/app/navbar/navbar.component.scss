@@ -1,7 +1,8 @@
-@use "src/styles/_variables.scss" as *;
+@use 'src/styles/_variables.scss' as *;
 
-button:focus {
-  outline: none;
+button:focus-visible {
+  outline: 2px solid var(--app-accent-color);
+  outline-offset: 2px;
 }
 
 .fill-remaining-space {
@@ -54,7 +55,10 @@ button:focus {
 }
 
 .navbar-shadow {
-  box-shadow: 0 3px 5px -1px #0003, 0 6px 10px #00000024, 0 1px 18px #0000001f;
+  box-shadow:
+    0 3px 5px -1px #0003,
+    0 6px 10px #00000024,
+    0 1px 18px #0000001f;
 }
 
 .navbar-brand-btn,
@@ -142,7 +146,9 @@ button:focus {
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.22);
   transform: translateY(105%);
   visibility: hidden;
-  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 240ms ease;
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 240ms ease;
   will-change: transform;
   padding-bottom: max(16px, env(safe-area-inset-bottom));
 
@@ -193,7 +199,11 @@ button:focus {
   align-items: center;
   gap: 12px;
   padding: 4px 4px 16px;
+  border: none;
   border-bottom: 1px solid var(--separator-line);
+  background: transparent;
+  width: 100%;
+  text-align: left;
   cursor: pointer;
 
   .sheet-avatar-img {
@@ -311,7 +321,10 @@ button:focus {
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
 
   mat-icon {
     font-size: 18px;
@@ -427,7 +440,7 @@ button:focus {
 
   &.login {
     background-color: var(--app-primary-color);
-    color: var(--google-btn-bg);
+    color: $app-on-primary-color;
   }
 
   &.logout {

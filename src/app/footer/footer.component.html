@@ -1,25 +1,49 @@
-<mat-toolbar class="footer footer-shadow">
-  <div class="footer-content">
-    <span class="copyrights">
-      {{ 'footer.copyrights' | translate }}
-    </span>
-    <div class="legal-links">
-      <a [routerLink]="rp.SEP + rp.PRIVACY_POLICY" class="legal-link">{{ 'footer.legal.privacy' | translate }}</a>
-      <span class="legal-sep">·</span>
-      <a [routerLink]="rp.SEP + rp.TERMS" class="legal-link">{{ 'footer.legal.terms' | translate }}</a>
-      <span class="legal-sep">·</span>
-      <a [routerLink]="rp.SEP + rp.COOKIES" class="legal-link">{{ 'footer.legal.cookies' | translate }}</a>
+<footer>
+  <mat-toolbar class="footer footer-shadow">
+    <div class="footer-content">
+      <span class="copyrights">
+        {{ 'footer.copyrights' | translate }}
+      </span>
+      <div class="legal-links">
+        <a [routerLink]="rp.SEP + rp.PRIVACY_POLICY" class="legal-link">{{ 'footer.legal.privacy' | translate }}</a>
+        <span class="legal-sep" aria-hidden="true">·</span>
+        <a [routerLink]="rp.SEP + rp.TERMS" class="legal-link">{{ 'footer.legal.terms' | translate }}</a>
+        <span class="legal-sep" aria-hidden="true">·</span>
+        <a [routerLink]="rp.SEP + rp.COOKIES" class="legal-link">{{ 'footer.legal.cookies' | translate }}</a>
+        <span class="legal-sep" aria-hidden="true">·</span>
+        <button type="button" class="legal-link legal-link-btn" (click)="openCookieSettings()">
+          {{ 'footer.cookieSettings' | translate }}
+        </button>
+      </div>
+      <span class="icons-container">
+        @if (socialLinks.instagram) {
+          <a
+            mat-icon-button
+            aria-label="Instagram"
+            [href]="socialLinks.instagram"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img class="instagram-icon" src="assets/icon/socialmedia/instagram_white.svg" alt="Instagram" />
+          </a>
+        }
+        @if (socialLinks.facebook) {
+          <a
+            mat-icon-button
+            aria-label="Facebook"
+            [href]="socialLinks.facebook"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <mat-icon>facebook</mat-icon>
+          </a>
+        }
+        @if (socialLinks.github) {
+          <a mat-icon-button aria-label="GitHub" [href]="socialLinks.github" target="_blank" rel="noopener noreferrer">
+            <mat-icon>developer_mode_tv</mat-icon>
+          </a>
+        }
+      </span>
     </div>
-    <span class="icons-container">
-      <a mat-icon-button aria-label="Instagram" href="https://www.instagram.com/szymciogrosik/" target="_blank" rel="noopener noreferrer">
-        <img class="instagram-icon" src="assets/icon/socialmedia/instagram_white.svg" alt="Instagram">
-      </a>
-      <a mat-icon-button aria-label="Facebook" href="https://www.facebook.com/szymciogrosik" target="_blank" rel="noopener noreferrer">
-        <mat-icon>facebook</mat-icon>
-      </a>
-      <a mat-icon-button aria-label="GitHub" href="https://github.com/szymciogrosik" target="_blank" rel="noopener noreferrer">
-        <mat-icon>developer_mode_tv</mat-icon>
-      </a>
-    </span>
-  </div>
-</mat-toolbar>
+  </mat-toolbar>
+</footer>

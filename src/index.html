@@ -1,37 +1,47 @@
 <!doctype html>
 <html lang="en">
-
   <head>
-    <meta charset="utf-8">
+    <meta charset="utf-8" />
     <title>Angular Firebase Accelerator</title>
-    <base href="/">
+    <base href="/" />
 
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Angular Firebase Accelerator - modern web application starter with authentication, i18n, and theming."
+    />
+    <link rel="canonical" href="https://angular-firebase-accelerator.web.app/" />
+    <meta property="og:title" content="Angular Firebase Accelerator" />
+    <meta
+      property="og:description"
+      content="Angular Firebase Accelerator - modern web application starter with authentication, i18n, and theming."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://angular-firebase-accelerator.web.app/" />
+    <meta property="og:image" content="https://angular-firebase-accelerator.web.app/assets/icons/icon-512x512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Angular Firebase Accelerator" />
+    <meta
+      name="twitter:description"
+      content="Angular Firebase Accelerator - modern web application starter with authentication, i18n, and theming."
+    />
+    <meta name="twitter:image" content="https://angular-firebase-accelerator.web.app/assets/icons/icon-512x512.png" />
+    <meta name="theme-color" content="#123836" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Accelerator" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180x180.png" />
+    <link rel="icon" type="image/svg+xml" href="assets/brand-icon.svg?v=3" />
+    <link rel="alternate icon" type="image/x-icon" href="favicon.ico" />
 
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Angular Firebase Accelerator - modern web application starter with authentication, i18n, and theming.">
-    <link rel="canonical" href="https://angular-firebase-accelerator.web.app/">
-    <meta property="og:title" content="Angular Firebase Accelerator">
-    <meta property="og:description" content="Angular Firebase Accelerator - modern web application starter with authentication, i18n, and theming.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://angular-firebase-accelerator.web.app/">
-    <meta property="og:image" content="https://angular-firebase-accelerator.web.app/assets/icons/icon-512x512.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Angular Firebase Accelerator">
-    <meta name="twitter:description" content="Angular Firebase Accelerator - modern web application starter with authentication, i18n, and theming.">
-    <meta name="twitter:image" content="https://angular-firebase-accelerator.web.app/assets/icons/icon-512x512.png">
-    <meta name="theme-color" content="#123836">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Accelerator">
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180x180.png">
-    <link rel="icon" type="image/svg+xml" href="assets/brand-icon.svg?v=3">
-    <link rel="alternate icon" type="image/x-icon" href="favicon.ico">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
 
     <!-- Start Single Page Apps for GitHub Pages -->
     <script type="text/javascript">
@@ -47,14 +57,16 @@
       // the single page app to route accordingly.
       (function (l) {
         if (l.search[1] === '/') {
-          var decoded = l.search.slice(1).split('&').map(function (s) {
-            return s.replace(/~and~/g, '&')
-          }).join('?');
-          window.history.replaceState(null, null,
-            l.pathname.slice(0, -1) + decoded + l.hash
-          );
+          var decoded = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&');
+            })
+            .join('?');
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
         }
-      }(window.location))
+      })(window.location);
     </script>
     <!-- End Single Page Apps for GitHub Pages -->
   </head>
@@ -62,5 +74,4 @@
   <body class="mat-typography">
     <app-root></app-root>
   </body>
-
 </html>

@@ -1,20 +1,20 @@
 export const environment = {
   production: false,
   useEmulators: true,
-  appCheckSiteKey: "",
-  buildVersion: "emulator",
-  default_language: "pl",
-  selected_language_key: "Language",
+  appCheckSiteKey: '',
+  buildVersion: 'emulator',
+  default_language: 'pl',
+  selected_language_key: 'Language',
   firebase: {
-    apiKey: "demo-emulator-api-key",
-    authDomain: "localhost",
-    projectId: "angular-firebase-accelerator",
-    messagingSenderId: "874906824655",
-    appId: "1:874906824655:web:c03eee1f08435734ffecba",
-    measurementId: "G-2XSMFF38ZS"
+    apiKey: 'demo-emulator-api-key',
+    authDomain: 'localhost',
+    projectId: 'angular-firebase-accelerator',
+    messagingSenderId: '874906824655',
+    appId: '1:874906824655:web:c03eee1f08435734ffecba',
+    measurementId: 'G-2XSMFF38ZS'
   },
   cloudinary: {
-    cloudName: "demo-cloud",
-    uploadPreset: "demo-preset"
+    cloudName: 'demo-cloud',
+    uploadPreset: 'demo-preset'
   }
 };

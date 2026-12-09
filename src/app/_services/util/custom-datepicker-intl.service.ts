@@ -27,7 +27,9 @@ export class CustomDatepickerIntl extends MatDatepickerIntl {
   }
 
   override formatYearRangeLabel(start: string, end: string): string {
-    return `${start} do ${end}`;
+    const key = 'datepicker.yearRangeLabel';
+    const translated = this.translateService.instant(key, {start, end});
+    return translated && translated !== key ? translated : `${start} – ${end}`;
   }
 
   private getTranslations(): void {

@@ -8,6 +8,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {UserFormComponent} from '../../_shared-components/user-form/user-form.component';
 import {SkeletonComponent} from '../../_shared-components/skeleton/skeleton.component';
 import {AuthService} from '../../_services/auth/auth.service';
+import {getFirebaseAuthErrorKey, isPopupClosedError} from '../../_services/auth/firebase-error.util';
 import {SnackbarService} from '../../_services/util/snackbar.service';
 import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
 import {UserDbService} from '../../_database/auth/user-db-service.service';
@@ -16,6 +17,7 @@ import {DialogService} from '../../_services/util/dialog.service';
 import {DialogType} from '../../_models/dialog/dialog-type';
 import {StorageService} from '../../_services/storage/storage.service';
 import {ChangePasswordDialogComponent} from '../change-password-dialog/change-password-dialog.component';
+import {ChangeEmailDialogComponent} from '../change-email-dialog/change-email-dialog.component';
 import {ReauthenticateDialogComponent} from '../reauthenticate-dialog/reauthenticate-dialog.component';
 import {ImageCropperData, ImageCropperDialogComponent} from '../image-cropper-dialog/image-cropper-dialog.component';
 import {ImagePreviewData, ImagePreviewDialogComponent} from '../image-preview-dialog/image-preview-dialog.component';
@@ -53,6 +55,10 @@ export class ProfileDetailsComponent {
   private readonly isSaving = signal(false);
   readonly isLoading = computed(() => this.authService.isLoading() || this.isSaving());
   readonly allowForProfilePictureChange = this.facade.allowForProfilePictureChange;
+
+  readonly linkedProviders = this.authService.linkedProviders;
+  readonly isGoogleLinked = computed(() => this.linkedProviders().includes('google.com'));
+  readonly canUnlinkGoogle = computed(() => this.isGoogleLinked() && this.linkedProviders().length > 1);
 
   openChangePasswordDialog(): void {
     this.dialog.open(ChangePasswordDialogComponent, {
@@ -190,6 +196,61 @@ export class ProfileDetailsComponent {
       } else {
         this.snackbarService.openLongSnackBar(this.translateService.get('profile.deleteAccount.error'));
       }
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  openChangeEmailDialog(): void {
+    this.dialog.open(ChangeEmailDialogComponent, {
+      width: '450px'
+    });
+  }
+
+  async onLinkGoogle(): Promise<void> {
+    this.isSaving.set(true);
+    try {
+      await this.authService.linkGoogleProvider();
+      this.snackbarService.openSnackBar(this.translateService.get('profile.providers.linkSuccess'));
+    } catch (error: unknown) {
+      if (!isPopupClosedError(error)) {
+        this.snackbarService.openLongSnackBar(
+          this.translateService.get(getFirebaseAuthErrorKey(error, 'profile.providers.linkError'))
+        );
+      }
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  async onUnlinkGoogle(): Promise<void> {
+    if (!this.canUnlinkGoogle()) {
+      return;
+    }
+
+    const dialogRef = this.dialogService.openConfirmDialogWithData({
+      title: this.translateService.get('profile.providers.unlinkConfirmTitle'),
+      popupType: DialogType.WARNING,
+      message: this.translateService.get('profile.providers.unlinkConfirmMessage'),
+      cancelButtonText: this.translateService.get('dialog.cancel'),
+      confirmButtonText: this.translateService.get('profile.providers.unlinkConfirmButton'),
+      icon: 'link_off',
+      iconColor: 'warn'
+    });
+
+    const confirmed = await firstValueFrom(dialogRef.afterClosed());
+    if (!confirmed) {
+      return;
+    }
+
+    this.isSaving.set(true);
+    try {
+      await this.authService.unlinkProvider('google.com');
+      this.snackbarService.openSnackBar(this.translateService.get('profile.providers.unlinkSuccess'));
+    } catch (error: unknown) {
+      this.snackbarService.openLongSnackBar(
+        this.translateService.get(getFirebaseAuthErrorKey(error, 'profile.providers.unlinkError'))
+      );
     } finally {
       this.isSaving.set(false);
     }

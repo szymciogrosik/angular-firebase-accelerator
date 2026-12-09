@@ -5,7 +5,6 @@ import {AfterViewInit, ChangeDetectorRef, Directive, ElementRef, HostListener, i
   standalone: true
 })
 export class AutoResizeDirective implements AfterViewInit {
-
   @HostListener('input')
   onInput(): void {
     this.adjustHeight();

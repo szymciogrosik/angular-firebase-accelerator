@@ -1,4 +1,14 @@
-import {ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild
+} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {CustomTranslateService} from './_services/translate/custom-translate.service';
 import {FooterComponent} from './footer/footer.component';
@@ -37,9 +47,7 @@ import {MatIconModule} from '@angular/material/icon';
     MatButtonModule,
     MatIconModule
   ],
-  providers: [
-    {provide: MatDatepickerIntl, useClass: CustomDatepickerIntl}
-  ],
+  providers: [{provide: MatDatepickerIntl, useClass: CustomDatepickerIntl}],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent implements OnInit {
@@ -56,6 +64,8 @@ export class AppComponent implements OnInit {
 
   private readonly currentUrl = signal<string>(this.router.url);
   public readonly resendingVerification = signal<boolean>(false);
+  public readonly checkingVerification = signal<boolean>(false);
+  private resendTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
   public readonly isAdmin = computed(() => {
     const roles = this.authService.currentUser()?.roles ?? [];
@@ -92,19 +102,27 @@ export class AppComponent implements OnInit {
   constructor() {
     const savedLang = localStorage.getItem(this.appConfig.selected_language_key) || this.appConfig.default_language;
     this.translateService.setLanguage(savedLang);
+    this.destroyRef.onDestroy(() => {
+      if (this.resendTimeoutId) {
+        clearTimeout(this.resendTimeoutId);
+        this.resendTimeoutId = null;
+      }
+    });
   }
 
   ngOnInit() {
-    this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe((event) => {
-      this.currentUrl.set(event.urlAfterRedirects);
-      const container = this.scrollContainer();
-      if (container?.nativeElement) {
-        container.nativeElement.scrollTop = 0;
-      }
-    });
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(event => {
+        this.currentUrl.set(event.urlAfterRedirects);
+        const container = this.scrollContainer();
+        if (container?.nativeElement) {
+          container.nativeElement.scrollTop = 0;
+        }
+      });
   }
 
   public async resendVerificationEmail(): Promise<void> {
@@ -118,7 +136,32 @@ export class AppComponent implements OnInit {
     } catch {
       this.snackbarService.openLongSnackBar(this.translateService.get('auth.emailVerification.error'));
     } finally {
-      setTimeout(() => this.resendingVerification.set(false), 30000);
+      if (this.resendTimeoutId) {
+        clearTimeout(this.resendTimeoutId);
+      }
+      this.resendTimeoutId = setTimeout(() => {
+        this.resendingVerification.set(false);
+        this.resendTimeoutId = null;
+      }, 30000);
+    }
+  }
+
+  public async checkEmailVerification(): Promise<void> {
+    if (this.checkingVerification()) {
+      return;
+    }
+    this.checkingVerification.set(true);
+    try {
+      const verified = await this.authService.refreshEmailVerification();
+      if (verified) {
+        this.snackbarService.openSnackBar(this.translateService.get('auth.emailVerification.verified'));
+      } else {
+        this.snackbarService.openLongSnackBar(this.translateService.get('auth.emailVerification.notYetVerified'));
+      }
+    } catch {
+      this.snackbarService.openLongSnackBar(this.translateService.get('auth.emailVerification.checkError'));
+    } finally {
+      this.checkingVerification.set(false);
     }
   }
 }

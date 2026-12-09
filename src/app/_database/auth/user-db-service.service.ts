@@ -52,7 +52,7 @@ export class UserDbService {
   }
 
   public update(docId: string, updatedUser: Partial<CustomUser>): Promise<void> {
-    const { id, uid, ...dataToSave } = updatedUser as any;
+    const {id, uid, ...dataToSave} = updatedUser as any;
     const docRef = doc(this.firestore, `${this.dbPathBase}/${docId}`);
     return updateDoc(docRef, dataToSave);
   }

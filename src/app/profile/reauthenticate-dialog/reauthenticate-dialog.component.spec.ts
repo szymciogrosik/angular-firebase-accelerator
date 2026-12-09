@@ -82,7 +82,7 @@ describe('ReauthenticateDialogComponent', () => {
     mockAuthService.reauthenticateWithPassword.mockRejectedValue({code: 'auth/wrong-password'});
     component.passwordForm.controls.password.setValue('WrongPass');
     await component.onPasswordSubmit();
-    expect(component.errorMessage()).toBe('reauth.error.wrongPassword');
+    expect(component.errorMessage()).toBe('auth.errors.invalidCredential');
     expect(mockDialogRef.close).not.toHaveBeenCalled();
   });
 

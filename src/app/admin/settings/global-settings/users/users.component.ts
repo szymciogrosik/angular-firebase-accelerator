@@ -9,7 +9,7 @@ import {UserDetailsComponent} from './user-details/user-details.component';
 import {UserDetailsPopupData} from '../../../../_models/dialog/user-details/user-details-popup-data';
 import {UserDetailsType} from '../../../../_models/dialog/user-details/user-details-type';
 import {DialogService} from '../../../../_services/util/dialog.service';
-import {FirebaseError} from '@angular/fire/app';
+import {getFirebaseAuthErrorKey} from '../../../../_services/auth/firebase-error.util';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -25,7 +25,15 @@ import {select_roles} from '../../../../_models/registration/select/select-roles
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss',
   standalone: true,
-  imports: [TranslatePipe, MatButtonModule, MatFormFieldModule, MatInputModule, MatDialogModule, MatTabsModule, SmartTableComponent],
+  imports: [
+    TranslatePipe,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatDialogModule,
+    MatTabsModule,
+    SmartTableComponent
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UsersComponent {
@@ -53,7 +61,7 @@ export class UsersComponent {
       key: 'name',
       headerLabelKey: 'admin.panel.table.header.name',
       type: 'text',
-      valueFn: (row) => row.firstName + ' ' + row.lastName
+      valueFn: row => row.firstName + ' ' + row.lastName
     },
     {key: 'email', headerLabelKey: 'admin.panel.table.header.email', type: 'text'},
     {
@@ -61,21 +69,29 @@ export class UsersComponent {
       headerLabelKey: 'admin.panel.table.header.role',
       type: 'text',
       truncateLength: 60,
-      valueFn: (row) => row.roles ? row.roles.map(r => this.translateService.get(select_roles.find(sr => sr.value === r)?.viewKey || r)).join(', ') : ''
+      valueFn: row =>
+        row.roles
+          ? row.roles
+              .map(r => this.translateService.get(select_roles.find(sr => sr.value === r)?.viewKey || r))
+              .join(', ')
+          : ''
     },
     {
-      key: 'actions', headerLabelKey: '', type: 'action', actions: [
+      key: 'actions',
+      headerLabelKey: '',
+      type: 'action',
+      actions: [
         {
           tooltipKey: 'admin.panel.table.header.modify',
           icon: 'edit',
           color: 'accent',
-          onClick: (row) => this.openUpdateUser(row.id!)
+          onClick: row => this.openUpdateUser(row.id!)
         },
         {
           tooltipKey: 'admin.panel.table.header.delete',
           icon: 'archive',
           color: 'warn',
-          onClick: (row) => this.openConfirmRemoveUserDialog(row.id!)
+          onClick: row => this.openConfirmRemoveUserDialog(row.id!)
         }
       ]
     }
@@ -87,33 +103,41 @@ export class UsersComponent {
       key: 'name',
       headerLabelKey: 'admin.panel.table.header.name',
       type: 'text',
-      valueFn: (row) => row.firstName + ' ' + row.lastName
+      valueFn: row => row.firstName + ' ' + row.lastName
     },
     {key: 'email', headerLabelKey: 'admin.panel.table.header.email', type: 'text'},
     {key: 'uid', headerLabelKey: 'admin.panel.table.header.guid', type: 'text'},
     {
-      key: 'actions', headerLabelKey: '', type: 'action', actions: [
+      key: 'actions',
+      headerLabelKey: '',
+      type: 'action',
+      actions: [
         {
           tooltipKey: 'admin.panel.table.header.restore',
           icon: 'settings_backup_restore',
           color: 'accent',
-          onClick: (row) => this.restoreUser(row.id!)
+          onClick: row => this.restoreUser(row.id!)
         }
       ]
     }
   ];
 
   protected async openAddUser(): Promise<void> {
-    const createRef = this.dialog.open(
-      UserDetailsComponent,
-      {
-        maxWidth: '900px',
-        disableClose: true,
-        data: new UserDetailsPopupData({
-          id: '', uid: '', email: '', firstName: '', lastName: '', roles: []
-        }, UserDetailsType.CREATE)
-      }
-    );
+    const createRef = this.dialog.open(UserDetailsComponent, {
+      maxWidth: '900px',
+      disableClose: true,
+      data: new UserDetailsPopupData(
+        {
+          id: '',
+          uid: '',
+          email: '',
+          firstName: '',
+          lastName: '',
+          roles: []
+        },
+        UserDetailsType.CREATE
+      )
+    });
 
     const user = await firstValueFrom(createRef.afterClosed());
     if (user) {
@@ -141,27 +165,21 @@ export class UsersComponent {
         }
 
         if (deletedUser) {
-          this.snackbarService.openLongSnackBar(this.translateService.get('admin.panel.settings.users.error.userDeletedOnlyRestore'));
+          this.snackbarService.openLongSnackBar(
+            this.translateService.get('admin.panel.settings.users.error.userDeletedOnlyRestore')
+          );
           return;
         }
 
-        const uid = await this.authService.registerUser(user.email, password);
-        user.uid = uid;
-        await this.userFacade.createUser(user);
+        await this.authService.registerUserWithRollback(user.email, password, async uid => {
+          user.uid = uid;
+          await this.userFacade.createUser(user);
+        });
         this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.users.addedSuccessfully'));
       } catch (err) {
         console.error(err);
-        if (err instanceof FirebaseError) {
-          if (err.code === 'auth/email-already-in-use') {
-            this.snackbarService.openLongSnackBar(this.translateService.get('login.error.emailAlreadyUsed'));
-            return;
-          }
-          if (err.code === 'auth/invalid-email') {
-            this.snackbarService.openLongSnackBar(this.translateService.get('login.validation.invalidEmail'));
-            return;
-          }
-        }
-        this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
+        const errorKey = getFirebaseAuthErrorKey(err, 'login.error.internal');
+        this.snackbarService.openLongSnackBar(this.translateService.get(errorKey));
       }
     }
   }
@@ -173,14 +191,11 @@ export class UsersComponent {
       this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
       return;
     }
-    const updateRef = this.dialog.open(
-      UserDetailsComponent,
-      {
-        maxWidth: '900px',
-        disableClose: true,
-        data: new UserDetailsPopupData(user, UserDetailsType.UPDATE)
-      }
-    );
+    const updateRef = this.dialog.open(UserDetailsComponent, {
+      maxWidth: '900px',
+      disableClose: true,
+      data: new UserDetailsPopupData(user, UserDetailsType.UPDATE)
+    });
 
     const updatedUser = await firstValueFrom(updateRef.afterClosed());
     if (updatedUser) {
@@ -195,8 +210,7 @@ export class UsersComponent {
   }
 
   protected async openConfirmRemoveUserDialog(id: string): Promise<void> {
-    const confirmPopup =
-      this.dialogService.openConfirmDialog('admin.panel.users.warning.removedUser');
+    const confirmPopup = this.dialogService.openConfirmDialog('admin.panel.users.warning.removedUser');
     const result = await firstValueFrom(confirmPopup.afterClosed());
     if (result) {
       await this.removeUser(id);
@@ -204,7 +218,8 @@ export class UsersComponent {
   }
 
   private removeUser(id: string): Promise<void> {
-    return this.userFacade.updateUser(id, {isDeleted: true})
+    return this.userFacade
+      .updateUser(id, {isDeleted: true})
       .then((): void => {
         this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.users.deletedSuccessfully'));
       })
@@ -215,7 +230,8 @@ export class UsersComponent {
   }
 
   protected restoreUser(id: string): Promise<void> {
-    return this.userFacade.updateUser(id, {isDeleted: false})
+    return this.userFacade
+      .updateUser(id, {isDeleted: false})
       .then((): void => {
         this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.users.restoredSuccessfully'));
       })
@@ -224,6 +240,4 @@ export class UsersComponent {
         this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
       });
   }
-
 }
-

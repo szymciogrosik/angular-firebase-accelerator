@@ -18,8 +18,8 @@ export class SkeletonComponent {
   protected styles = computed(() => {
     const isCircle = this.appearance() === 'circle';
     return {
-      'width': this.width(),
-      'height': isCircle ? this.width() : this.height(),
+      width: this.width(),
+      height: isCircle ? this.width() : this.height(),
       'border-radius': isCircle ? '50%' : this.borderRadius()
     };
   });
