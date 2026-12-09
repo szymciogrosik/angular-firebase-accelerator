@@ -45,7 +45,11 @@ describe('ProfileDetailsComponent', () => {
         {provide: AuthService, useValue: authServiceMock},
         {
           provide: PublicSettingsFacade,
-          useValue: {allowForRegistering: signal(true), requireEmailVerification: signal(false)}
+          useValue: {
+            allowForRegistering: signal(true),
+            requireEmailVerification: signal(false),
+            allowForProfilePictureChange: signal(true)
+          }
         },
         {provide: UserDbService, useValue: userDbMock},
         {provide: StorageService, useValue: {uploadAvatar: vi.fn()}},

@@ -51,7 +51,7 @@ export class UserDbService {
     });
   }
 
-  public getAll(maxLimit = 200): Observable<CustomUser[]> {
+  public getAll(maxLimit = 500): Observable<CustomUser[]> {
     return runInInjectionContext(this.injector, () => {
       const usersRef = collection(this.firestore, this.dbPathBase).withConverter(userConverter);
       const q = query(usersRef, orderBy('email'), limit(maxLimit));
