@@ -818,9 +818,20 @@ mat-error {
     }
   }
 
-  .mat-mdc-snack-bar-container .mdc-snackbar__surface {
-    background-color: #1e293b !important;
-    color: $dark-text-primary !important;
+  .mat-mdc-snack-bar-container {
+    --mat-snack-bar-button-color: var(--app-accent-color);
+    --mdc-snackbar-supporting-text-color: #{$dark-text-primary};
+
+    .mdc-snackbar__surface {
+      background-color: #1e293b !important;
+      color: $dark-text-primary !important;
+    }
+
+    .mat-mdc-snack-bar-action,
+    .mat-mdc-button.mat-mdc-snack-bar-action {
+      color: var(--app-accent-color) !important;
+      font-weight: 700;
+    }
   }
 
   .highlight-tab-content {
@@ -875,6 +886,17 @@ input[type='password']::-ms-clear {
 .dialog-temporarily-hidden {
   visibility: hidden !important;
   pointer-events: none !important;
+}
+
+// --- MOBILE VIRTUAL KEYBOARD DIALOG AVOIDANCE ---
+.cdk-overlay-container .cdk-global-overlay-wrapper {
+  padding-bottom: var(--keyboard-inset, 0px);
+  box-sizing: border-box;
+  transition: padding-bottom 150ms ease-out;
+}
+
+.cdk-overlay-pane.mat-mdc-dialog-panel {
+  max-height: calc(100dvh - var(--keyboard-inset, 0px) - 24px) !important;
 }
 
 /* Reduced motion accessibility */

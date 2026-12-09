@@ -20,6 +20,7 @@ import {CustomDatepickerIntl} from './_services/util/custom-datepicker-intl.serv
 import {filter} from 'rxjs/operators';
 import {CookieConsentComponent} from './_shared-components/cookie-consent/cookie-consent.component';
 import {PwaService} from './_services/util/pwa.service';
+import {MobileKeyboardService} from './_services/util/mobile-keyboard.service';
 import {OfflineBannerComponent} from './_shared-components/offline-banner/offline-banner.component';
 import {MaintenanceComponent} from './maintenance/maintenance.component';
 import {PublicSettingsFacade} from './_database/settings/public-settings.facade';
@@ -55,6 +56,7 @@ export class AppComponent implements OnInit {
   private readonly appConfig = inject(APP_CONFIG);
   private readonly router = inject(Router);
   private readonly pwaService = inject(PwaService);
+  private readonly _mobileKeyboardService = inject(MobileKeyboardService);
   private readonly publicSettings = inject(PublicSettingsFacade);
   private readonly authService = inject(AuthService);
   private readonly snackbarService = inject(SnackbarService);

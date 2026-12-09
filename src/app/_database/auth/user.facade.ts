@@ -38,7 +38,7 @@ export class UserFacade {
   public readonly activeUsers = computed(() => {
     const users = this.allUsers();
     if (!users) return undefined;
-    return users.filter(u => !u.isDeleted).sort((a, b) => a.firstName.localeCompare(b.firstName));
+    return users.filter(u => !u.isDeleted).sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? ''));
   });
 
   /**
@@ -47,7 +47,7 @@ export class UserFacade {
   public readonly deletedUsers = computed(() => {
     const users = this.allUsers();
     if (!users) return undefined;
-    return users.filter(u => u.isDeleted).sort((a, b) => a.firstName.localeCompare(b.firstName));
+    return users.filter(u => u.isDeleted).sort((a, b) => (a.firstName ?? '').localeCompare(b.firstName ?? ''));
   });
 
   public async getUserByEmailAsync(email: string): Promise<CustomUser[]> {

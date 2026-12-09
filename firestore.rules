@@ -13,7 +13,7 @@ service cloud.firestore {
     }
 
     function isActiveUser(userDoc) {
-      return userDoc != null && userDoc.data != null && userDoc.data.isDeleted != true;
+      return userDoc != null && userDoc.data != null && (!('isDeleted' in userDoc.data) || userDoc.data.isDeleted != true);
     }
 
     // Any active admin (can view admin panel & read users)
