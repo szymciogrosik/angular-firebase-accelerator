@@ -91,7 +91,7 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
     memberColTitle: 'Po zalogowaniu',
     memberFeatures: [
       'Własny profil z edycją danych i zdjęciem profilowym',
-      'Zmiana hasła i podgląd przypisanych ról',
+      'Zmiana hasła, adresu e-mail oraz łączenie/odłączanie konta Google',
       'Synchronizacja konta na wszystkich urządzeniach',
       'Możliwość trwałego usunięcia konta i swoich danych'
     ],
@@ -150,7 +150,7 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
     memberColTitle: 'Signed-in user',
     memberFeatures: [
       'Personal profile with data editing and avatar upload',
-      'Password management and assigned roles overview',
+      'Password and email management, plus Google account linking',
       'Account synchronization across devices',
       'Permanent self-service account and data deletion'
     ],
@@ -207,7 +207,7 @@ export class StarterShowcaseComponent {
   }
 
   protected showDemoSnackbar(): void {
-    this.snackbarService.openSnackBar(this.copy().snackbarMessage);
+    this.snackbarService.success(this.copy().snackbarMessage);
   }
 
   protected showConfirmDialog(): void {
