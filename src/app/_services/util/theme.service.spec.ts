@@ -66,7 +66,7 @@ describe('ThemeService', () => {
     expect(document.body.classList.contains('dark-theme')).toBe(false);
   });
 
-  it('should default to system dark preference when no manual preference is saved', async () => {
+  it('should default to light mode even when system prefers dark and no manual preference is saved', async () => {
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       configurable: true,
@@ -83,26 +83,16 @@ describe('ThemeService', () => {
       providers: [ThemeService, {provide: PublicSettingsFacade, useValue: {settings: settingsSignal}}]
     });
 
-    const darkService = TestBed.inject(ThemeService);
+    const freshService = TestBed.inject(ThemeService);
     TestBed.flushEffects();
 
-    expect(await firstValueFrom(darkService.isDarkTheme$)).toBe(true);
-    expect(document.body.classList.contains('dark-theme')).toBe(true);
+    expect(freshService.isDarkTheme()).toBe(false);
+    expect(await firstValueFrom(freshService.isDarkTheme$)).toBe(false);
+    expect(document.body.classList.contains('dark-theme')).toBe(false);
   });
 
-  it('should react to system theme changes when no manual preference is saved', async () => {
-    let changeListener: ((event: MediaQueryListEvent) => void) | undefined;
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      configurable: true,
-      value: vi.fn().mockReturnValue({
-        matches: false,
-        addEventListener: (_type: string, listener: any) => {
-          changeListener = listener;
-        },
-        removeEventListener: vi.fn()
-      })
-    });
+  it('should restore saved dark theme preference from localStorage when allowDarkMode is true', async () => {
+    localStorage.setItem('app-theme', 'true');
 
     TestBed.resetTestingModule();
     settingsSignal = signal<any>({allowDarkMode: true});
@@ -110,26 +100,11 @@ describe('ThemeService', () => {
       providers: [ThemeService, {provide: PublicSettingsFacade, useValue: {settings: settingsSignal}}]
     });
 
-    const reactiveService = TestBed.inject(ThemeService);
+    const restoredService = TestBed.inject(ThemeService);
     TestBed.flushEffects();
 
-    expect(await firstValueFrom(reactiveService.isDarkTheme$)).toBe(false);
-
-    changeListener?.({matches: true} as MediaQueryListEvent);
-    TestBed.flushEffects();
-    expect(reactiveService.isDarkTheme()).toBe(true);
-    expect(await firstValueFrom(reactiveService.isDarkTheme$)).toBe(true);
+    expect(restoredService.isDarkTheme()).toBe(true);
+    expect(await firstValueFrom(restoredService.isDarkTheme$)).toBe(true);
     expect(document.body.classList.contains('dark-theme')).toBe(true);
-
-    // Once user manually toggles, system changes should be ignored
-    reactiveService.toggleTheme();
-    TestBed.flushEffects();
-    expect(reactiveService.isDarkTheme()).toBe(false);
-    expect(await firstValueFrom(reactiveService.isDarkTheme$)).toBe(false);
-
-    changeListener?.({matches: true} as MediaQueryListEvent);
-    TestBed.flushEffects();
-    expect(reactiveService.isDarkTheme()).toBe(false);
-    expect(await firstValueFrom(reactiveService.isDarkTheme$)).toBe(false);
   });
 });
