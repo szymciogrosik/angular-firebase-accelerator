@@ -59,7 +59,7 @@ Once the user provides the details, perform the following updates systematically
 - Search the repository (excluding `node_modules`, `.git`, `.angular`, `docs`) for remaining occurrences of `angular-firebase-accelerator` and update them appropriately:
   - `package.json` (`name`, build scripts if they reference the repo name)
   - `angular.json` (project name / output paths if needed — be careful not to break `firebase.json` `public` path `./docs/browser/`)
-  - `src/index.html` (`<title>` and meta tags)
+  - `src/index.html` (`<title>`, `canonical`, `og:url`, `og:image`, `twitter:image`, and meta tags)
   - `src/robots.txt` and `src/sitemap.xml` (replace `https://starter.codefromheaven.dev` with the project's `<PRODUCTION_BASE_URL>`)
   - `README.md` (title, Live links to GitHub Pages and Firebase Hosting, `APPLICATION_NAME` / `REPO_NAME` notes)
 
