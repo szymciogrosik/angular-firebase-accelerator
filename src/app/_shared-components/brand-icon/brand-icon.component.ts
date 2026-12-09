@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, input} from '@angular/core';
 
 @Component({
   selector: 'app-brand-icon',
@@ -22,9 +22,13 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
   ],
   template: `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect width="64" height="64" rx="16" fill="var(--app-brand-icon-bg)" />
+      @if (showBackground()) {
+        <rect width="64" height="64" rx="16" fill="var(--app-brand-icon-bg)" />
+      }
       <path d="M36 12L17 36H31L28 52L47 28H33L36 12Z" fill="var(--app-brand-icon-fg)" />
     </svg>
   `
 })
-export class BrandIconComponent {}
+export class BrandIconComponent {
+  readonly showBackground = input<boolean>(true);
+}
