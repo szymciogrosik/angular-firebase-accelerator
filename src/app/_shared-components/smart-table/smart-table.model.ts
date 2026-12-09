@@ -11,7 +11,7 @@ export interface SmartTableColumn<T> {
   key: string;
   headerLabelKey: string;
   type: 'text' | 'action' | 'index';
-  valueFn?: (row: T) => any;
+  valueFn?: (row: T) => unknown;
   actions?: SmartTableAction<T>[];
   truncateLength?: number;
 }

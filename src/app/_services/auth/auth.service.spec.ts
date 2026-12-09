@@ -9,7 +9,6 @@ import {CustomTranslateService} from '../translate/custom-translate.service';
 import {of, firstValueFrom} from 'rxjs';
 import {CustomUser} from '../../_models/user/custom-user';
 import {AccessRole} from '../../_models/user/access-role';
-import {RedirectionEnum} from '../../../utils/redirection.enum';
 import {provideZonelessChangeDetection} from '@angular/core';
 
 describe('AuthService', () => {
@@ -36,7 +35,7 @@ describe('AuthService', () => {
       app: {options: {}},
       currentUser: null,
       signOut: vi.fn().mockReturnValue(Promise.resolve()),
-      onAuthStateChanged: vi.fn().mockImplementation((cb: any) => {
+      onAuthStateChanged: vi.fn().mockImplementation((_cb: any) => {
         return () => {};
       })
     };

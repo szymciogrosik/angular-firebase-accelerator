@@ -9,8 +9,6 @@ import {map, Observable} from 'rxjs';
 export class StandardUserDbService {
   private userDbService = inject(UserDbService);
 
-  constructor() {}
-
   public watchUser(uid: string, _email?: string | null): Observable<CustomUser | null> {
     return this.userDbService.getUser(uid).pipe(map(user => user ?? null));
   }

@@ -15,8 +15,6 @@ export class SnackbarService {
   private snackBar = inject(MatSnackBar);
   private translateService = inject(CustomTranslateService);
 
-  constructor() {}
-
   public openCustomSnackBar(message: string, action: string, duration: number): void {
     this.snackBar.open(message, action, {duration});
   }

@@ -3,13 +3,12 @@ import {MAT_DIALOG_DATA, MatDialogRef, MatDialogModule} from '@angular/material/
 import {UserDetailsPopupData} from '../../../../../_models/dialog/user-details/user-details-popup-data';
 import {UserDetailsType} from '../../../../../_models/dialog/user-details/user-details-type';
 import {CustomTranslateService} from '../../../../../_services/translate/custom-translate.service';
-import {UserFormComponent} from '../../../../../_shared-components/user-form/user-form.component';
+import {UserFormComponent, UserFormPayload} from '../../../../../_shared-components/user-form/user-form.component';
 import {AuthService} from '../../../../../_services/auth/auth.service';
 import {SnackbarService} from '../../../../../_services/util/snackbar.service';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatButtonModule} from '@angular/material/button';
 import {DialogService} from '../../../../../_services/util/dialog.service';
-import {DialogType} from '../../../../../_models/dialog/dialog-type';
 import {firstValueFrom} from 'rxjs';
 
 @Component({
@@ -39,7 +38,7 @@ export class UserDetailsComponent {
     this.userFormComponent()?.triggerSubmit();
   }
 
-  protected onFormSubmit(payload: any): void {
+  protected onFormSubmit(payload: UserFormPayload): void {
     this.dialogRef.close(payload);
   }
 

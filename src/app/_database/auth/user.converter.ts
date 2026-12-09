@@ -1,11 +1,11 @@
-import {FirestoreDataConverter, QueryDocumentSnapshot, SnapshotOptions} from '@angular/fire/firestore';
+import {DocumentData, FirestoreDataConverter, QueryDocumentSnapshot, SnapshotOptions} from '@angular/fire/firestore';
 import {CustomUser} from '../../_models/user/custom-user';
 
 export const userConverter: FirestoreDataConverter<CustomUser> = {
-  toFirestore(user: CustomUser): any {
+  toFirestore(user: CustomUser): DocumentData {
     // Document ID in Firestore is the user's Auth UID.
     // We do not store "id" or "uid" explicitly in the document data.
-    const {id, uid, ...dataToSave} = user;
+    const {id: _id, uid: _uid, ...dataToSave} = user;
     return dataToSave;
   },
   fromFirestore(snapshot: QueryDocumentSnapshot, options: SnapshotOptions): CustomUser {

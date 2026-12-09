@@ -11,8 +11,6 @@ export class DialogService {
   private dialog = inject(MatDialog);
   private translateService = inject(CustomTranslateService);
 
-  constructor() {}
-
   public openConfirmDialog(messageKey: string) {
     return this.dialog.open(DialogComponent, {
       maxWidth: '600px',

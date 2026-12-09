@@ -1,9 +1,9 @@
-import {FirestoreDataConverter, QueryDocumentSnapshot, SnapshotOptions} from '@angular/fire/firestore';
+import {DocumentData, FirestoreDataConverter, QueryDocumentSnapshot, SnapshotOptions} from '@angular/fire/firestore';
 import {PublicSettings} from '../../_models/settings/public-settings';
 
 export const publicSettingsConverter: FirestoreDataConverter<PublicSettings> = {
-  toFirestore(settings: PublicSettings): any {
-    const {id, ...dataToSave} = settings;
+  toFirestore(settings: PublicSettings): DocumentData {
+    const {id: _id, ...dataToSave} = settings;
     return dataToSave;
   },
   fromFirestore(snapshot: QueryDocumentSnapshot, options: SnapshotOptions): PublicSettings {

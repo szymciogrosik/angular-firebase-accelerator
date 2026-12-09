@@ -6,7 +6,7 @@ import {AccessRoleService} from '../auth/access-role.service';
 import {AccessRole} from '../../_models/user/access-role';
 import {map} from 'rxjs/operators';
 
-export const adminPageGuard: CanActivateFn = (next: ActivatedRouteSnapshot) => {
+export const adminPageGuard: CanActivateFn = (_next: ActivatedRouteSnapshot) => {
   const accessRoleService: AccessRoleService = inject(AccessRoleService);
   const router: Router = inject(Router);
   return from(accessRoleService.isAuthorized(AccessRole.ADMIN_PAGE_ACCESS)).pipe(

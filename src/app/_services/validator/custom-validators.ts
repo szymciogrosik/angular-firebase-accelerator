@@ -1,8 +1,8 @@
-import {AbstractControl, ValidatorFn} from '@angular/forms';
+import {AbstractControl, ValidationErrors, ValidatorFn} from '@angular/forms';
 
 export class CustomValidators {
   static exactTextValidator(text: string): ValidatorFn {
-    return (control: AbstractControl): {[key: string]: any} | null => {
+    return (control: AbstractControl): ValidationErrors | null => {
       const input = control.value;
       const isValid = input === text;
       return isValid ? null : {exactText: {value: control.value}};

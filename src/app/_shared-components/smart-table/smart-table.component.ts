@@ -61,10 +61,10 @@ export class SmartTableComponent<T> implements AfterViewInit {
       // By reading this.columns(), the effect will re-run when columns change.
       // This is necessary because if a column's nested properties (like 'actions') change asynchronously,
       // mat-table won't update existing rows unless the data array reference changes.
-      const cols = this.columns();
+      this.columns();
 
       if (this.loading() && (!this.data() || this.data().length === 0)) {
-        this.dataSource.data = [{} as any, {} as any, {} as any, {} as any, {} as any];
+        this.dataSource.data = [{} as T, {} as T, {} as T, {} as T, {} as T];
       } else {
         this.dataSource.data = [...this.data()];
       }
@@ -81,12 +81,10 @@ export class SmartTableComponent<T> implements AfterViewInit {
 
   ngAfterViewInit(): void {
     // Default sorting logic for nested objects if needed, but defaults are usually fine
-    this.dataSource.sortingDataAccessor = (item: T, property: string) => {
+    this.dataSource.sortingDataAccessor = (item: T, property: string): string | number => {
       const column = this.columns().find(c => c.key === property);
-      if (column && column.valueFn) {
-        return column.valueFn(item);
-      }
-      return (item as any)[property];
+      const value = column && column.valueFn ? column.valueFn(item) : (item as Record<string, unknown>)[property];
+      return typeof value === 'number' ? value : String(value ?? '');
     };
 
     this.dataSource.filterPredicate = (data: T, filter: string) => {
@@ -108,14 +106,14 @@ export class SmartTableComponent<T> implements AfterViewInit {
     }
   }
 
-  protected getCellValue(col: SmartTableColumn<T>, element: T): any {
+  protected getCellValue(col: SmartTableColumn<T>, element: T): unknown {
     if (col.valueFn) {
       return col.valueFn(element);
     }
-    return (element as any)[col.key];
+    return (element as Record<string, unknown>)[col.key];
   }
 
-  protected getTruncatedValue(value: any, length?: number): string {
+  protected getTruncatedValue(value: unknown, length?: number): string {
     if (value === null || value === undefined) return '';
     const strValue = String(value);
     if (!length || strValue.length <= length) {
@@ -124,7 +122,7 @@ export class SmartTableComponent<T> implements AfterViewInit {
     return strValue.substring(0, length) + '...';
   }
 
-  protected shouldShowTooltip(value: any, length?: number): boolean {
+  protected shouldShowTooltip(value: unknown, length?: number): boolean {
     if (value === null || value === undefined) return false;
     return length !== undefined && String(value).length > length;
   }

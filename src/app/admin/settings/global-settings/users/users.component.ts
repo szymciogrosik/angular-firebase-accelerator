@@ -144,7 +144,7 @@ export class UsersComponent {
       if (user.email) {
         user.email = user.email.trim();
       }
-      let password = user.password;
+      const password = user.password;
       delete user.password;
       user.id = null;
 
@@ -186,7 +186,7 @@ export class UsersComponent {
 
   protected async openUpdateUser(id: string): Promise<void> {
     const currentUsers = this.activeUsers();
-    let user: CustomUser | undefined = currentUsers ? currentUsers.find(elem => elem.id === id) : undefined;
+    const user: CustomUser | undefined = currentUsers ? currentUsers.find(elem => elem.id === id) : undefined;
     if (user === undefined) {
       this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
       return;

@@ -1,7 +1,7 @@
 import {TestBed} from '@angular/core/testing';
 import {CustomPaginatorIntl} from './custom-paginator-intl.service';
 import {CustomTranslateService} from '../translate/custom-translate.service';
-import {TranslateService, provideTranslateService} from '@ngx-translate/core';
+import {provideTranslateService} from '@ngx-translate/core';
 import {provideZonelessChangeDetection} from '@angular/core';
 
 describe('CustomPaginatorIntl', () => {

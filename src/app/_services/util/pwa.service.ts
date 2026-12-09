@@ -187,7 +187,7 @@ export class PwaService {
   }
 
   private checkForUpdates(registration: ServiceWorkerRegistration): void {
-    registration.update().catch(() => {});
+    registration.update().catch(() => undefined);
     const worker = registration.active ?? navigator.serviceWorker.controller;
     worker?.postMessage({action: 'CHECK_FOR_UPDATES'});
   }

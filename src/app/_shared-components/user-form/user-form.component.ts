@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import {AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {CustomUser} from '../../_models/user/custom-user';
-import {AccessRole} from '../../_models/user/access-role';
 import {select_roles} from '../../_models/registration/select/select-roles';
 import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
 import {CustomValidators} from '../../_services/validator/custom-validators';
@@ -22,6 +21,8 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatDialogModule} from '@angular/material/dialog';
 import {MatSelectModule} from '@angular/material/select';
+
+export type UserFormPayload = Partial<CustomUser> & {password?: string};
 
 @Component({
   selector: 'app-user-form',
@@ -46,7 +47,7 @@ export class UserFormComponent implements OnInit {
   readonly showRoles = input<boolean>(true);
   readonly disableEmail = input<boolean>(false);
 
-  readonly formSubmit = output<any>();
+  readonly formSubmit = output<UserFormPayload>();
   readonly submitBtn = viewChild<ElementRef>('submitBtn');
 
   userForm!: FormGroup;

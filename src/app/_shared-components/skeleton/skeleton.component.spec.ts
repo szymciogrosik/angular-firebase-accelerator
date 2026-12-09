@@ -1,6 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {SkeletonComponent} from './skeleton.component';
-import {Component, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {provideZonelessChangeDetection} from '@angular/core';
 
 @Component({
@@ -8,7 +8,8 @@ import {provideZonelessChangeDetection} from '@angular/core';
   imports: [SkeletonComponent],
   template: `
     <app-skeleton [width]="width()" [height]="height()" [borderRadius]="borderRadius()" [appearance]="appearance()" />
-  `
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 class TestHostComponent {
   width = signal<string>('100%');

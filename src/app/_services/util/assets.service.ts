@@ -10,8 +10,6 @@ export class AssetsService {
 
   private httpClient = inject(HttpClient);
 
-  constructor() {}
-
   public getResource<T = unknown>(resourcePath: string): Observable<T> {
     return this.httpClient.get<T>(AssetsService.BASE_PATH + resourcePath);
   }

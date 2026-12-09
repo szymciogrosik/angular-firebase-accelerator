@@ -67,7 +67,12 @@
       [attr.aria-label]="navTitleKey() | translate"
       id="section-nav-mobile-sheet"
     >
-      <div class="section-nav-sheet-backdrop" (click)="closeMobileNav()"></div>
+      <div
+        class="section-nav-sheet-backdrop"
+        (click)="closeMobileNav()"
+        (keydown.escape)="closeMobileNav()"
+        tabindex="-1"
+      ></div>
       <div
         class="section-nav-sheet-panel"
         [class.is-open]="mobileNavOpen()"
