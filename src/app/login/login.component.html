@@ -321,7 +321,23 @@
 
     <!-- Right Visual Side -->
     <div class="login-visual-side">
-      <app-brand-icon class="visual-watermark" [showBackground]="false"></app-brand-icon>
+      <svg class="visual-watermark-pattern" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="login-brand-pattern" width="88" height="88" patternUnits="userSpaceOnUse">
+            <path
+              d="M36 12L17 36H31L28 52L47 28H33L36 12Z"
+              transform="translate(8, 6) scale(0.45) rotate(-12 32 32)"
+              fill="var(--app-brand-icon-fg)"
+            />
+            <path
+              d="M36 12L17 36H31L28 52L47 28H33L36 12Z"
+              transform="translate(52, 50) scale(0.45) rotate(-12 32 32)"
+              fill="var(--app-brand-icon-fg)"
+            />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#login-brand-pattern)" />
+      </svg>
 
       <div class="visual-content">
         <app-brand-icon class="visual-brand-icon" [showBackground]="false"></app-brand-icon>
