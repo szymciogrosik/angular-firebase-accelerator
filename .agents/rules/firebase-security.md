@@ -10,9 +10,13 @@
   - Prevent privilege escalation: never allow non-admin users to modify `roles`, `isDeleted`, `ownerId`, or `uid`.
 - **Mandatory Rules Tests**: Every change to `firestore.rules` MUST include unit tests in `firestore-rules-tests/firestore.rules.spec.ts` covering allowed and denied paths, verified via `npm run test:rules`.
 
-## App Check & Hosting Security
+## App Check, Hosting & Frontend Security
 - Configure `appCheckSiteKey` (reCAPTCHA v3) in production environments; `FIREBASE_APPCHECK_DEBUG_TOKEN` is enabled automatically in non-production builds in `src/app/app.config.ts`.
 - Keep `firebase.json` security headers (CSP, HSTS, `X-Frame-Options`, `Permissions-Policy`) up to date whenever adding external domains.
+- **CSP & Service Worker (`connect-src`)**: Every external domain fetched by the app (including Firebase APIs, Cloudinary, Google Fonts, etc.) must be allowed in `connect-src` in `firebase.json`, because Angular Service Worker (`ngsw-worker.js`) intercepts requests under `connect-src`.
+- **CSP Inline Script Hashes**: Whenever editing inline `<script>` blocks in `src/index.html`, regenerate their SHA-256 hashes in `firebase.json` (`script-src`) and verify with `npm run check:csp` (included in `npm run check:all`).
+- **XSS & `[innerHTML]`**: Never bind untrusted or user-supplied strings to `[innerHTML]`. Only use `[innerHTML]` with trusted static i18n keys (e.g., legal copy).
+- **Open Redirect Prevention**: Always validate `returnUrl` query parameters to ensure they are relative local paths (starting with `/` and not `//`) before calling `router.navigateByUrl()`.
 
 ## Performance & Indexes
 - **Queries**: Always use `query()` with specific `where()` clauses and `limit()` where appropriate. Never fetch entire collections for client-side filtering.

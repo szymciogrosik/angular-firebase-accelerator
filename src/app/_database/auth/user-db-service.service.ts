@@ -84,9 +84,8 @@ export class UserDbService {
   }
 
   public update(docId: string, updatedUser: Partial<CustomUser>): Promise<void> {
-    const {id: _id, uid: _uid, ...dataToSave} = updatedUser as Record<string, unknown>;
-    const docRef = doc(this.firestore, `${this.dbPathBase}/${docId}`);
-    return updateDoc(docRef, dataToSave);
+    const docRef = doc(this.firestore, `${this.dbPathBase}/${docId}`).withConverter(userConverter);
+    return updateDoc(docRef, userConverter.toFirestore(updatedUser, {merge: true}));
   }
 
   public async create(newUser: CustomUser): Promise<void> {

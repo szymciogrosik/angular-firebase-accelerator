@@ -1,8 +1,10 @@
 # RxJS Strict Boundaries
 
 ## Component Subscriptions
-- Ban explicit `.subscribe()` calls in Components. 
-- Map all observable streams to Signals using `toSignal()` at the class property declaration level.
+- Avoid explicit `.subscribe()` calls in Components for reactive state. Map ongoing observable streams to Signals using `toSignal()` at the class property declaration level.
+- **Allowed exceptions for one-shot imperative actions**:
+  - Prefer `await firstValueFrom(obs$)` for one-shot event/dialog results (e.g., `MatDialog.afterClosed()`, single HTTP/Auth triggers from button clicks).
+  - Where a subscription is genuinely unavoidable (e.g., long-lived imperative side effect), always pipe `takeUntilDestroyed(this.destroyRef)` before `.subscribe()`.
 
 ## Declarative Data Pipelines
 - Avoid nested subscriptions. Use Higher-Order Mapping Operators (`switchMap`, `concatMap`, `exhaustMap`).

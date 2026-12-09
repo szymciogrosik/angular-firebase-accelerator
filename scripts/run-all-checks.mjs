@@ -8,6 +8,7 @@ const steps = [
   {name: 'Stylelint (SCSS)', args: ['run', 'lint:styles']},
   {name: 'Prettier Format Check', args: ['run', 'format:check']},
   {name: 'i18n Parity & Copy Check', args: ['run', 'check:i18n']},
+  {name: 'CSP Inline Script Hash Check', args: ['run', 'check:csp']},
   {name: 'Unit Tests & Coverage (Vitest)', args: ['run', 'test:ci']},
   {name: 'Angular Build', args: ['run', 'build']}
 ];

@@ -4,7 +4,8 @@
 - If you are changing some general approach, like using "signals" instead "promises" then scan whole application and fix all related issues
 - Always inject services by inject(...) pattern, never by constructor
 - always when loading data (when page is open and data could not be fetched yet), do the same modern loading, use the "skeleton-loader" class with general placeholder skeleton.component
-- always when implementing new components divide it for ts, scss, and html files
+- Omit `standalone: true` in `@Component` / `@Directive` / `@Pipe` decorators (standalone is the default in Angular 19+).
+- Always split new components into separate `.ts`, `.scss`, and `.html` files.
 - **Always use `RedirectionEnum` for routing**: Never hardcode route path strings in route definitions (`src/app/app.routes.ts`), `redirectTo`, `routerLink`, or `router.navigate(...)` calls. Always define new paths in `src/utils/redirection.enum.ts` (`RedirectionEnum`) and compose full paths using `RedirectionEnum.SEP` and the enum entries.
 - **Mandatory Self-Review Before Finishing**: After implementing any code change, always perform a thorough review of your own diff (check for dead code, unused imports/components, missing tests, rule violations, hardcoded colors/routes, and edge cases). Fix every issue and leftover related to your changes before considering the task complete. If you notice any unrelated issues outside the scope of your changes, do not modify them silently — report them and ask the user whether to fix them.
 
@@ -18,7 +19,7 @@
 - Enforce `Readonly` and `ReadonlyArray` for all data models and interface definitions to prevent accidental mutation.
 
 ## Signal Anti-Patterns
-- **No state mutation in effects**: Never call `.set()` or `.update()` inside an `effect()`. Effects are strictly for side effects (e.g., DOM manipulation, logging, syncing with Web Storage).
+- **No state mutation in effects**: Never call `.set()` or `.update()` inside an `effect()`. Effects are strictly for side effects (e.g., DOM manipulation, logging, syncing with Web Storage). When derived state must be writable or resettable when an input/source signal changes, use `linkedSignal()` instead.
 - **Untracked reads**: Use `untracked()` when reading a Signal inside a `computed` or `effect` if that read should not trigger a re-evaluation.
 
 ## Code Example

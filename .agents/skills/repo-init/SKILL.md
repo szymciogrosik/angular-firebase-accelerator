@@ -85,14 +85,14 @@ Once the user provides the details, perform the following updates systematically
 
 If the user requested custom brand colors:
 1. Read and follow [`adjust-project-colors`](../adjust-project-colors/SKILL.md) together with [`ui-guidelines`](../ui-guidelines/SKILL.md).
-2. Update `src/styles.scss` (Layer 1 SCSS variables, Layer 2 Material palettes, Layer 3 `:root` & `.dark-theme` CSS custom properties) and any environment-specific `variables.scss` files.
+2. Update `src/styles/_variables.scss` (Layer 1 SCSS variables) and `src/styles.scss` (Layer 2 Material palettes, Layer 3 `:root` & `.dark-theme` CSS custom properties).
 3. Ensure WCAG AA contrast in both Standard (Light) Mode and Dark Mode.
 
 ---
 
 ## Phase 4: Verification & Handoff
 
-1. Run `npm run check:all` and `npm run check:i18n` to confirm linting, formatting, i18n parity, unit tests, and production build all pass cleanly without errors.
+1. Run `npm run check:all` to confirm linting, stylelint, formatting, i18n parity, CSP hashes, unit tests, and production build all pass cleanly without errors.
 2. Summarize all files updated.
 3. Give the user a short checklist of the **manual steps** still required in external consoles (referencing `README.md`):
    - Running `firebase init` (Hosting + GitHub integration) if not yet done.

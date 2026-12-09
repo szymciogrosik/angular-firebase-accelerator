@@ -12,16 +12,19 @@ export const appRoutes: Routes = [
   {
     path: RedirectionEnum.HOME,
     title: 'page.title',
+    data: {description: 'page.descriptions.home'},
     loadComponent: () => import('./home/home.component').then(m => m.HomeComponent)
   },
   {
     path: RedirectionEnum.STATUS,
     title: 'page.titles.status',
+    data: {description: 'page.descriptions.status'},
     loadComponent: () => import('./status/status.component').then(m => m.StatusComponent)
   },
   {
     path: RedirectionEnum.LOGIN,
     title: 'page.titles.login',
+    data: {description: 'page.descriptions.login'},
     canActivate: [guestGuard],
     loadComponent: () => import('./login/login.component').then(m => m.LoginComponent)
   },
@@ -91,32 +94,38 @@ export const appRoutes: Routes = [
   {
     path: RedirectionEnum.PRIVACY_POLICY,
     title: 'page.titles.privacy',
+    data: {description: 'page.descriptions.privacy'},
     loadComponent: () => import('./legal/privacy-policy/privacy-policy.component').then(m => m.PrivacyPolicyComponent)
   },
   {
     path: RedirectionEnum.TERMS,
     title: 'page.titles.terms',
+    data: {description: 'page.descriptions.terms'},
     loadComponent: () =>
       import('./legal/terms-of-service/terms-of-service.component').then(m => m.TermsOfServiceComponent)
   },
   {
     path: RedirectionEnum.COOKIES,
     title: 'page.titles.cookies',
+    data: {description: 'page.descriptions.cookies'},
     loadComponent: () => import('./legal/cookie-policy/cookie-policy.component').then(m => m.CookiePolicyComponent)
   },
   {
     path: RedirectionEnum.ACCESS_DENIED,
     title: 'page.titles.accessDenied',
+    data: {description: 'page.descriptions.accessDenied'},
     loadComponent: () => import('./error/access-denied/access-denied.component').then(m => m.AccessDeniedComponent)
   },
   {
     path: RedirectionEnum.NOT_FOUND,
     title: 'page.titles.notFound',
+    data: {description: 'page.descriptions.notFound'},
     loadComponent: () => import('./error/not-found/not-found.component').then(m => m.NotFoundComponent)
   },
   {
     path: '**',
     title: 'page.titles.notFound',
+    data: {description: 'page.descriptions.notFound'},
     loadComponent: () => import('./error/not-found/not-found.component').then(m => m.NotFoundComponent)
   }
 ];

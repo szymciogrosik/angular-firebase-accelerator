@@ -100,15 +100,7 @@ Update `$main-palette`, `$accent-palette`, and `$warn-palette` in `src/styles.sc
 
 ---
 
-### Step 5: Update Mesh Gradients & Decorative Blobs (`:root` & `.dark-theme`)
-In `src/styles.scss`, update `--mesh-blob-1`, `--mesh-blob-2`, and `--mesh-blob-3` (used in `LoginComponent` visual panel and `StarterShowcaseComponent` hero backdrop) so they blend the new Primary and Accent colors:
-- `--mesh-blob-1`: Lighter/brighter complement of `$app-primary-color` (`rgba(..., 0.4)`).
-- `--mesh-blob-2`: Rich mid-tone of `$app-primary-color` (`rgba(..., 0.6)`).
-- `--mesh-blob-3`: Soft glow of `$app-accent-color` (`rgba(..., 0.3)`).
-
----
-
-### Step 6: Bind All CSS Custom Properties in `:root` and `.dark-theme`
+### Step 5: Bind All CSS Custom Properties in `:root` and `.dark-theme`
 Verify that `:root` and `.dark-theme` in `src/styles.scss` expose and override all required CSS variables via SCSS interpolation (`#{$var}`):
 
 - `--app-primary-color`
@@ -124,40 +116,28 @@ Verify that `:root` and `.dark-theme` in `src/styles.scss` expose and override a
 - `--separator-line`
 - `--mobile-card-border`
 - `--google-btn-bg`, `--google-btn-text`, `--google-btn-hover`, `--google-btn-border`
-- `--mesh-blob-1`, `--mesh-blob-2`, `--mesh-blob-3`
 
-> **Dark Mode Legibility Note**: If `$app-primary-color` is very dark (e.g., `#123836`), elements in `.dark-theme` that use `color="primary"` (`mat-icon.mat-primary`) or `color: var(--app-primary-color)` for text/icons will have poor contrast against `$dark-surface`. In `.dark-theme`, always override `.mat-icon.mat-primary { color: var(--app-accent-color) !important; }` (using a bright dark-mode accent like `#2dd4bf`) and ensure dark-theme headings/icons use `var(--app-text-primary)` or `var(--app-accent-color)` instead of static SCSS variables.
+> **Dark Mode Legibility Note**: If `$app-primary-color` is very dark (e.g., `#123836`), elements in `.dark-theme` that use `color="primary"` (`mat-icon.mat-primary`) or `color: var(--app-primary-color)` for text/icons will have poor contrast against `$dark-surface`. In `.dark-theme`, override `.mat-icon.mat-primary` to use a calm, WCAG AA legible `var(--app-accent-color)` (e.g., `#4db6ac`, never neon `#2dd4bf`) and ensure dark-theme headings/icons use `var(--app-text-primary)` or `var(--app-accent-color)` instead of static SCSS variables.
 
 ---
 
-### Step 7: Audit All Component SCSS Files for Hardcoded Colors
-Scan every `.scss` file in `src/app/` to eliminate hardcoded HEX/RGB/named colors and replace them with CSS variables or SCSS tokens from `src/styles.scss`:
+### Step 6: Audit All Component SCSS Files for Hardcoded Colors
+Scan every `.scss` file in `src/app/` to eliminate hardcoded HEX/RGB/named colors and replace them with CSS variables or SCSS tokens from `src/styles/_variables.scss`:
 
 ```powershell
 Select-String -Path "src\app\**\*.scss" -Pattern "#[0-9a-fA-F]{3,8}|rgba?\("
 ```
 
-Check these specific component areas during the audit:
-1. **Cards, Bento Tiles & Nested Sub-elements (`styles.scss`, `starter-showcase.component.scss`, `profile.component.scss`, `login.component.scss`, `legal/*.scss`)**:
-   - Unified border: `border: 1px solid var(--app-primary-color) !important;` (or `border-color: var(--app-primary-color) !important;`) applied permanently at all times in both Light and Dark mode across all viewports (desktop, tablet, mobile), **not only when hover**.
-   - Applies to **both main containers (cards, Bento boxes, highlight tabs) AND structured sub-elements** (metric items, status pills, session chips, pipeline nodes/inspectors, spec pills, segmented switch borders, live user/guest boxes, flag rows, stage displays, compliance icon wraps).
-   - Popups (such as cookie consent) must NOT have card borders. Special semantic alerts (`.app-alert-warning`) retain dedicated alert styling (`2px solid $alert-warning-border !important; border-left: 6px solid $alert-warning-accent !important;`).
-   - Desktop `:hover`: intensifies `box-shadow` without position shifts (no `translateY`).
-2. **Navbar & Footer (`navbar.component.scss`, `footer.component.scss`)**:
-   - Light mode background uses `$app-primary-color` and text `$navbar-element-color` / `$footer-element-color`.
-   - Dark mode (`.dark-theme .mat-toolbar.mat-primary, .dark-theme .footer`) transitions to `$dark-surface` with `1px solid $dark-border-primary` separator.
-   - Avatar fallbacks and borders use theme variables instead of hardcoded `#e0e0e0`, `#757575`, or `black`.
-3. **Profile & Dialogs (`profile.component.scss`, `dialog.component.scss`, `user-details.component.scss`)**:
-   - Error/warning/success states use `$app-red-color`, `$app-accent-color`, `$app-green-color` or CSS variables.
-   - Avatar borders and empty states adapt cleanly in `:host-context(.dark-theme)`.
-4. **Tables, Inputs, Tabs, and Snackbars (`.dark-theme` in `styles.scss`)**:
-   - Outlined form fields (`mat-form-field`), active tab underlines, checkboxes/radios (`mat-pseudo-checkbox-checked`), and snackbar surfaces must all reflect the updated dark theme tokens.
-5. **Toggles and Segmented Switches**:
-   - Selected options must always be bold (`font-weight: 800 !important;`) as standard.
+Follow [`ui-guidelines`](../ui-guidelines/SKILL.md) as the single source of truth for card borders (§1, §3), interactive states (§5), and avoiding `!important` (§1, §3, §5, §8). Specifically check:
+1. **Cards, Bento Tiles & Nested Sub-elements**: Unified `1px solid var(--app-primary-color)` permanent border across all viewports (no `!important`, no `translateY` on hover; popups like cookie consent have no card border; semantic alerts keep their dedicated alert styling).
+2. **Navbar & Footer (`navbar.component.scss`, `footer.component.scss`)**: Light mode uses `$app-primary-color`; Dark mode transitions to `$dark-surface` with `1px solid $dark-border-primary` separator; no hardcoded `#e0e0e0`, `#757575`, or `black`.
+3. **Profile & Dialogs (`profile.component.scss`, `dialog.component.scss`, `user-details.component.scss`)**: Error/warning/success states use theme tokens; avatar borders and empty states adapt cleanly in `:host-context(.dark-theme)`.
+4. **Tables, Inputs, Tabs, and Snackbars (`.dark-theme` in `styles.scss`)**: Outlined form fields (`mat-form-field`), active tab underlines, checkboxes/radios, and snackbar surfaces reflect the updated dark theme tokens.
+5. **Toggles and Segmented Switches**: Active options use `font-weight: 800` via clean selector specificity (no `!important`).
 
 ---
 
-### Step 8: Synchronize Minimalist Brand Icon (Favicon, Navbar, Login Panel & Error Pages — Light & Dark Mode)
+### Step 7: Synchronize Minimalist Brand Icon (Favicon, Navbar, Login Panel & Error Pages — Light & Dark Mode)
 Whenever rebranding the application, create or update the minimalist geometric brand icon in **both** places so it matches the navbar seamlessly in **both** Light and Dark mode:
 1. **Inline Theme-Aware Component (`src/app/_shared-components/brand-icon/brand-icon.component.ts`)**: Used across the entire app UI (Navbar `24×24px`, Login visual panel `144×144px` + `380×380px` watermark, Access Denied & Not Found pages). Its `<rect>` background MUST use `fill="var(--app-brand-icon-bg)"` and its symbol MUST use `fill="var(--app-brand-icon-fg)"` — **never** hardcode `#hex` fills or use `<img src="assets/brand-icon.svg">` inside app components, because `<img>` cannot inherit `.dark-theme` CSS variables and would stand out as a mismatched colored box on the dark navbar (`$dark-surface`).
 2. **Browser Tab Favicon (`src/assets/brand-icon.svg` & `src/index.html`)**: Keep the matching static SVG (rounded square filled with `$app-primary-color`, no outer border/stroke, crisp `#ffffff` symbol) for `<link rel="icon" type="image/svg+xml" href="assets/brand-icon.svg?v=...">` (bump `?v=` query param to bust browser cache, with `favicon.ico` as `alternate icon`).
@@ -171,9 +151,8 @@ Whenever rebranding the application, create or update the minimalist geometric b
 Before finishing any color adjustment task:
 1. **Zero Hardcoded Component Colors**: Confirm no raw HEX codes remain in `src/app/**/*.scss` outside of `src/styles.scss`.
 2. **Light & Dark Mode Parity**: Verify every new or modified variable exists in both `:root` (Standard Mode) and `.dark-theme` (Dark Mode).
-3. **Unified Primary Theme Borders**: Confirm `1px solid var(--app-primary-color) !important;` is always active permanently on all main cards/tiles, tables, and structured sub-elements in both Light and Dark mode across all viewports (not only on hover). Confirm alerts retain alert borders and cookie consent has no card border.
+3. **Unified Primary Theme Borders**: Confirm `1px solid var(--app-primary-color)` (without `!important`) is active permanently on all main cards/tiles, tables, and structured sub-elements in both Light and Dark mode across all viewports (per [`ui-guidelines`](../ui-guidelines/SKILL.md) §1, §3). Confirm alerts retain alert borders and cookie consent has no card border.
 4. **Selected Toggle Bolding**: Confirm all toggles and switches render active choices in bold (`font-weight: 800`).
 5. **Brand & PWA Icon Parity (Light & Dark Mode)**: Confirm `src/app/_shared-components/brand-icon/brand-icon.component.ts` uses `var(--app-brand-icon-bg)` / `var(--app-brand-icon-fg)` (matching `$app-primary-color` in Light Mode and `$dark-surface` in Dark Mode across Navbar, Login panel, and Error pages), `src/assets/brand-icon.svg` and opaque PWA PNGs (`src/assets/icons/icon-180x180.png`, `192x192`, `512x512`) match `$app-primary-color`, and `manifest.webmanifest` + `<meta name="theme-color">` + `index.html` favicon `?v=` are updated.
-6. **Build & Test Verification**:
-   - Run `npx ng build --configuration=local` and confirm exit code `0` with no SCSS or budget errors.
-   - Run `npm run test:ci` if any TypeScript or template logic was touched.
+6. **Quality Gate Verification**:
+   - Run `npm run check:all` and confirm exit code `0` with no lint, stylelint, format, i18n, CSP, test, or build errors.

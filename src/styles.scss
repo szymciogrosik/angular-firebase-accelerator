@@ -975,8 +975,20 @@ input[type='password']::-ms-clear {
     scroll-behavior: auto;
   }
 
-  .skeleton-loader {
+  .skeleton-loader,
+  .snackbar-timed::after {
     animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+
+  button:hover,
+  a:hover {
+    transform: none !important;
   }
 }
 

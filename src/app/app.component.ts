@@ -159,12 +159,12 @@ export class AppComponent {
     try {
       const verified = await this.authService.refreshEmailVerification();
       if (verified) {
-        this.snackbarService.openSnackBar(this.translateService.get('auth.emailVerification.verified'));
+        this.snackbarService.success(this.translateService.get('auth.emailVerification.verified'));
       } else {
-        this.snackbarService.openLongSnackBar(this.translateService.get('auth.emailVerification.notYetVerified'));
+        this.snackbarService.info(this.translateService.get('auth.emailVerification.notYetVerified'));
       }
     } catch {
-      this.snackbarService.openLongSnackBar(this.translateService.get('auth.emailVerification.checkError'));
+      this.snackbarService.error(this.translateService.get('auth.emailVerification.checkError'));
     } finally {
       this.checkingVerification.set(false);
     }

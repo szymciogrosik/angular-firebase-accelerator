@@ -87,17 +87,11 @@ Wrap the page in `<div class="app-page-container">` using `styles.scss` spacing 
 ## 5. Implementation Checklist & Standards
 
 1. **Strict [`ui-guidelines`](../ui-guidelines/SKILL.md) Compliance (Single Source of Truth)**:
-   - **Page & Card Tokens (§14)**: Use `.app-page-container`, `.app-card-wide` (or appropriate width class), `var(--app-card-padding)`, and `var(--app-section-gap)` on the 8pt grid. Do **NOT** hardcode `28px` padding or custom page gutters.
-   - **Unified Permanent Borders (§1, §3)**: All main Bento containers and structured sub-elements use `1px solid var(--app-primary-color)` permanently across all viewports (desktop, tablet, mobile). Do **NOT** use `--separator-line` switching to `--app-accent-color` on hover.
-   - **Interactive Selected Sub-Elements (§5)**: Active toggles/tabs/selectors use the unified selected styling (`font-weight: 800`, `var(--app-accent-selected-bg)`, `2px solid var(--app-accent-color)`, accent halo & icon color).
-   - **CSS Variables Only (§4, §7)**: Never hardcode HEX/RGB colors in component SCSS. Verify contrast in both Light and Dark modes.
-   - **Calm Motion (§5, §15)**: Never use `translateY` on card hover; respect `prefers-reduced-motion`.
-   - **Mobile-First Overflow Protection (§8, §16)**: Set `margin: 0 !important;` on `mat-card` inside grids/wrappers, wrap flex text cleanly (`word-break: break-word; white-space: normal;`), and ensure `0` horizontal scroll at `360px`.
-   - **No Hardcoded Template Texts (§10)**: Provide full Polish (`pl`) and English (`en`) translations in `src/assets/i18n/` (`TranslatePipe`).
+   - Follow [`ui-guidelines`](../ui-guidelines/SKILL.md) for all layout tokens (§14), permanent `1px solid var(--app-primary-color)` borders without `!important` (§1, §3), active selected styling without outer ring shadows/halos (§5), CSS-variable-only colors (§4, §7), calm motion without `translateY` (§5, §15), mobile overflow protection without `!important` (§8, §16), and full `pl`/`en` translations via `TranslatePipe` (§10).
 2. **Angular 21+ Zoneless Clean Code**:
-   - Separate `.ts`, `.html`, and `.scss` files with `standalone: true` and `ChangeDetectionStrategy.OnPush`.
+   - Separate `.ts`, `.html`, and `.scss` files with `ChangeDetectionStrategy.OnPush` (omit `standalone: true`, which is the default in Angular 19+).
    - Inject services exclusively via `inject()`.
    - Use modern control flow (`@if`, `@for` with `track`).
 3. **Verification (§17 Pre-Delivery Audit Gate)**:
-   - Update/write unit tests (`*.spec.ts`) and run `npm run test:ci` and `npx ng build --configuration=local` to ensure 0 errors.
+   - Update/write unit tests (`*.spec.ts`) and run `npm run check:all` to ensure 0 errors.
    - Run the **§17 Visual Browser Verification** on desktop (`1280px`) and mobile (`360px`) in both Light and Dark modes, fixing any visual, spacing, or contrast issues before finishing.

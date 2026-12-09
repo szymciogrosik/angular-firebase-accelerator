@@ -73,12 +73,7 @@ Inspect conflicted and modified files using `git status`. Resolve conflicts by f
   - **Adapt Incoming Derivative Tokens**: If the template introduced new tokens or decorative elements (e.g. hero backdrops, badge tints, dark mode surface tints), **adapt them** to match the application's primary and accent hues as detailed in [`adjust-project-colors`](../adjust-project-colors/SKILL.md) instead of blindly accepting the template's color values.
   - **Dark Mode Hue Cohesion**: If the template adds or updates dark mode variables, ensure dark backgrounds and surfaces remain subtly tinted with the application's primary hue rather than generic grays or template-specific tints.
 - **Enforce UI Guidelines & Token Architecture**:
-  - All colors in component SCSS must consume `var(--name)` CSS variables defined in `styles.scss`.
-  - In `styles.scss`, CSS variables must bind to SCSS variables using interpolation (`--color: #{$color};`).
-  - No raw HEX or RGBA values in component SCSS files.
-  - Bento cards: Use standard card containers (`app-page-container`, `app-card-wide`, `app-card-medium`, `app-card-narrow`).
-  - Interactive states: Never apply `translateY` or position-shifting animations to cards on hover.
-  - Unified Primary Theme Borders: Ensure `1px solid var(--app-primary-color)` is permanently applied on cards, Bento boxes, highlight tabs, and structured sub-elements across all viewports (desktop, tablet, mobile), not only when hover (prefer selector specificity or `@layer` over `!important`). Popups like cookie consent should not have container borders, and special alerts retain their semantic styling.
+  - Follow [`ui-guidelines`](../ui-guidelines/SKILL.md) as the single source of truth for CSS variables, Bento containers, permanent `1px solid var(--app-primary-color)` borders (without `!important`), calm hover states (no `translateY`), and toggle bolding (`font-weight: 800`).
 
 ### E. Dependencies (`package.json`, `package-lock.json`)
 - Merge new packages or updated dependency versions in `package.json`, preserving downstream-specific packages while adopting template upgrades.
@@ -115,14 +110,13 @@ After merging and resolving conflicts, always regenerate `package-lock.json`, ve
    npm install
    ```
 2. **Verify Quality Gate**:
-   Run the full local check suite to ensure linting, formatting, i18n parity, unit tests, and production build all pass cleanly:
+   Run the full local check suite to ensure linting, stylelint, formatting, i18n parity, CSP hashes, unit tests, and production build all pass cleanly:
    ```bash
    npm run check:all
-   npm run check:i18n
    ```
    - Fix all TypeScript compilation errors, missing imports, or type mismatches.
-   - Resolve any ESLint, Stylelint, Prettier, i18n parity, or unit test failures.
-   - Re-run `npm run check:all` and `npm run check:i18n` until both exit with code `0`.
+   - Resolve any ESLint, Stylelint, Prettier, i18n parity, CSP, or unit test failures.
+   - Re-run `npm run check:all` until it exits with code `0`.
 3. **Stage Resolved Files & Lockfile**:
    Stage all resolved files and explicitly ensure the newly generated `package-lock.json` is added to git:
    ```bash
@@ -140,7 +134,7 @@ Once all conflicts are resolved, `package-lock.json` is regenerated and staged, 
    - Summary of resolved conflicts and adopted template features.
    - Confirmation of branding & style adaptation (highlighting any incoming template styles/colors adapted to the application's brand identity instead of blindly copied).
    - Confirmation that `package-lock.json` was removed, freshly regenerated, and added to git.
-   - Confirmation of passing quality gate (`npm run check:all` and `npm run check:i18n`).
+   - Confirmation of passing quality gate (`npm run check:all`).
    - Remind the developer to review diffs and commit manually when ready:
      ```bash
      git commit -m "Merged latest changes from template repository"

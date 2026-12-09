@@ -10,22 +10,17 @@
 
 ## Code Example
 ```typescript
-import {InjectionToken, inject, Injectable} from '@angular/core';
+import {inject, Injectable} from '@angular/core';
+import {APP_CONFIG} from './app.config.token';
 import {LoggerService} from './_services/logger/logger.service';
-
-export interface AppConfig {
-  readonly apiUrl: string;
-  readonly featureFlags: ReadonlyArray<string>;
-}
-
-export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG');
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly config = inject(APP_CONFIG);
   private readonly logger = inject(LoggerService);
 
-  fetchData(): void {
-    this.logger.debug(`Connecting to: ${this.config.apiUrl}`);
+  logEnvironment(): void {
+    this.logger.debug(`Firebase project: ${this.config.firebase.projectId}`);
   }
 }
+```

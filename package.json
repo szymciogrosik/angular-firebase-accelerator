@@ -24,6 +24,7 @@
     "emulators": "firebase emulators:start",
     "seed:emulators": "node scripts/seed-emulators.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "check:csp": "node scripts/check-csp.mjs",
     "check:all": "node scripts/run-all-checks.mjs",
     "check:full": "node scripts/run-all-checks.mjs --full"
   },

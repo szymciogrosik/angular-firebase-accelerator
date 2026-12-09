@@ -408,7 +408,7 @@ ng version
 ## Quality Gates, Core Utilities & License
 
 - **Checks & Pre-commit hooks**:
-  - `npm run check:all` — runs ESLint (`--max-warnings=0`), Prettier (`format:check`), Vitest unit tests + coverage, and production build.
+  - `npm run check:all` — runs ESLint (`--max-warnings=0`), Stylelint, Prettier (`format:check`), i18n parity (`check:i18n`), CSP hash verification (`check:csp`), Vitest unit tests + coverage, and production build.
   - `npm run check:full` — adds Firestore Security Rules tests (`npm run test:rules`) and Playwright E2E tests (`npm run e2e`).
   - `husky` + `lint-staged` automatically format and lint staged files before commit (initialized on `npm install`).
 - **Error Reporting (`LoggerService` & `ERROR_REPORTER`)**:

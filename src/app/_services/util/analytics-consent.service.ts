@@ -66,13 +66,10 @@ export class AnalyticsConsentService {
   }
 
   private disableAnalytics(): void {
-    if (typeof window === 'undefined' || !this.firebaseApp) {
+    if (typeof window === 'undefined' || !this.analyticsInstance) {
       return;
     }
     try {
-      if (!this.analyticsInstance) {
-        this.analyticsInstance = getAnalytics(this.firebaseApp);
-      }
       setAnalyticsCollectionEnabled(this.analyticsInstance, false);
     } catch (err) {
       this.logger.warn('Failed to disable Firebase Analytics:', err);

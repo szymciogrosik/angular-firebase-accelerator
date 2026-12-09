@@ -28,3 +28,14 @@ Follow these conventions whenever adding or modifying features in this repositor
   4. `src/app/admin/settings/global-settings/public-settings/public-settings.component.{ts,html,spec.ts}`
   5. `scripts/seed-emulators.mjs` (default value for local emulators & E2E)
 - Keep all string properties in `src/environments/**/environment*.ts` using double quotes `""`, and keep `src/environments/emulator/environment.ts` in sync for `npm run start:emulator` and Playwright E2E.
+
+## 6. Error Handling & Logging
+- Never use raw `console.log`, `console.warn`, or `console.error` in application code — always inject and use `LoggerService` (`src/app/_services/logger/logger.service.ts`).
+- `LoggerService.error()` automatically forwards to the optional `ERROR_REPORTER` `InjectionToken` (e.g., Sentry / Cloud Logging) when provided in `src/app/app.config.ts`.
+- Map Firebase Auth error codes to localized i18n keys using `getFirebaseAuthErrorKey()` (`src/app/_services/auth/firebase-auth-error.util.ts`) rather than displaying raw Firebase error messages to users.
+- Unhandled runtime errors are caught by `GlobalErrorHandler` (`src/app/_services/error/global-error-handler.ts`), which throttles user-facing snackbars and handles one-shot reload on `ChunkLoadError`.
+
+## 7. Forms & Unsaved Changes
+- Use **Typed Reactive Forms** (`NonNullableFormBuilder` / typed `FormGroup<...>`) for all non-trivial forms.
+- Protect edit screens with `HasUnsavedChanges` + `unsavedChangesGuard` (`src/app/_services/guard/unsaved-changes.guard.ts`) so users cannot accidentally lose dirty form state on navigation.
+- Open form/edit dialogs with `disableClose: true` to prevent accidental dismissal on backdrop click.

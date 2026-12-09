@@ -172,7 +172,7 @@ Whenever the application code changes in a way that affects legal obligations:
    - Update `legal.lastUpdated` to the current date (e.g., `"Ostatnia aktualizacja: [Dzień Miesiąc Rok]"`).
 2. **Ensure DRY Templates**:
    - Templates (`privacy-policy.component.html`, `terms-of-service.component.html`, `cookie-policy.component.html`) must use `TranslatePipe` without language-branch duplicates (`@if (currentLang() === 'pl')`).
-   - Use `[innerHTML]="'key' | translate"` for strings containing HTML tags (`<strong>`, `<a>`, `<code>`).
+   - Use `[innerHTML]="'key' | translate"` **only** for trusted static i18n strings containing formatting tags (`<strong>`, `<a>`, `<code>`) — never bind user-supplied or dynamic untrusted data to `[innerHTML]`.
    - Use `[routerLink]="rp.SEP + rp.TARGET"` using `RedirectionEnum` for all internal legal navigation links.
 3. **Ensure UI Design Compliance**:
    - Strictly follow [`ui-guidelines`](../ui-guidelines/SKILL.md):
@@ -180,8 +180,8 @@ Whenever the application code changes in a way that affects legal obligations:
      - Back button with icon (`arrow_back`) linking to home.
      - Responsive typography with `Inter`.
      - Bento card container styling.
-4. **Verify Application Build**:
+4. **Verify Quality Gate**:
    ```bash
-   npx ng build --configuration=local
+   npm run check:all
    ```
    Confirm exit code `0`.
