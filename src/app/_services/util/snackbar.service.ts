@@ -15,7 +15,6 @@ export class SnackbarService {
   static SHORT_DURATION: number = 5000;
   static MEDIUM_DURATION: number = 7500;
   static LONG_DURATION: number = 20000;
-  static MOBILE_BREAKPOINT_PX: number = 768;
 
   static DISMISS_ACTION: string = 'snackbar.default.dismiss';
 
@@ -111,9 +110,6 @@ export class SnackbarService {
   }
 
   private getVerticalPosition(): MatSnackBarVerticalPosition {
-    if (typeof window !== 'undefined' && window.innerWidth <= SnackbarService.MOBILE_BREAKPOINT_PX) {
-      return 'top';
-    }
     return 'bottom';
   }
 
