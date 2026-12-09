@@ -40,6 +40,12 @@ export class PwaUpdateService {
       this.logger.error('Service worker unrecoverable state:', event.reason);
       this.promptForUpdate();
     });
+
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.ready
+        .then(() => this.checkForUpdate())
+        .catch(() => undefined);
+    }
   }
 
   public async checkForUpdate(): Promise<boolean> {

@@ -32,6 +32,7 @@ export class PwaService {
   private readonly updateCheckIntervalMs = 15 * 60 * 1000;
 
   private visibilityChangeListener: (() => void) | null = null;
+  private windowFocusListener: (() => void) | null = null;
   private beforeInstallPromptListener: ((event: Event) => void) | null = null;
   private appInstalledListener: (() => void) | null = null;
 
@@ -143,6 +144,16 @@ export class PwaService {
       this.document.addEventListener('visibilitychange', this.visibilityChangeListener);
     }
 
+    if (typeof window !== 'undefined' && !this.windowFocusListener) {
+      this.windowFocusListener = () => {
+        if (this.publicSettings.allowPwa()) {
+          void this.pwaUpdateService.checkForUpdate();
+        }
+      };
+      window.addEventListener('focus', this.windowFocusListener);
+      window.addEventListener('pageshow', this.windowFocusListener);
+    }
+
     if (typeof window !== 'undefined' && this.updateCheckIntervalId === null) {
       this.updateCheckIntervalId = setInterval(() => {
         if (this.document.visibilityState === 'visible' && this.publicSettings.allowPwa()) {
@@ -186,6 +197,11 @@ export class PwaService {
     if (this.visibilityChangeListener) {
       this.document.removeEventListener('visibilitychange', this.visibilityChangeListener);
       this.visibilityChangeListener = null;
+    }
+    if (this.windowFocusListener && typeof window !== 'undefined') {
+      window.removeEventListener('focus', this.windowFocusListener);
+      window.removeEventListener('pageshow', this.windowFocusListener);
+      this.windowFocusListener = null;
     }
   }
 
