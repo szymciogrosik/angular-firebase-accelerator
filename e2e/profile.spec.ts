@@ -31,7 +31,14 @@ test.describe('Profile Flows', () => {
 
     const firstNameInput = page.locator('app-user-form input[formcontrolname="firstName"]');
     const lastNameInput = page.locator('app-user-form input[formcontrolname="lastName"]');
-    await expect(firstNameInput).toBeVisible({timeout: 10000});
+    await expect(firstNameInput).toHaveValue('Fresh', {timeout: 10000});
+
+    // Dismiss any lingering registration snackbar so we only match the profile-update snackbar
+    const existingSnackbarBtn = page.locator('mat-snack-bar-container button, simple-snack-bar button').first();
+    if (await existingSnackbarBtn.isVisible().catch(() => false)) {
+      await existingSnackbarBtn.click();
+      await expect(page.locator('mat-snack-bar-container')).toHaveCount(0, {timeout: 5000});
+    }
 
     await firstNameInput.fill('UpdatedFirst');
     await lastNameInput.fill('UpdatedLast');
@@ -42,6 +49,7 @@ test.describe('Profile Flows', () => {
 
     const snackbar = page.locator('mat-snack-bar-container, simple-snack-bar, .mat-mdc-snack-bar-label').first();
     await expect(snackbar).toBeVisible({timeout: 10000});
+    await expect(page.locator('app-profile-details app-skeleton')).toHaveCount(0, {timeout: 10000});
 
     await page.reload();
     await expect(firstNameInput).toHaveValue('UpdatedFirst', {timeout: 10000});
