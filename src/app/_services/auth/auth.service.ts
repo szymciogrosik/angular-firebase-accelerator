@@ -53,6 +53,7 @@ export class AuthService {
   private userSubscription: Subscription | null = null;
 
   private pendingRegistrationInfo: {firstName: string; lastName: string; roles: AccessRole[]} | null = null;
+  private isCreatingPendingUser = false;
   private googleSsoInProgress = false;
 
   public readonly currentUser = this._currentUser.asReadonly();
@@ -111,6 +112,7 @@ export class AuthService {
           } else if (this.pendingRegistrationInfo) {
             const registrationInfo = this.pendingRegistrationInfo;
             this.pendingRegistrationInfo = null;
+            this.isCreatingPendingUser = true;
             const newUser: CustomUser = {
               id: '',
               uid: firebaseUser.uid,
@@ -130,8 +132,13 @@ export class AuthService {
                 console.error('Failed to clean up orphaned Firebase Auth user', cleanupErr);
               }
               throw createErr;
+            } finally {
+              this.isCreatingPendingUser = false;
             }
             // The watchUser subscription will trigger again when the user is created
+          } else if (this.isCreatingPendingUser) {
+            // Creation is still in flight; ignore intermediate null snapshots
+            return;
           } else {
             this.logout(false);
             this.authErrorLogoutSubject.next();
