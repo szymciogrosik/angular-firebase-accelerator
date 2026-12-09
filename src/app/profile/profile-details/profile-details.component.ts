@@ -22,6 +22,7 @@ import {ReauthenticateDialogComponent} from '../reauthenticate-dialog/reauthenti
 import {ImageCropperData, ImageCropperDialogComponent} from '../image-cropper-dialog/image-cropper-dialog.component';
 import {ImagePreviewData, ImagePreviewDialogComponent} from '../image-preview-dialog/image-preview-dialog.component';
 import {HasUnsavedChanges} from '../../_services/guard/unsavedChangesGuard';
+import {LoggerService} from '../../_services/logger/logger.service';
 
 @Component({
   selector: 'app-profile-details',
@@ -42,6 +43,7 @@ import {HasUnsavedChanges} from '../../_services/guard/unsavedChangesGuard';
 export class ProfileDetailsComponent implements HasUnsavedChanges {
   readonly allowedImageAccept = StorageService.ALLOWED_IMAGE_ACCEPT;
   readonly userFormComponent = viewChild(UserFormComponent);
+  private readonly logger = inject(LoggerService);
 
   private readonly authService = inject(AuthService);
   private readonly userDbService = inject(UserDbService);
@@ -124,7 +126,7 @@ export class ProfileDetailsComponent implements HasUnsavedChanges {
       this.authService.updateLocalUser({photoUrl: null});
       this.snackbarService.success(this.translateService.get('profile.photo.removeSuccess'));
     } catch (error) {
-      console.error('Failed to remove profile picture', error);
+      this.logger.error('Failed to remove profile picture', error);
       this.snackbarService.error(this.translateService.get('profile.photo.removeError'));
     } finally {
       this.isSaving.set(false);
@@ -156,7 +158,7 @@ export class ProfileDetailsComponent implements HasUnsavedChanges {
 
       this.snackbarService.success(this.translateService.get('profile.success.update'));
     } catch (error) {
-      console.error('Failed to update user', error);
+      this.logger.error('Failed to update user', error);
       this.snackbarService.error(this.translateService.get('profile.error.update'));
     } finally {
       this.isSaving.set(false);

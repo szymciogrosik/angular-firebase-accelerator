@@ -10,12 +10,12 @@ import {CommonModule} from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SkeletonComponent {
-  width = input<string>('100%');
-  height = input<string>('20px');
-  borderRadius = input<string>('4px');
-  appearance = input<'circle' | 'rect'>('rect');
+  readonly width = input<string>('100%');
+  readonly height = input<string>('20px');
+  readonly borderRadius = input<string>('4px');
+  readonly appearance = input<'circle' | 'rect'>('rect');
 
-  protected styles = computed(() => {
+  protected readonly styles = computed(() => {
     const isCircle = this.appearance() === 'circle';
     return {
       width: this.width(),

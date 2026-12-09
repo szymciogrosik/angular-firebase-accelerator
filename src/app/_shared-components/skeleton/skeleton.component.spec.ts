@@ -12,10 +12,10 @@ import {provideZonelessChangeDetection} from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 class TestHostComponent {
-  width = signal<string>('100%');
-  height = signal<string>('20px');
-  borderRadius = signal<string>('4px');
-  appearance = signal<'circle' | 'rect'>('rect');
+  readonly width = signal<string>('100%');
+  readonly height = signal<string>('20px');
+  readonly borderRadius = signal<string>('4px');
+  readonly appearance = signal<'circle' | 'rect'>('rect');
 }
 
 describe('SkeletonComponent', () => {

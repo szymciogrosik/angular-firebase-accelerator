@@ -33,14 +33,14 @@ import {SkeletonComponent} from '../skeleton/skeleton.component';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SmartTableComponent<T> implements AfterViewInit {
-  data = input<T[]>([]);
-  loading = input<boolean>(false);
-  columns = input<SmartTableColumn<T>[]>([]);
-  filterLabelKey = input<string>('table.filter');
-  filterPlaceholderKey = input<string>('table.filterPlaceholder');
-  noResultKey = input<string>('table.noResult');
-  noDataKey = input<string>('table.noData');
-  headerAction = input<
+  readonly data = input<T[]>([]);
+  readonly loading = input<boolean>(false);
+  readonly columns = input<SmartTableColumn<T>[]>([]);
+  readonly filterLabelKey = input<string>('table.filter');
+  readonly filterPlaceholderKey = input<string>('table.filterPlaceholder');
+  readonly noResultKey = input<string>('table.noResult');
+  readonly noDataKey = input<string>('table.noData');
+  readonly headerAction = input<
     | {
         icon: string;
         tooltipKey: string;
@@ -51,10 +51,10 @@ export class SmartTableComponent<T> implements AfterViewInit {
   >(undefined);
 
   protected dataSource = new MatTableDataSource<T>([]);
-  protected displayedColumns = computed(() => this.columns().map(col => col.key));
+  protected readonly displayedColumns = computed(() => this.columns().map(col => col.key));
 
-  paginator = viewChild(MatPaginator);
-  sort = viewChild(MatSort);
+  readonly paginator = viewChild(MatPaginator);
+  readonly sort = viewChild(MatSort);
 
   constructor() {
     effect(() => {

@@ -9,6 +9,7 @@ import {UserDetailsComponent} from './user-details/user-details.component';
 import {UserDetailsPopupData} from '../../../../_models/dialog/user-details/user-details-popup-data';
 import {UserDetailsType} from '../../../../_models/dialog/user-details/user-details-type';
 import {DialogService} from '../../../../_services/util/dialog.service';
+import {LoggerService} from '../../../../_services/logger/logger.service';
 import {getFirebaseAuthErrorKey} from '../../../../_services/auth/firebase-error.util';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatButtonModule} from '@angular/material/button';
@@ -43,6 +44,7 @@ export class UsersComponent {
   private readonly snackbarService = inject(SnackbarService);
   private readonly authService = inject(AuthService);
   private readonly dialogService = inject(DialogService);
+  private readonly logger = inject(LoggerService);
 
   protected facadeAllUsers = this.userFacade.allUsers;
   protected activeUsers = this.userFacade.activeUsers;
@@ -153,7 +155,7 @@ export class UsersComponent {
       user.id = null;
 
       if (!password) {
-        console.error('Password missing from form payload');
+        this.logger.error('Password missing from form payload');
         this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
         return;
       }
@@ -181,7 +183,7 @@ export class UsersComponent {
         });
         this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.users.addedSuccessfully'));
       } catch (err) {
-        console.error(err);
+        this.logger.error('Failed to create user', err);
         const errorKey = getFirebaseAuthErrorKey(err, 'login.error.internal');
         this.snackbarService.openLongSnackBar(this.translateService.get(errorKey));
       }
@@ -207,7 +209,7 @@ export class UsersComponent {
         await this.userFacade.updateUser(updatedUser.id, updatedUser);
         this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.users.updatedSuccessfully'));
       } catch (err) {
-        console.error(err);
+        this.logger.error('Failed to update user', err);
         this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
       }
     }
@@ -228,7 +230,7 @@ export class UsersComponent {
         this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.users.deletedSuccessfully'));
       })
       .catch((err): void => {
-        console.error(err);
+        this.logger.error('Failed to remove user', err);
         this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
       });
   }
@@ -240,7 +242,7 @@ export class UsersComponent {
         this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.users.restoredSuccessfully'));
       })
       .catch((err): void => {
-        console.error(err);
+        this.logger.error('Failed to restore user', err);
         this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
       });
   }

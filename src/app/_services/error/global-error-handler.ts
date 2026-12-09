@@ -20,6 +20,7 @@ export class GlobalErrorHandler implements ErrorHandler {
       const logger = this.injector.get(LoggerService);
       logger.error('Unhandled error:', error, {source: 'GlobalErrorHandler'});
     } catch {
+      // eslint-disable-next-line no-console
       console.error('Unhandled error:', error);
     }
 

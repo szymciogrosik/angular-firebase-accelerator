@@ -5,6 +5,7 @@ import {StorageService} from '../../_services/storage/storage.service';
 import {UserDbService} from '../../_database/auth/user-db-service.service';
 import {SnackbarService} from '../../_services/util/snackbar.service';
 import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
+import {LoggerService} from '../../_services/logger/logger.service';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
@@ -33,6 +34,7 @@ export interface ImageCropperData {
 })
 export class ImageCropperDialogComponent {
   readonly croppedImageBlob = signal<Blob | null | undefined>(null);
+  private readonly logger = inject(LoggerService);
   readonly isSaving = signal(false);
 
   public dialogRef = inject<MatDialogRef<ImageCropperDialogComponent>>(MatDialogRef);
@@ -72,7 +74,7 @@ export class ImageCropperDialogComponent {
       this.snackbarService.openSnackBar(this.translateService.get('profile.cropper.success'));
       this.dialogRef.close(photoUrl);
     } catch (error) {
-      console.error('Failed to save profile picture', error);
+      this.logger.error('Failed to save profile picture', error);
       this.snackbarService.openLongSnackBar(this.translateService.get('profile.cropper.error'));
     } finally {
       this.isSaving.set(false);

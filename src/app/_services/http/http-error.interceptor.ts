@@ -19,6 +19,7 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
             url: req.url
           });
         } catch {
+          // eslint-disable-next-line no-console
           console.error(`HTTP error ${error.status} for ${req.url}:`, error);
         }
 

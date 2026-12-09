@@ -21,7 +21,7 @@ export class StatusComponent {
   private readonly readAssetsService = inject(AssetsService);
   private readonly logger = inject(LoggerService);
 
-  lastDeployTime = toSignal<string | null | undefined>(
+  readonly lastDeployTime = toSignal<string | null | undefined>(
     this.readAssetsService.getResource<{lastDeployTime?: string}>(this.STATUS_URL).pipe(
       map(data => data?.lastDeployTime || null),
       catchError(error => {

@@ -59,18 +59,18 @@ Inspect conflicted and modified files using `git status`. Resolve conflicts by f
   - New base feature keys (e.g. `privacy.*`, `terms.*`, `cookies.*`, `legal.*`, `footer.*`, `home.*`, `theme.*`), keeping the downstream application's own owner name and contact email intact.
 - **Rule 10 Compliance**: Ensure no text is left hardcoded in templates; all displayed text must pass through `TranslatePipe`.
 
-### C. Routing & Navigation (`src/app/app-routing.module.ts`, `src/utils/redirection.enum.ts`)
+### C. Routing & Navigation (`src/app/app.routes.ts`, `src/utils/redirection.enum.ts`)
 - **Redirection Enum**:
   - Combine application routes with new template route definitions (`PRIVACY_POLICY`, `TERMS`, `COOKIES`, etc.).
 - **App Routing**:
   - Keep application domain routes and route guards (`authenticatedGuard`, `adminPageGuard`).
-  - Add newly merged template routes using standard direct component imports (`component: PrivacyPolicyComponent`) to match codebase conventions.
+  - Add newly merged template routes using **lazy loading** (`loadComponent: () => import(...).then(m => m.PrivacyPolicyComponent)`) to match `starter-conventions.md`.
 
 ### D. Styles & Theming (`src/styles.scss`, component SCSS)
 - **Do NOT Blindly Copy Template Brand Colors**:
-  - Distinguish between **structural architecture / neutral tokens** (e.g., `--google-btn-*`, skeleton animations, footer margins, MDC dark theme overrides, typography tokens) and **application brand identity colors** (`$app-primary-color`, `$app-accent-color`, `$main-palette`, `$accent-palette`, `$dark-background`, `$dark-surface`, mesh gradients `--mesh-blob-*`, and mobile card border tints).
+  - Distinguish between **structural architecture / neutral tokens** (e.g., `--google-btn-*`, skeleton animations, footer margins, MDC dark theme overrides, typography tokens) and **application brand identity colors** (`$app-primary-color`, `$app-accent-color`, `$main-palette`, `$accent-palette`, `$dark-background`, `$dark-surface`, and mobile card border tints).
   - **Preserve Application Core Palette**: Never overwrite downstream application `$app-primary-color`, `$app-accent-color`, `$app-warn-color`, or their derived Material palettes with template default values.
-  - **Adapt Incoming Derivative Tokens**: If the template introduced new tokens or decorative elements (e.g. mesh gradients `--mesh-blob-1/2/3`, hero backdrops, badge tints, dark mode surface tints), **adapt them** to match the application's primary and accent hues as detailed in [`adjust-project-colors`](../adjust-project-colors/SKILL.md) instead of blindly accepting the template's color values.
+  - **Adapt Incoming Derivative Tokens**: If the template introduced new tokens or decorative elements (e.g. hero backdrops, badge tints, dark mode surface tints), **adapt them** to match the application's primary and accent hues as detailed in [`adjust-project-colors`](../adjust-project-colors/SKILL.md) instead of blindly accepting the template's color values.
   - **Dark Mode Hue Cohesion**: If the template adds or updates dark mode variables, ensure dark backgrounds and surfaces remain subtly tinted with the application's primary hue rather than generic grays or template-specific tints.
 - **Enforce UI Guidelines & Token Architecture**:
   - All colors in component SCSS must consume `var(--name)` CSS variables defined in `styles.scss`.
@@ -78,7 +78,7 @@ Inspect conflicted and modified files using `git status`. Resolve conflicts by f
   - No raw HEX or RGBA values in component SCSS files.
   - Bento cards: Use standard card containers (`app-page-container`, `app-card-wide`, `app-card-medium`, `app-card-narrow`).
   - Interactive states: Never apply `translateY` or position-shifting animations to cards on hover.
-  - Unified Primary Theme Borders: Ensure `1px solid var(--app-primary-color) !important;` is permanently applied on cards, Bento boxes, highlight tabs, and structured sub-elements across all viewports (desktop, tablet, mobile), not only when hover. Popups like cookie consent should not have container borders, and special alerts retain their semantic styling.
+  - Unified Primary Theme Borders: Ensure `1px solid var(--app-primary-color)` is permanently applied on cards, Bento boxes, highlight tabs, and structured sub-elements across all viewports (desktop, tablet, mobile), not only when hover (prefer selector specificity or `@layer` over `!important`). Popups like cookie consent should not have container borders, and special alerts retain their semantic styling.
 
 ### E. Dependencies (`package.json`, `package-lock.json`)
 - Merge new packages or updated dependency versions in `package.json`, preserving downstream-specific packages while adopting template upgrades.
@@ -96,8 +96,8 @@ For every newly merged or updated template component:
      ```
    - **Harmonize with App Branding**: Replace any hardcoded template colors with corresponding CSS custom properties (`var(--app-primary-color)`, `var(--app-accent-color)`, `var(--separator-line)`, etc.).
    - **Contrast & Dark Mode Legibility**: Verify that merged components look clean, legible, and consistent in both Light and Dark modes against the application's surface colors. Refer to [`adjust-project-colors`](../adjust-project-colors/SKILL.md) if new tokens or contrast tweaks are needed.
-   - **Unified Primary Border Enforcement**: Check that all new cards, Bento containers, tables, and structured sub-elements include unified thin borders in the primary brand color (`border: 1px solid var(--app-primary-color) !important;`) applied at all times across all viewports (not only on hover).
-   - **Toggle Bolding Standard**: Ensure all new or updated toggle/segmented button components render selected choices in bold (`font-weight: 800 !important;`).
+   - **Unified Primary Border Enforcement**: Check that all new cards, Bento containers, tables, and structured sub-elements include unified thin borders in the primary brand color (`border: 1px solid var(--app-primary-color);`) applied at all times across all viewports (not only on hover).
+   - **Toggle Bolding Standard**: Ensure all new or updated toggle/segmented button components render selected choices in bold (`font-weight: 800;`).
 2. **Design System Harmony**: Ensure component templates use Material Bento card wrappers and appropriate classes (`legal-card`, `login-split-card`, etc.).
 3. **Reactivity & Change Detection**: Verify components use `ChangeDetectionStrategy.OnPush` and Angular Signals where applicable.
 4. **SPA Navigation**: Ensure all internal links use `[routerLink]="rp.SEP + rp.TARGET"` using `RedirectionEnum`.

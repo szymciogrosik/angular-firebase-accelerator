@@ -6,6 +6,7 @@ import {CustomTranslateService} from '../../../../../_services/translate/custom-
 import {UserFormComponent, UserFormPayload} from '../../../../../_shared-components/user-form/user-form.component';
 import {AuthService} from '../../../../../_services/auth/auth.service';
 import {SnackbarService} from '../../../../../_services/util/snackbar.service';
+import {LoggerService} from '../../../../../_services/logger/logger.service';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatButtonModule} from '@angular/material/button';
 import {DialogService} from '../../../../../_services/util/dialog.service';
@@ -28,6 +29,7 @@ export class UserDetailsComponent {
   private translateService = inject(CustomTranslateService);
   private authService = inject(AuthService);
   private snackbarService = inject(SnackbarService);
+  private logger = inject(LoggerService);
   private dialogService = inject(DialogService);
 
   protected onCancelClick(): void {
@@ -65,7 +67,7 @@ export class UserDetailsComponent {
             this.snackbarService.openSnackBar(this.translateService.get('admin.panel.users.sendResetEmail.success'));
           })
           .catch(err => {
-            console.error(err);
+            this.logger.error('Failed to send password reset link', err);
             this.snackbarService.openLongSnackBar(this.translateService.get('login.error.internal'));
           });
       }

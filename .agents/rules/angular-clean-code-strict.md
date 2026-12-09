@@ -5,7 +5,7 @@
 - Always inject services by inject(...) pattern, never by constructor
 - always when loading data (when page is open and data could not be fetched yet), do the same modern loading, use the "skeleton-loader" class with general placeholder skeleton.component
 - always when implementing new components divide it for ts, scss, and html files
-- **Always use `RedirectionEnum` for routing**: Never hardcode route path strings in route definitions (`app-routing.module.ts`), `redirectTo`, `routerLink`, or `router.navigate(...)` calls. Always define new paths in `src/utils/redirection.enum.ts` (`RedirectionEnum`) and compose full paths using `RedirectionEnum.SEP` and the enum entries.
+- **Always use `RedirectionEnum` for routing**: Never hardcode route path strings in route definitions (`src/app/app.routes.ts`), `redirectTo`, `routerLink`, or `router.navigate(...)` calls. Always define new paths in `src/utils/redirection.enum.ts` (`RedirectionEnum`) and compose full paths using `RedirectionEnum.SEP` and the enum entries.
 - **Mandatory Self-Review Before Finishing**: After implementing any code change, always perform a thorough review of your own diff (check for dead code, unused imports/components, missing tests, rule violations, hardcoded colors/routes, and edge cases). Fix every issue and leftover related to your changes before considering the task complete. If you notice any unrelated issues outside the scope of your changes, do not modify them silently — report them and ask the user whether to fix them.
 
 ## Modern Control Flow
@@ -23,7 +23,6 @@
 
 ## Code Example
 ```typescript
-// Do not add spaces after "{" and before "}" in the imports, in ecvery class
 import {Component, ChangeDetectionStrategy, input, output, computed, effect, untracked} from '@angular/core';
 
 export interface UserDTO {
@@ -34,23 +33,9 @@ export interface UserDTO {
 
 @Component({
   selector: 'app-user-card',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (isActive()) {
-      <article>
-        <h2>{{ user().name }}</h2>
-        <ul>
-          @for (perm of user().permissions; track perm) {
-            <li>{{ perm }}</li>
-          }
-        </ul>
-        <button (click)="onActionClick()">Perform Action</button>
-      </article>
-    } @else {
-      <p>User is inactive.</p>
-    }
-  `
+  templateUrl: './user-card.component.html',
+  styleUrl: './user-card.component.scss'
 })
 export class UserCardComponent {
   // Strict Signal API

@@ -20,7 +20,7 @@ Before writing HTML/SCSS for any new page, section, or non-trivial component, co
 ## 1. Core Principles
 - **Extreme Cleanliness:** Whitespace is your best friend. Do not clutter interfaces. Use generous padding (e.g., `24px` or `32px` inside cards).
 - **Soft Geometry:** Hard edges are forbidden. Everything uses a generous `border-radius`.
-- **Soft Shadows & Unified Primary Color Borders:** **All main containers (cards, Bento tiles, highlight tab content) AND their structured sub-elements** (e.g. pills, chips, spec boxes, selector nodes, inspector panels, list rows, metric containers, switch wrappers) MUST have their border permanently applied in a single, unified color matching the project's primary brand theme color (`border: 1px solid var(--app-primary-color) !important;` / `border-color: var(--app-primary-color) !important;`) across all screen sizes (desktop and mobile alike), not only when hover. Keep borders clean and thin (`1px`). Popups and floating modals (such as the cookie banner) must NOT have card borders. Special status banners (such as non-production admin warning alerts) must maintain their dedicated semantic styling (e.g. amber alert border and accent bar) rather than being overridden by standard card borders.
+- **Soft Shadows & Unified Primary Color Borders:** **All main containers (cards, Bento tiles, highlight tab content) AND their structured sub-elements** (e.g. pills, chips, spec boxes, selector nodes, inspector panels, list rows, metric containers, switch wrappers) MUST have their border permanently applied in a single, unified color matching the project's primary brand theme color (`border: 1px solid var(--app-primary-color);` / `border-color: var(--app-primary-color);`) across all screen sizes (desktop and mobile alike), not only when hover. Prefer clean selector specificity or CSS `@layer` instead of `!important` so downstream projects can override styles cleanly. Keep borders clean and thin (`1px`). Popups and floating modals (such as the cookie banner) must NOT have card borders. Special status banners (such as non-production admin warning alerts) must maintain their dedicated semantic styling (e.g. amber alert border and accent bar) rather than being overridden by standard card borders.
 - **Vibrant Call-to-Actions (CTAs):** Primary actions should pop against the clean white/dark background.
 - **Calm Motion:** We avoid jerky layout shifts or jumping elements (e.g., no `translateY` on hover for cards). We prefer subtle shadow highlights instead.
 
@@ -62,11 +62,12 @@ The exact colors are defined and can be changed by the developer in `styles.scss
 - **Active States:** Buttons scale down subtly (`transform: scale(0.98)`).
 - **Toggle Controls & Selected State Standard:**
   - **All toggles, segmented switches, tabs, and interactive selectable items** (theme toggle: Jasny / Ciemny, auth mode switch, showcase stage tabs, section navigation links in popovers and mobile bottom sheets) **MUST be styled identically when selected** — matching `.sheet-seg-btn.active` in `navbar.component.scss`:
-    1. **Bold Label Text:** `font-weight: 800 !important;`
-    2. **Subtle Background Tint:** `background-color: var(--app-accent-selected-bg) !important;`
-    3. **Clean Accent Border:** `border: 2px solid var(--app-accent-color) !important;`
-    4. **Accent-Themed Nested Icons & Text:** `color: var(--app-accent-color) !important;`
-    5. **NO Extra Halo / Outer Ring Shadows:** NEVER add `box-shadow: 0 0 0 1px var(--app-accent-color)` or drop-shadow halos on selected items — that visually doubles the border thickness and makes controls look clunky and heavy. Keep selection crisp, flat, and consistent across the entire app.
+    1. **Bold Label Text:** `font-weight: 800;`
+    2. **Subtle Background Tint:** `background-color: var(--app-accent-selected-bg);`
+    3. **Clean Accent Border:** `border: 2px solid var(--app-accent-color);`
+    4. **Accent-Themed Nested Icons & Text:** `color: var(--app-accent-color);`
+    5. **Avoid `!important`:** Use clean selector specificity or CSS `@layer` instead of `!important` so downstream projects can override styles without specificity wars.
+    6. **NO Extra Halo / Outer Ring Shadows:** NEVER add `box-shadow: 0 0 0 1px var(--app-accent-color)` or drop-shadow halos on selected items — that visually doubles the border thickness and makes controls look clunky and heavy. Keep selection crisp, flat, and consistent across the entire app.
 
 ## 6. Loading States (Skeletons)
 - **No Disappearing Content:** When loading data (e.g. fetching user details or waiting for a server response), do not use full-page spinning loaders (`mat-spinner`) or completely hide/re-render the container. Compact inline `<mat-spinner [diameter]="20">` inside a disabled submit button during form submission is the only permitted exception.
@@ -82,8 +83,8 @@ The exact colors are defined and can be changed by the developer in `styles.scss
 - **Bind CSS Variables to SCSS Variables:** Do not hardcode HEX values directly into CSS variables (e.g. `--color: #ffffff;`). Instead, define them as SCSS variables in `src/styles/_variables.scss` (e.g. `$app-surface-color: #ffffff;`) and bind them using interpolation in `styles.scss`: `--app-surface-color: #{$app-surface-color};`. This ensures a single source of truth for the entire application palette.
 
 ## 8. Responsiveness and Overflow (Mobile First)
-- **Unified Permanent Borders on Main & Sub-Elements:** All cards/Bento tiles, tables, and structured sub-elements must display their unified primary theme border (`1px solid var(--app-primary-color) !important;`) permanently across all viewports (desktop, tablet, mobile).
-- **Selected vs. Unselected Clarity:** In layouts where sub-elements or toggles are selectable (theme switch, language toggle, tabs, step selectors), ensure the active item is distinguished by bold font (`font-weight: 800 !important;`), background tint (`var(--app-accent-selected-bg)`), accent border, and colored icons.
+- **Unified Permanent Borders on Main & Sub-Elements:** All cards/Bento tiles, tables, and structured sub-elements must display their unified primary theme border (`1px solid var(--app-primary-color);`) permanently across all viewports (desktop, tablet, mobile).
+- **Selected vs. Unselected Clarity:** In layouts where sub-elements or toggles are selectable (theme switch, language toggle, tabs, step selectors), ensure the active item is distinguished by bold font (`font-weight: 800;`), background tint (`var(--app-accent-selected-bg)`), accent border, and colored icons.
 - **Prevent Text Overflow:** ALWAYS assume that text (especially warning notes, banners, or long user-generated content) might be too long for mobile screens.
 - **Flexbox & Wraps:** When placing text inside a `display: flex;` container, always ensure it can wrap. Apply `word-break: break-word;` and `white-space: normal;` to `<span>` or text elements inside flex containers to prevent horizontal scrolling or cut-off text on phones.
 - **Card Width Overflow (100% vs Margins):** `mat-card` components have a global responsive margin (`margin: clamp(...)` in `styles.scss`). If you set `width: 100%` on a `mat-card`, it will exceed the viewport and get cut off on mobile devices. To fix this, always add `margin: 0 !important;` to the `mat-card` when forcing `width: 100%`, and use `padding` on the parent container instead.

@@ -214,7 +214,13 @@
           "options": {
             "tsConfig": "tsconfig.spec.json",
             "buildTarget": ":build:local",
-            "runner": "vitest"
+            "runner": "vitest",
+            "coverageThresholds": {
+              "statements": 65,
+              "branches": 60,
+              "functions": 55,
+              "lines": 70
+            }
           }
         }
       }

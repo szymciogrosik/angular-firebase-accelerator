@@ -7,4 +7,4 @@
 
 ## Performance
 - **Queries**: Always use `query()` with specific `where()` clauses. Never fetch entire collections for client-side filtering.
-- **Hydration**: Enable `provideClientHydration()` and ensure Firebase data is serialized to avoid double fetching on the client.
+- **Hydration (SSR only)**: Only if SSR is enabled in a downstream project, enable `provideClientHydration()` and ensure Firebase data is serialized to avoid double fetching on the client. Do not add hydration in pure SPA builds.

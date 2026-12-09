@@ -15,7 +15,6 @@
 
 ## Code Standards (English)
 ```typescript
-// Do not add spaces after "{" and before "}" in the imports
 import {Injectable, inject, signal, computed} from '@angular/core';
 import {Firestore, collection, collectionData, query, where, doc, setDoc} from '@angular/fire/firestore';
 import {toSignal} from '@angular/core/rxjs-interop';

@@ -68,14 +68,14 @@ export class NavbarComponent implements AfterViewInit {
 
   protected isAdmin = this.accessService.isAuthorizedSignal(AccessRole.ADMIN_PAGE_ACCESS);
   protected currentUser = this.authService.currentUser;
-  protected isDarkTheme = toSignal(this.themeService.isDarkTheme$);
-  protected allowDarkMode = toSignal(this.themeService.allowDarkMode$);
+  protected readonly isDarkTheme = toSignal(this.themeService.isDarkTheme$);
+  protected readonly allowDarkMode = toSignal(this.themeService.allowDarkMode$);
   protected isAuthenticated = this.authService.isLoggedIn;
-  protected isCompactMenu = signal<boolean>(false);
-  protected mobileMenuOpen = signal<boolean>(false);
-  protected mobileLangExpanded = signal<boolean>(false);
-  protected isDraggingSheet = signal<boolean>(false);
-  protected sheetDragY = signal<number>(0);
+  protected readonly isCompactMenu = signal<boolean>(false);
+  protected readonly mobileMenuOpen = signal<boolean>(false);
+  protected readonly mobileLangExpanded = signal<boolean>(false);
+  protected readonly isDraggingSheet = signal<boolean>(false);
+  protected readonly sheetDragY = signal<number>(0);
 
   private dragStartY: number | null = null;
   private readonly dragDismissThresholdPx = 80;

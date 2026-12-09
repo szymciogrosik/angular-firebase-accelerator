@@ -6,6 +6,7 @@ import {CustomTranslateService} from '../../_services/translate/custom-translate
 import {CustomValidators} from '../../_services/validator/custom-validators';
 import {AuthService} from '../../_services/auth/auth.service';
 import {SnackbarService} from '../../_services/util/snackbar.service';
+import {LoggerService} from '../../_services/logger/logger.service';
 import {ReauthenticateDialogComponent} from '../reauthenticate-dialog/reauthenticate-dialog.component';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MatButtonModule} from '@angular/material/button';
@@ -42,6 +43,7 @@ export class ChangePasswordDialogComponent implements OnInit {
   readonly hidePassword = signal(true);
   readonly hideConfirmPassword = signal(true);
   readonly isLoading = signal(false);
+  private readonly logger = inject(LoggerService);
 
   private dialogRef = inject<MatDialogRef<ChangePasswordDialogComponent>>(MatDialogRef);
   private dialog = inject(MatDialog);
@@ -75,7 +77,7 @@ export class ChangePasswordDialogComponent implements OnInit {
       this.snackbarService.openSnackBar(this.translateService.get('profile.password.success'));
       this.dialogRef.close(true);
     } catch (error: unknown) {
-      console.error(error);
+      this.logger.error('Failed to update password', error);
       const code = getFirebaseAuthErrorCode(error);
       if (code === 'auth/requires-recent-login') {
         this.isLoading.set(false);
@@ -95,7 +97,7 @@ export class ChangePasswordDialogComponent implements OnInit {
               this.dialogRef.close(true);
               return;
             } catch (retryError) {
-              console.error(retryError);
+              this.logger.error('Failed to update password after reauthentication', retryError);
               this.snackbarService.openLongSnackBar(
                 this.translateService.get(getFirebaseAuthErrorKey(retryError, 'profile.password.error'))
               );

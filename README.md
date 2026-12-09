@@ -381,7 +381,10 @@ Update your local `src/environments/environment.ts` file with your Cloudinary cr
    - Check **Require a pull request before merging**.
    - Check **Require status checks to pass before merging**.
    - Check **Require branches to be up to date before merging**.
-   - Search for and select the status check: **`🧪 Unit Tests & Code Coverage`**.
+   - Search for and select the status checks:
+     - **`🧪 Unit Tests & Code Coverage`**
+     - **`🔐 Firestore Security Rules Tests`**
+     - **`🎭 Playwright E2E Tests`**
    - Save changes.
    Now, any pull request with failing tests will have the merge button disabled by GitHub.
 
@@ -409,7 +412,21 @@ ng version
   - `npm run check:full` — adds Firestore Security Rules tests (`npm run test:rules`) and Playwright E2E tests (`npm run e2e`).
   - `husky` + `lint-staged` automatically format and lint staged files before commit (initialized on `npm install`).
 - **Error Reporting (`LoggerService` & `ERROR_REPORTER`)**:
-  - `LoggerService` gates `debug`/`info` logs in production and forwards `error()` calls to an optional `ERROR_REPORTER` injection token (`src/app/_services/logger/logger.service.ts`), making it trivial to plug in Sentry or Cloud Logging.
+  - `LoggerService` gates `debug`/`info` logs in production and forwards `error()` calls to an optional `ERROR_REPORTER` injection token (`src/app/_services/logger/logger.service.ts`), making it trivial to plug in Sentry or Cloud Logging in `src/app/app.config.ts`:
+    ```typescript
+    import * as Sentry from '@sentry/angular';
+    import {ERROR_REPORTER} from './_services/logger/logger.service';
+
+    // Inside appConfig.providers:
+    {
+      provide: ERROR_REPORTER,
+      useValue: {
+        captureError: (message: string, error?: unknown, context?: Record<string, unknown>) => {
+          Sentry.captureException(error ?? new Error(message), {extra: {message, ...context}});
+        }
+      }
+    }
+    ```
 - **Dynamic Analytics & Cookie Consent**:
   - `AnalyticsConsentService` initializes Firebase Analytics dynamically when the user accepts cookies (no reload required) and lets users reopen cookie preferences from the footer.
 - **Firebase App Check**:

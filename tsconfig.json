@@ -3,7 +3,7 @@
   "compileOnSave": false,
   "compilerOptions": {
     "skipLibCheck": true,
-    "strictPropertyInitialization": false,
+    "strictPropertyInitialization": true,
     "baseUrl": "./",
     "outDir": "./dist/out-tsc",
     "esModuleInterop": true,

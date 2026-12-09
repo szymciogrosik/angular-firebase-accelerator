@@ -2,7 +2,7 @@
 
 ## Injection Tokens over Concrete Classes
 - Use `InjectionToken` for external dependencies (e.g., `Window`, `Document`, third-party libraries) to guarantee testability and SSR compatibility.
-- Do not inject environment files directly into components or services. Wrap environment variables in an `InjectionToken`.
+- Do not inject environment files directly into components or services. Wrap environment variables in an `InjectionToken` — use the existing `APP_CONFIG` token from `src/app/app.config.token.ts` (provided in `src/app/app.config.ts`).
 
 ## Provider Scoping
 - Default to `providedIn: 'root'` for stateless singletons.
