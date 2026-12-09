@@ -106,12 +106,28 @@
     </div>
 
     <div class="feedback-actions">
-      <button type="button" mat-stroked-button class="feedback-btn" (click)="showDemoSnackbar()">
-        <mat-icon aria-hidden="true">notifications_active</mat-icon>
-        <span>{{ copy().btnSnackbar }}</span>
+      <button type="button" mat-stroked-button class="feedback-btn" (click)="showSnackbar('default')">
+        <mat-icon aria-hidden="true">notifications_none</mat-icon>
+        <span>{{ copy().btnSnackbarDefault }}</span>
+      </button>
+      <button type="button" mat-stroked-button class="feedback-btn" (click)="showSnackbar('success')">
+        <mat-icon aria-hidden="true">check_circle_outline</mat-icon>
+        <span>{{ copy().btnSnackbarSuccess }}</span>
+      </button>
+      <button type="button" mat-stroked-button class="feedback-btn" (click)="showSnackbar('info')">
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <span>{{ copy().btnSnackbarInfo }}</span>
+      </button>
+      <button type="button" mat-stroked-button class="feedback-btn" (click)="showSnackbar('warning')">
+        <mat-icon aria-hidden="true">warning_amber</mat-icon>
+        <span>{{ copy().btnSnackbarWarning }}</span>
+      </button>
+      <button type="button" mat-stroked-button class="feedback-btn" (click)="showSnackbar('error')">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ copy().btnSnackbarError }}</span>
       </button>
       <button type="button" mat-stroked-button class="feedback-btn" (click)="showConfirmDialog()">
-        <mat-icon aria-hidden="true">check_circle_outline</mat-icon>
+        <mat-icon aria-hidden="true">help_outline</mat-icon>
         <span>{{ copy().btnConfirmDialog }}</span>
       </button>
       <button type="button" mat-raised-button color="warn" class="feedback-btn" (click)="showWarningDialog()">

@@ -1,105 +1,68 @@
-// Custom Theming for Angular Material
+// Custom Theming for Angular Material (Material 3 with M2 Visual Parity)
 @use '@angular/material' as mat;
-@use 'sass:map';
 @use 'src/styles/_variables.scss' as *;
 
-// Palettes
-$main-palette: (
-  50: #e6ebeb,
-  100: #c0cfce,
-  200: #97b0ae,
-  300: #6d908d,
-  400: #4e7975,
-  500: $app-primary-color,
-  600: #103230,
-  700: #0d2a29,
-  800: #0a2322,
-  900: #051615,
-  A100: #97b0ae,
-  A200: #6d908d,
-  A400: #4e7975,
-  A700: #103230,
-  contrast: (
-    500: $app-on-primary-color
-  )
-);
-
-$accent-palette: (
-  50: #e0f2f1,
-  100: #b2dfdb,
-  200: #80cbc4,
-  300: #4db6ac,
-  400: #26a69a,
-  500: $app-accent-color,
-  600: #0f766e,
-  700: #115e59,
-  800: #134e4a,
-  900: #042f2e,
-  A100: #b2dfdb,
-  A200: #4db6ac,
-  A400: #26a69a,
-  A700: #0f766e,
-  contrast: (
-    500: $app-on-accent-color
-  )
-);
-
-$warn-palette: (
-  50: #fff1f2,
-  100: #ffe4e6,
-  200: #fecdd3,
-  300: #fda4af,
-  400: #fb7185,
-  500: $app-warn-color,
-  600: #e11d48,
-  700: #be123c,
-  800: #9f1239,
-  900: #881337,
-  A100: #fecdd3,
-  A200: #fb7185,
-  A400: #f43f5e,
-  A700: #e11d48,
-  contrast: (
-    500: $app-on-warn-color
-  )
-);
-
-$light-theme: mat.m2-define-light-theme(
+$m3-light-theme: mat.define-theme(
   (
     color: (
-      primary: mat.m2-define-palette($main-palette),
-      accent: mat.m2-define-palette($accent-palette),
-      warn: mat.m2-define-palette($warn-palette)
+      theme-type: light,
+      primary: mat.$cyan-palette,
+      tertiary: mat.$cyan-palette
     ),
-    typography: mat.m2-define-typography-config(
-        $font-family: 'Inter, sans-serif'
-      )
+    typography: (
+      brand-family: 'Inter, sans-serif',
+      plain-family: 'Inter, sans-serif'
+    ),
+    density: (
+      scale: 0
+    )
   )
 );
 
-$dark-theme: mat.m2-define-dark-theme(
-  (
-    color: (
-      primary: mat.m2-define-palette($main-palette),
-      accent: mat.m2-define-palette($accent-palette, A200, A100, A400),
-      warn: mat.m2-define-palette($warn-palette)
-    ),
-    typography: mat.m2-define-typography-config(
-        $font-family: 'Inter, sans-serif'
-      )
-  )
-);
+// --- GLOBAL BASE & MATERIAL 3 THEME ---
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$cyan-palette,
+        tertiary: mat.$cyan-palette
+      ),
+      typography: 'Inter, sans-serif',
+      density: 0
+    )
+  );
+  @include mat.color-variants-backwards-compatibility($m3-light-theme);
+}
 
-@include mat.all-component-themes($light-theme);
-
-// --- GLOBAL BASE ---
 :root {
+  // Material 3 System Color Overrides (Brand Light Mode)
+  --mat-sys-primary: #{$app-primary-color};
+  --mat-sys-on-primary: #{$app-on-primary-color};
+  --mat-sys-inverse-primary: #4db6ac;
+  --mat-sys-tertiary: #{$app-accent-color};
+  --mat-sys-on-tertiary: #{$app-on-accent-color};
+  --mat-sys-error: #{$app-warn-color};
+  --mat-sys-on-error: #{$app-on-warn-color};
+  --mat-sys-background: #{$app-background-color};
+  --mat-sys-surface: #{$app-surface-color};
+  --mat-sys-surface-container: #{$app-surface-color};
+  --mat-sys-surface-container-low: #{$app-surface-color};
+  --mat-sys-surface-container-high: #{$app-surface-color};
+  --mat-sys-on-background: #{$app-on-background-color};
+  --mat-sys-on-surface: #{$app-on-background-color};
+  --mat-sys-on-surface-variant: #{$app-text-secondary};
+  --mat-sys-outline: rgba(0, 0, 0, 0.15);
+  --mat-sys-outline-variant: #{$app-border-color};
+
   --app-primary-color: #{$app-primary-color};
   --app-on-primary-color: #{$app-on-primary-color};
+  --app-control-active-color: #0e3735;
   --app-brand-icon-bg: #{$app-primary-color};
   --app-brand-icon-fg: #{$app-on-primary-color};
   --app-accent-color: #{$app-accent-color};
   --app-surface-color: #{$app-surface-color};
+  --app-input-border-color: rgba(0, 0, 0, 0.1);
   --app-text-primary: #{$app-on-background-color};
   --app-text-secondary: #{$app-text-secondary};
   --separator-color: #{$app-text-secondary};
@@ -130,34 +93,187 @@ $dark-theme: mat.m2-define-dark-theme(
   --alert-warning-bg: #{$alert-warning-bg};
 }
 
-// Unified Accent Teal for Checkboxes, Radios, and Switches (overrides Material .mat-primary)
-.mat-mdc-checkbox.mat-primary,
-.mat-mdc-checkbox.mat-accent {
-  --mdc-checkbox-selected-icon-color: var(--app-accent-color);
-  --mdc-checkbox-selected-hover-icon-color: var(--app-accent-color);
-  --mdc-checkbox-selected-focus-icon-color: var(--app-accent-color);
-  --mdc-checkbox-selected-pressed-icon-color: var(--app-accent-color);
+// M2 Visual Parity for Toolbar, Buttons & Circular FABs with color="primary" | "accent" | "warn"
+.mat-toolbar.mat-primary {
+  --mat-toolbar-container-background-color: var(--app-primary-color);
+  --mat-toolbar-container-text-color: var(--app-on-primary-color);
+  --mdc-icon-button-icon-color: var(--app-on-primary-color);
+  --mat-icon-button-icon-color: var(--app-on-primary-color);
+  background-color: var(--app-primary-color);
+  color: var(--app-on-primary-color);
 }
 
-.mat-mdc-radio-button.mat-primary,
-.mat-mdc-radio-button.mat-accent {
-  --mdc-radio-selected-icon-color: var(--app-accent-color);
-  --mdc-radio-selected-hover-icon-color: var(--app-accent-color);
-  --mdc-radio-selected-focus-icon-color: var(--app-accent-color);
-  --mdc-radio-selected-pressed-icon-color: var(--app-accent-color);
+.mat-mdc-raised-button.mat-primary:not(:disabled),
+.mat-mdc-unelevated-button.mat-primary:not(:disabled) {
+  --mdc-protected-button-container-color: #{$app-primary-color};
+  --mdc-protected-button-label-text-color: #{$app-on-primary-color};
+  --mdc-filled-button-container-color: #{$app-primary-color};
+  --mdc-filled-button-label-text-color: #{$app-on-primary-color};
+  --mat-button-protected-container-color: #{$app-primary-color};
+  --mat-button-protected-label-text-color: #{$app-on-primary-color};
+  --mat-button-filled-container-color: #{$app-primary-color};
+  --mat-button-filled-label-text-color: #{$app-on-primary-color};
+  background-color: $app-primary-color !important;
+  color: $app-on-primary-color !important;
 }
 
-.mat-mdc-slide-toggle.mat-primary,
-.mat-mdc-slide-toggle.mat-accent {
-  --mdc-switch-selected-track-color: var(--app-accent-color);
-  --mdc-switch-selected-hover-track-color: var(--app-accent-color);
-  --mdc-switch-selected-focus-track-color: var(--app-accent-color);
-  --mdc-switch-selected-pressed-track-color: var(--app-accent-color);
-  --mdc-switch-selected-handle-color: var(--app-accent-color);
-  --mdc-switch-selected-hover-handle-color: var(--app-accent-color);
-  --mdc-switch-selected-focus-handle-color: var(--app-accent-color);
-  --mdc-switch-selected-pressed-handle-color: var(--app-accent-color);
-  --mdc-switch-selected-icon-color: #{$app-on-accent-color};
+.mat-mdc-raised-button.mat-accent:not(:disabled),
+.mat-mdc-unelevated-button.mat-accent:not(:disabled) {
+  --mdc-protected-button-container-color: #{$app-accent-color};
+  --mdc-protected-button-label-text-color: #{$app-on-accent-color};
+  --mdc-filled-button-container-color: #{$app-accent-color};
+  --mdc-filled-button-label-text-color: #{$app-on-accent-color};
+  --mat-button-protected-container-color: #{$app-accent-color};
+  --mat-button-protected-label-text-color: #{$app-on-accent-color};
+  --mat-button-filled-container-color: #{$app-accent-color};
+  --mat-button-filled-label-text-color: #{$app-on-accent-color};
+  background-color: $app-accent-color !important;
+  color: $app-on-accent-color !important;
+}
+
+.mat-mdc-raised-button.mat-warn:not(:disabled),
+.mat-mdc-unelevated-button.mat-warn:not(:disabled) {
+  --mdc-protected-button-container-color: #{$app-warn-color};
+  --mdc-protected-button-label-text-color: #{$app-on-warn-color};
+  --mdc-filled-button-container-color: #{$app-warn-color};
+  --mdc-filled-button-label-text-color: #{$app-on-warn-color};
+  --mat-button-protected-container-color: #{$app-warn-color};
+  --mat-button-protected-label-text-color: #{$app-on-warn-color};
+  --mat-button-filled-container-color: #{$app-warn-color};
+  --mat-button-filled-label-text-color: #{$app-on-warn-color};
+  background-color: $app-warn-color !important;
+  color: $app-on-warn-color !important;
+}
+
+.mat-mdc-button.mat-accent,
+.mat-mdc-stroked-button.mat-accent,
+.mat-mdc-icon-button.mat-accent {
+  --mdc-text-button-label-text-color: var(--app-accent-color);
+  --mdc-outlined-button-label-text-color: var(--app-accent-color);
+  --mdc-outlined-button-outline-color: var(--app-accent-color);
+  --mdc-icon-button-icon-color: var(--app-accent-color);
+  --mat-button-text-label-text-color: var(--app-accent-color);
+  --mat-button-outlined-label-text-color: var(--app-accent-color);
+  --mat-icon-button-icon-color: var(--app-accent-color);
+}
+
+.mat-mdc-button.mat-warn,
+.mat-mdc-stroked-button.mat-warn,
+.mat-mdc-icon-button.mat-warn {
+  --mdc-text-button-label-text-color: #{$app-warn-color};
+  --mdc-outlined-button-label-text-color: #{$app-warn-color};
+  --mdc-outlined-button-outline-color: #{$app-warn-color};
+  --mdc-icon-button-icon-color: #{$app-warn-color};
+  --mat-button-text-label-text-color: #{$app-warn-color};
+  --mat-button-outlined-label-text-color: #{$app-warn-color};
+  --mat-icon-button-icon-color: #{$app-warn-color};
+}
+
+// Circular M2-style FAB & Mini-FAB (overrides M3 squircle & pale container color)
+.mat-mdc-fab,
+.mat-mdc-mini-fab {
+  --mdc-fab-container-shape: 50%;
+  --mdc-fab-small-container-shape: 50%;
+  border-radius: 50% !important;
+  transition:
+    box-shadow 0.2s ease,
+    opacity 0.2s ease !important;
+
+  &.mat-primary {
+    --mdc-fab-container-color: #{$app-primary-color};
+    --mdc-fab-small-container-color: #{$app-primary-color};
+    --mat-fab-foreground-color: #{$app-on-primary-color};
+    --mat-fab-small-foreground-color: #{$app-on-primary-color};
+    background-color: $app-primary-color !important;
+    color: $app-on-primary-color !important;
+  }
+
+  &.mat-accent {
+    --mdc-fab-container-color: #{$app-accent-color};
+    --mdc-fab-small-container-color: #{$app-accent-color};
+    --mat-fab-foreground-color: #{$app-on-accent-color};
+    --mat-fab-small-foreground-color: #{$app-on-accent-color};
+    background-color: $app-accent-color !important;
+    color: $app-on-accent-color !important;
+  }
+
+  &.mat-warn {
+    --mdc-fab-container-color: #{$app-warn-color};
+    --mdc-fab-small-container-color: #{$app-warn-color};
+    --mat-fab-foreground-color: #{$app-on-warn-color};
+    --mat-fab-small-foreground-color: #{$app-on-warn-color};
+    background-color: $app-warn-color !important;
+    color: $app-on-warn-color !important;
+  }
+}
+
+// Unified Brand Control Color for Checkboxes, Radios, and Switches (higher specificity than color-variants-backwards-compatibility)
+html .mat-mdc-checkbox,
+html .mat-mdc-checkbox.mat-primary,
+html .mat-mdc-checkbox.mat-accent {
+  @include mat.checkbox-overrides(
+    (
+      selected-icon-color: var(--app-control-active-color),
+      selected-hover-icon-color: var(--app-control-active-color),
+      selected-focus-icon-color: var(--app-control-active-color),
+      selected-pressed-icon-color: var(--app-control-active-color),
+      selected-hover-state-layer-color: var(--app-control-active-color),
+      selected-focus-state-layer-color: var(--app-control-active-color),
+      selected-pressed-state-layer-color: var(--app-control-active-color)
+    )
+  );
+}
+
+html .mat-mdc-radio-button,
+html .mat-mdc-radio-button.mat-primary,
+html .mat-mdc-radio-button.mat-accent {
+  @include mat.radio-overrides(
+    (
+      selected-icon-color: var(--app-control-active-color),
+      selected-hover-icon-color: var(--app-control-active-color),
+      selected-focus-icon-color: var(--app-control-active-color),
+      selected-pressed-icon-color: var(--app-control-active-color),
+      checked-ripple-color: var(--app-control-active-color)
+    )
+  );
+}
+
+html .mat-mdc-slide-toggle,
+html .mat-mdc-slide-toggle.mat-primary,
+html .mat-mdc-slide-toggle.mat-accent {
+  .mdc-switch {
+    transform: scale(0.85) !important;
+    transform-origin: left center;
+  }
+
+  @include mat.slide-toggle-overrides(
+    (
+      selected-track-color: var(--app-control-active-color),
+      selected-hover-track-color: var(--app-control-active-color),
+      selected-focus-track-color: var(--app-control-active-color),
+      selected-pressed-track-color: var(--app-control-active-color),
+      selected-handle-color: $app-on-primary-color,
+      selected-hover-handle-color: $app-on-primary-color,
+      selected-focus-handle-color: $app-on-primary-color,
+      selected-pressed-handle-color: $app-on-primary-color,
+      selected-icon-color: var(--app-control-active-color),
+      unselected-track-color: #e2e8f0,
+      unselected-hover-track-color: #e2e8f0,
+      unselected-focus-track-color: #e2e8f0,
+      unselected-pressed-track-color: #e2e8f0,
+      unselected-handle-color: #64748b,
+      unselected-hover-handle-color: #64748b,
+      unselected-focus-handle-color: #64748b,
+      unselected-pressed-handle-color: #64748b,
+      unselected-icon-color: #ffffff,
+      selected-hover-state-layer-opacity: 0,
+      unselected-hover-state-layer-opacity: 0,
+      selected-focus-state-layer-opacity: 0,
+      unselected-focus-state-layer-opacity: 0,
+      selected-pressed-state-layer-opacity: 0,
+      unselected-pressed-state-layer-opacity: 0
+    )
+  );
 }
 
 :root {
@@ -223,7 +339,7 @@ h6 {
 mat-card {
   margin: clamp(5px, 5cqi, 20px);
   padding: clamp(1rem, 5cqi, 2rem) clamp(0.5rem, 5cqi, 2rem);
-  background-color: $app-surface-color !important;
+  background-color: var(--app-surface-color) !important;
   border-radius: 20px !important; // Bento style
   border: 1px solid var(--app-primary-color) !important;
   box-shadow:
@@ -296,7 +412,6 @@ mat-card-content {
 .mat-mdc-unelevated-button {
   box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.1) !important;
   &:hover {
-    transform: translateY(-1px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15) !important;
   }
   &:active {
@@ -314,6 +429,17 @@ mat-card-content {
 mat-form-field {
   width: 100%;
 
+  &.mat-form-field-disabled,
+  &:has(.mdc-text-field--disabled),
+  &:has(input:disabled) {
+    pointer-events: none;
+    user-select: none;
+
+    input {
+      caret-color: transparent;
+    }
+  }
+
   // Customizing Outline styling for a cleaner look
   .mdc-text-field--outlined {
     --mdc-outlined-text-field-container-shape: 12px;
@@ -322,7 +448,7 @@ mat-form-field {
   .mdc-notched-outline__notch,
   .mdc-notched-outline__trailing {
     border-width: 1.5px !important;
-    border-color: rgba(0, 0, 0, 0.1) !important;
+    border-color: var(--app-input-border-color) !important;
   }
 
   // Fix for vertical line glitch (subpixel rendering / CSS conflict)
@@ -422,12 +548,16 @@ mat-error {
 .mat-mdc-autocomplete-panel {
   border-radius: 16px !important;
   overflow: hidden;
+  --mat-menu-item-hover-state-layer-color: transparent;
+  --mat-option-hover-state-layer-color: transparent;
 
   .mat-mdc-menu-item,
   .mat-mdc-option {
-    &:hover:not([disabled]),
-    &:focus-visible:not([disabled]),
-    &.mat-mdc-option-active {
+    &:hover:not([disabled]) {
+      background-color: transparent;
+    }
+
+    &:focus-visible:not([disabled]) {
       background-color: var(--app-accent-selected-bg);
     }
 
@@ -448,6 +578,15 @@ mat-error {
 
 .mat-mdc-snack-bar-container {
   --mdc-snackbar-container-shape: 14px;
+  --mat-snack-bar-button-color: #ffffff;
+  --mat-button-text-label-text-color: var(--mat-snack-bar-button-color);
+  --mdc-text-button-label-text-color: var(--mat-snack-bar-button-color);
+
+  .mat-mdc-snack-bar-action,
+  .mat-mdc-button.mat-mdc-snack-bar-action {
+    color: #ffffff !important;
+    font-weight: 700;
+  }
 
   .mdc-snackbar__surface,
   .mat-mdc-snackbar-surface {
@@ -557,6 +696,18 @@ mat-error {
   }
 }
 
+@media (max-width: 767px) {
+  .mat-mdc-snack-bar-container {
+    margin-top: 64px !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .mat-mdc-snack-bar-container {
+    margin-bottom: 64px !important;
+  }
+}
+
 .dialog-font {
   font-size: 0.92rem;
 }
@@ -608,17 +759,31 @@ mat-error {
   margin-top: 16px;
   justify-content: space-between;
 }
+.mat-mdc-dialog-content {
+  padding-bottom: 8px !important;
+}
+
+.mat-mdc-dialog-actions {
+  padding-top: 8px !important;
+}
+
 .app-popup-full-width-actions {
   padding: 0 16px 16px 16px;
+}
+.mat-mdc-dialog-actions > .app-popup-full-width-actions {
+  padding: 0;
+  margin-top: 0;
 }
 .app-action-button {
   flex: 1;
   width: 100%;
   margin: 0 !important;
   min-height: 48px;
-  height: auto;
+  height: auto !important;
   padding: 8px 16px;
   box-sizing: border-box;
+  white-space: normal;
+  line-height: 1.3;
 }
 
 @media (max-width: 450px) {
@@ -667,15 +832,35 @@ mat-error {
   }
 }
 
-// --- DARK THEME EXPLICIT OVERRIDES ---
+// --- DARK THEME (Material 3 CSS Variables) ---
 .dark-theme {
-  @include mat.all-component-colors($dark-theme);
+  color-scheme: dark;
 
-  // CSS Variable Overrides
+  // Material 3 System Color Overrides (Brand-Tinted Dark Mode)
+  --mat-sys-primary: #4db6ac;
+  --mat-sys-on-primary: #{$dark-background};
+  --mat-sys-tertiary: #4db6ac;
+  --mat-sys-on-tertiary: #{$dark-background};
+  --mat-sys-error: #{$dark-error};
+  --mat-sys-on-error: #{$dark-background};
+  --mat-sys-background: #{$dark-background};
+  --mat-sys-surface: #{$dark-surface};
+  --mat-sys-surface-container: #{$dark-surface};
+  --mat-sys-surface-container-low: #{$dark-surface};
+  --mat-sys-surface-container-high: #{$dark-tab-background};
+  --mat-sys-on-background: #{$dark-text-primary};
+  --mat-sys-on-surface: #{$dark-text-primary};
+  --mat-sys-on-surface-variant: #{$dark-text-secondary};
+  --mat-sys-outline: #{$dark-border-secondary};
+  --mat-sys-outline-variant: #{$dark-border-primary};
+
+  // App CSS Variable Overrides
   --app-brand-icon-bg: #{$dark-surface};
   --app-brand-icon-fg: #{$dark-text-primary};
   --app-accent-color: #4db6ac;
+  --app-control-active-color: #4db6ac;
   --app-surface-color: #{$dark-surface};
+  --app-input-border-color: #{$dark-border-secondary};
   --app-text-primary: #{$dark-text-primary};
   --app-text-secondary: #{$dark-text-secondary};
   --separator-color: #{$dark-text-secondary};
@@ -702,37 +887,18 @@ mat-error {
   --alert-warning-border: #{$dark-alert-warning-border};
   --alert-warning-accent: #{$dark-alert-warning-accent};
 
-  // MDC Checkbox & Radio Fixes for Dark Mode
-  --mdc-checkbox-unselected-icon-color: #{$dark-text-secondary};
-  --mdc-checkbox-unselected-hover-icon-color: #{$dark-text-primary};
-  --mdc-radio-unselected-icon-color: #{$dark-text-secondary};
-  --mdc-radio-unselected-hover-icon-color: #{$dark-text-primary};
+  // Snackbar surface tokens
+  --mat-snack-bar-button-color: var(--app-accent-color);
+  --mdc-snackbar-container-color: #1e293b;
+  --mdc-snackbar-supporting-text-color: #{$dark-text-primary};
 
-  // Explicit pseudo-checkbox override for mat-select (multiple) in dark mode
-  .mat-pseudo-checkbox-checked,
-  .mat-pseudo-checkbox-checked.mat-pseudo-checkbox-minimal::after,
-  .mat-pseudo-checkbox-checked.mat-pseudo-checkbox-full {
-    background-color: $app-accent-color !important;
-  }
-  .mat-pseudo-checkbox-checked::after {
-    color: $app-on-accent-color !important;
-  }
-
-  background-color: $dark-background !important;
+  background-color: $dark-background;
   color: var(--app-text-primary);
 
-  mat-label {
-    color: var(--app-text-secondary);
-  }
-
-  .mat-mdc-cell,
-  .mat-mdc-header-cell {
-    color: var(--app-text-primary);
-  }
-
   mat-card-title > h1 {
-    color: #ffffff;
+    color: $dark-text-primary;
   }
+
   mat-card-title > p {
     color: $dark-text-secondary;
   }
@@ -751,179 +917,60 @@ mat-error {
     background-clip: padding-box;
   }
 
-  /* Material Surfaces */
-  mat-card,
-  .mat-mdc-card,
-  .mdc-dialog__surface,
-  .mat-mdc-menu-panel,
-  .mat-mdc-select-panel,
-  .mat-mdc-table,
-  .mat-mdc-paginator {
-    background-color: $dark-surface !important;
-    color: $dark-text-primary !important;
-    border-color: $dark-border-primary !important;
-    box-shadow:
-      0 10px 40px -10px rgba(0, 0, 0, 0.5),
-      0 1px 3px rgba(0, 0, 0, 0.1) !important;
-  }
-
-  mat-card,
-  .mat-mdc-card {
-    border-color: var(--app-primary-color) !important;
-  }
-
-  /* Table borders */
-  .mat-mdc-header-row,
-  .mdc-data-table__header-row,
-  .mat-mdc-row,
-  .mdc-data-table__row,
-  .mat-mdc-paginator-outer-container {
-    border-bottom-color: $dark-border-primary !important;
-  }
-  .smart-table-border-wrapper {
-    border: 1px solid $dark-border-primary !important;
-    border-radius: 12px;
-  }
-
-  /* Inputs */
-  .mdc-text-field--outlined .mdc-notched-outline__leading,
-  .mdc-text-field--outlined .mdc-notched-outline__notch,
-  .mdc-text-field--outlined .mdc-notched-outline__trailing {
-    border-color: $dark-border-secondary !important;
-  }
-  .mdc-text-field--outlined:hover .mdc-notched-outline__leading,
-  .mdc-text-field--outlined:hover .mdc-notched-outline__notch,
-  .mdc-text-field--outlined:hover .mdc-notched-outline__trailing {
-    border-color: $dark-border-hover !important;
-  }
-  .mat-mdc-input-element,
-  .mat-mdc-select-value-text {
-    color: $dark-text-primary !important;
-  }
-  .mat-mdc-form-field.mat-form-field-disabled .mat-mdc-input-element,
-  .mat-mdc-form-field.mat-form-field-disabled mat-label {
-    color: $dark-text-secondary !important;
-    -webkit-text-fill-color: $dark-text-secondary !important;
-  }
-  .mat-form-field-disabled .mdc-notched-outline__leading,
-  .mat-form-field-disabled .mdc-notched-outline__notch,
-  .mat-form-field-disabled .mdc-notched-outline__trailing {
-    border-color: rgba(255, 255, 255, 0.05) !important;
-  }
-
+  /* Browser Autofill */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
   input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 30px $dark-input-bg inset !important;
-    -webkit-text-fill-color: $dark-text-primary !important;
+    -webkit-box-shadow: 0 0 0 30px $dark-input-bg inset;
+    -webkit-text-fill-color: $dark-text-primary;
   }
 
-  .mat-mdc-form-field.mat-form-field-invalid .mdc-text-field--outlined {
-    .mdc-notched-outline__leading,
-    .mdc-notched-outline__notch,
-    .mdc-notched-outline__trailing {
-      border-color: $dark-error !important;
-    }
-  }
-  mat-error {
-    color: $dark-error !important;
+  /* Brand-specific surfaces */
+  .smart-table-border-wrapper {
+    border: 1px solid $dark-border-primary;
+    border-radius: 12px;
   }
 
-  /* Primary Icon Legibility Fix (dark primary brand color on dark surfaces) */
-  .mat-icon.mat-primary {
-    color: var(--app-accent-color) !important;
-  }
-
-  /* Accent Button Fix */
-  .mat-mdc-button.mat-accent,
-  .mat-mdc-raised-button.mat-accent,
-  .mat-mdc-unelevated-button.mat-accent,
-  .mat-mdc-stroked-button.mat-accent,
-  .mat-mdc-fab.mat-accent,
-  .mat-mdc-mini-fab.mat-accent,
-  .mat-mdc-icon-button.mat-accent {
-    color: $app-on-accent-color !important;
-  }
-  .mat-mdc-raised-button.mat-accent,
-  .mat-mdc-unelevated-button.mat-accent,
-  .mat-mdc-fab.mat-accent,
-  .mat-mdc-mini-fab.mat-accent {
-    background-color: $app-accent-color !important;
+  .highlight-tab-content {
+    border-color: $dark-border-primary;
+    background-color: $dark-tab-background;
+    box-shadow: none;
   }
 
   .app-alert-warning,
   mat-card.app-alert-warning {
-    background-color: var(--alert-warning-bg) !important;
-    color: var(--alert-warning-text) !important;
-    border: 1px solid var(--alert-warning-border) !important;
-    border-left: 6px solid var(--alert-warning-accent) !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+    background-color: var(--alert-warning-bg);
+    color: var(--alert-warning-text);
+    border: 1px solid var(--alert-warning-border);
+    border-left: 6px solid var(--alert-warning-accent);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 
     mat-card-content,
     span,
     p,
     div {
-      background-color: transparent !important;
-      color: var(--alert-warning-text) !important;
+      background-color: transparent;
+      color: var(--alert-warning-text);
     }
 
     mat-icon {
-      color: var(--alert-warning-accent) !important;
+      color: var(--alert-warning-accent);
     }
-  }
-
-  .mat-mdc-snack-bar-container {
-    --mat-snack-bar-button-color: var(--app-accent-color);
-    --mdc-snackbar-supporting-text-color: #{$dark-text-primary};
-
-    .mdc-snackbar__surface {
-      background-color: #1e293b !important;
-      color: $dark-text-primary !important;
-    }
-
-    .mat-mdc-snack-bar-action,
-    .mat-mdc-button.mat-mdc-snack-bar-action {
-      color: var(--app-accent-color) !important;
-      font-weight: 700;
-    }
-  }
-
-  .highlight-tab-content {
-    border-color: $dark-border-primary !important;
-    background-color: $dark-tab-background !important;
-    box-shadow: none !important;
-  }
-  .mat-mdc-tab .mdc-tab__text-label {
-    color: $dark-text-secondary !important;
-  }
-  .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
-    color: $dark-text-primary !important;
-  }
-  .mat-mdc-tab .mdc-tab-indicator__content--underline {
-    border-color: $app-accent-color !important;
-  }
-
-  .mat-mdc-button.mat-primary,
-  .mat-mdc-stroked-button.mat-primary,
-  .mat-mdc-icon-button.mat-primary {
-    color: var(--app-accent-color) !important;
   }
 
   .mat-toolbar.mat-primary,
   .footer {
-    background-color: $dark-surface !important;
-    color: $dark-text-primary !important;
+    --mat-toolbar-container-background-color: #{$dark-surface};
+    --mat-toolbar-container-text-color: #{$dark-text-primary};
+    background-color: $dark-surface;
+    color: $dark-text-primary;
     border-bottom: 1px solid $dark-border-primary;
   }
+
   .footer {
     border-top: 1px solid $dark-border-primary;
     border-bottom: none;
-  }
-
-  .mdc-tooltip__surface {
-    background-color: $dark-text-primary !important;
-    color: $dark-background !important;
   }
 
   .skeleton-loader {

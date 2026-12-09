@@ -8,6 +8,8 @@
   flex-shrink: 0;
   width: 100%;
   color: $footer-element-color;
+  --mdc-icon-button-icon-color: #{$footer-element-color};
+  --mat-icon-button-icon-color: #{$footer-element-color};
   background: $app-primary-color;
   background-size: 100% auto;
   font-size: $footer-font-size;

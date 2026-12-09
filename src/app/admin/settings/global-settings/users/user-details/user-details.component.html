@@ -12,7 +12,7 @@
     ></app-user-form>
 
     @if (data.userDetailsType !== UserDetailsType.CREATE) {
-      <p style="margin-top: 0">
+      <p style="margin: 0 0 12px">
         <button mat-raised-button color="accent" class="app-action-button" (click)="onSendResetEmail()">
           {{ 'admin.panel.users.sendResetEmail' | translate }}
         </button>

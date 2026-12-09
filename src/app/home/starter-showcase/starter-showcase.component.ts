@@ -37,9 +37,18 @@ interface ShowcaseCopy {
   readonly feedbackTitle: string;
   readonly feedbackSubtitle: string;
   readonly btnSnackbar: string;
+  readonly btnSnackbarDefault: string;
+  readonly btnSnackbarSuccess: string;
+  readonly btnSnackbarInfo: string;
+  readonly btnSnackbarWarning: string;
+  readonly btnSnackbarError: string;
   readonly btnConfirmDialog: string;
   readonly btnWarnDialog: string;
   readonly snackbarMessage: string;
+  readonly snackbarDefaultMessage: string;
+  readonly snackbarInfoMessage: string;
+  readonly snackbarWarningMessage: string;
+  readonly snackbarErrorMessage: string;
   readonly confirmTitle: string;
   readonly confirmMessage: string;
   readonly warnTitle: string;
@@ -98,9 +107,18 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
     feedbackTitle: 'Przetestuj powiadomienia i okna dialogowe',
     feedbackSubtitle: 'Kliknij przycisk, aby zobaczyć jak wyglądają wbudowane snackbary oraz popupy potwierdzające.',
     btnSnackbar: 'Pokaż snackbar',
+    btnSnackbarDefault: 'Snackbar domyślny',
+    btnSnackbarSuccess: 'Snackbar sukces',
+    btnSnackbarInfo: 'Snackbar info',
+    btnSnackbarWarning: 'Snackbar ostrzeżenie',
+    btnSnackbarError: 'Snackbar błąd',
     btnConfirmDialog: 'Popup potwierdzenia',
     btnWarnDialog: 'Popup ostrzegawczy',
     snackbarMessage: 'Zmiany zostały zapisane pomyślnie.',
+    snackbarDefaultMessage: 'Standardowe powiadomienie systemowe.',
+    snackbarInfoMessage: 'Dostępna jest nowa informacja w aplikacji.',
+    snackbarWarningMessage: 'Uwaga: sprawdź wprowadzone dane przed zapisem.',
+    snackbarErrorMessage: 'Wystąpił błąd podczas zapisywania zmian.',
     confirmTitle: 'Potwierdź akcję',
     confirmMessage: 'Tak wygląda standardowe okno potwierdzenia używane w całej aplikacji.',
     warnTitle: 'Uwaga: akcja nieodwracalna',
@@ -157,9 +175,18 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
     feedbackTitle: 'Try notifications and dialogs',
     feedbackSubtitle: 'Click a button below to preview the built-in snackbars and confirmation popups.',
     btnSnackbar: 'Show snackbar',
+    btnSnackbarDefault: 'Default snackbar',
+    btnSnackbarSuccess: 'Success snackbar',
+    btnSnackbarInfo: 'Info snackbar',
+    btnSnackbarWarning: 'Warning snackbar',
+    btnSnackbarError: 'Error snackbar',
     btnConfirmDialog: 'Confirmation popup',
     btnWarnDialog: 'Warning popup',
     snackbarMessage: 'Changes have been saved successfully.',
+    snackbarDefaultMessage: 'Standard system notification.',
+    snackbarInfoMessage: 'New information is available in the application.',
+    snackbarWarningMessage: 'Warning: please review your input before saving.',
+    snackbarErrorMessage: 'An error occurred while saving changes.',
     confirmTitle: 'Confirm action',
     confirmMessage: 'This is the standard confirmation dialog used across the application.',
     warnTitle: 'Warning: irreversible action',
@@ -208,6 +235,27 @@ export class StarterShowcaseComponent {
 
   protected showDemoSnackbar(): void {
     this.snackbarService.success(this.copy().snackbarMessage);
+  }
+
+  protected showSnackbar(variant: 'default' | 'success' | 'info' | 'warning' | 'error'): void {
+    const c = this.copy();
+    switch (variant) {
+      case 'success':
+        this.snackbarService.success(c.snackbarMessage);
+        break;
+      case 'info':
+        this.snackbarService.info(c.snackbarInfoMessage);
+        break;
+      case 'warning':
+        this.snackbarService.warning(c.snackbarWarningMessage);
+        break;
+      case 'error':
+        this.snackbarService.error(c.snackbarErrorMessage);
+        break;
+      default:
+        this.snackbarService.openSnackBar(c.snackbarDefaultMessage);
+        break;
+    }
   }
 
   protected showConfirmDialog(): void {

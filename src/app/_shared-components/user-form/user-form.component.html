@@ -9,6 +9,7 @@
           type="email"
           autocomplete="email"
           placeholder="{{ 'registration.exampleEmail' | translate }}"
+          [attr.tabindex]="disableEmail() ? -1 : null"
           required
         />
         <mat-error>{{ getErrorMessage('email') }}</mat-error>

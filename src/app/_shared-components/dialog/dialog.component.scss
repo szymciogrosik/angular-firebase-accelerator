@@ -16,10 +16,10 @@
   justify-content: center;
   align-items: center;
 
-  mat-icon {
-    font-size: clamp(5.5rem, 6cqi, 7.5rem);
-    height: clamp(5.5rem, 6cqi, 7.5rem);
-    width: clamp(5.5rem, 6cqi, 7.5rem);
+  mat-icon.mat-icon {
+    font-size: clamp(6.5rem, 8cqi, 8.5rem);
+    height: clamp(6.5rem, 8cqi, 8.5rem);
+    width: clamp(6.5rem, 8cqi, 8.5rem);
     line-height: 1;
 
     &.mat-primary,

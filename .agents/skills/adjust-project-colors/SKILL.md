@@ -20,8 +20,9 @@ All colors in the application flow from `src/styles/_variables.scss` and `src/st
    - Light Mode surfaces, backgrounds, text, and borders.
    - Dark Mode surfaces, backgrounds, text, borders, tabs, and inputs (harmonized with the brand hue).
    - Skeleton shimmer colors and alert banner tokens for both modes.
-2. **Layer 2 – Angular Material M2 Palettes (`$main-palette`, `$accent-palette`, `$warn-palette`)** (`src/styles.scss`):
-   - Full `50`–`900` + `A100`–`A700` shade ramps derived mathematically from `$app-primary-color`, `$app-accent-color`, and `$app-warn-color`.
+2. **Layer 2 – Angular Material 3 Theme (`mat.theme()` + `mat.color-variants-backwards-compatibility()`) & `--mat-sys-*` Tokens** (`src/styles.scss`):
+   - `html` sets `color-scheme: light`, `@include mat.theme(...)` with the closest M3 base palette (`mat.$cyan-palette`, `mat.$green-palette`, etc.) and `'Inter, sans-serif'` typography, plus `@include mat.color-variants-backwards-compatibility($m3-light-theme)` so `color="primary" | "accent" | "warn"` attributes work seamlessly.
+   - `:root` and `.dark-theme` (`color-scheme: dark`) override `--mat-sys-*` tokens with the exact brand SCSS variables.
 3. **Layer 3 – CSS Custom Properties (`:root` and `.dark-theme`)** (`src/styles.scss`):
    - Bound to SCSS variables via interpolation (`--variable-name: #{$scss-variable};`).
    - Consumed by all component `.scss` files (`var(--variable-name)`). **Never `@use "src/styles.scss"` in component stylesheets** (it duplicates ~180 kB of global CSS per component); use `var(--...)` or `@use "src/styles/_variables.scss" as *;`.
@@ -90,13 +91,10 @@ $dark-skeleton-2: #<DARK_SKELETON_HIGHLIGHT>;    // Slightly lighter than $dark-
 
 ---
 
-### Step 4: Regenerate Full Angular Material Palettes (`50`–`900`, `A100`–`A700`)
-Update `$main-palette`, `$accent-palette`, and `$warn-palette` in `src/styles.scss` so every shade matches the new `$app-primary-color`, `$app-accent-color`, and `$app-warn-color`:
-- **`500`** MUST reference `$app-primary-color` / `$app-accent-color` / `$app-warn-color`.
-- **`50`–`400`** must progress smoothly from very light tints (`50` ~92% lightness) to medium-light (`400`).
-- **`600`–`900`** must progress smoothly from slightly darker (`600`) to deep shade (`900` ~8-15% lightness).
-- **`A100`, `A200`, `A400`, `A700`** must provide vibrant accent shades (note: `$dark-theme` uses `A200, A100, A400` from `$accent-palette`, so ensure `A200` is legible and vibrant on dark surfaces).
-- **`contrast: (500: $app-on-primary-color)`** must ensure readable text on buttons and badges.
+### Step 4: Update Material 3 Base Palette & `--mat-sys-*` Tokens
+In `src/styles.scss`:
+- Pick the closest built-in M3 base palette in `$m3-light-theme` and `@include mat.theme(...)` (e.g., `mat.$cyan-palette`, `mat.$blue-palette`, `mat.$green-palette`).
+- Ensure `--mat-sys-primary`, `--mat-sys-on-primary`, `--mat-sys-tertiary`, `--mat-sys-error`, `--mat-sys-background`, `--mat-sys-surface*`, and `--mat-sys-on-*` in `:root` (Light Mode) and `.dark-theme` (Dark Mode) map to your updated SCSS variables from `src/styles/_variables.scss`.
 
 ---
 
