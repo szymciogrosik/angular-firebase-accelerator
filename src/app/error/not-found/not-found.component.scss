@@ -15,10 +15,15 @@
 }
 
 .brand-logo {
-  width: clamp(64px, 10vw, 88px);
-  height: clamp(64px, 10vw, 88px);
+  --app-brand-icon-fg: var(--app-primary-color);
+  width: clamp(112px, 16vw, 152px);
+  height: clamp(112px, 16vw, 152px);
   object-fit: contain;
   margin-bottom: 8px;
+}
+
+:host-context(.dark-theme) .brand-logo {
+  --app-brand-icon-fg: var(--app-text-primary);
 }
 
 .error-title {
