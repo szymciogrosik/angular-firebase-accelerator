@@ -29,6 +29,7 @@ Everytime when in the following README file occur
   - `guestGuard` — redirects already logged-in users away from `/login`.
   - `emailVerifiedGuard` — blocks protected routes (attached to `/admin`) when `requireEmailVerification` is enabled and the user's email is unverified.
   - `adminPageGuard` & `adminRoleGuard([AccessRole...])` — role-based admin access (waits for auth initialization before deciding).
+  - `unsavedChangesGuard` — `CanDeactivateFn` for routed form pages implementing `HasUnsavedChanges`; every routed form page should attach it, and every form `MatDialog` should be opened with `disableClose: true` to prevent accidental close via backdrop click or `Escape`.
 - **Firestore Security Rules (`firestore.rules`)**:
   - `ADMIN_PAGE_ACCESS` grants read-only access to the admin panel and users list; `ADMIN_CORE_SETTINGS` is required to edit `public_settings` or create/update/delete users.
   - Self-registration checks `public_settings/general.allowForRegistering != false` and enforces `roles: []` and `isDeleted: false`.
