@@ -37,9 +37,9 @@ describe('unsavedChangesGuard', () => {
     expect(dialogServiceMock.openConfirmDialogWithData).not.toHaveBeenCalled();
   });
 
-  it('should open confirmation dialog and allow navigation when user confirms', async () => {
+  it('should open confirmation dialog and allow navigation when user clicks Leave', async () => {
     dialogServiceMock.openConfirmDialogWithData.mockReturnValue({
-      afterClosed: () => of(true)
+      afterClosed: () => of(false)
     });
     const component: HasUnsavedChanges = {hasUnsavedChanges: () => true};
 
@@ -51,8 +51,8 @@ describe('unsavedChangesGuard', () => {
       popupType: DialogType.WARNING,
       icon: 'edit_note',
       iconColor: 'warn',
-      cancelButtonText: 'guard.unsavedChanges.stay',
-      confirmButtonText: 'guard.unsavedChanges.leave'
+      cancelButtonText: 'guard.unsavedChanges.leave',
+      confirmButtonText: 'guard.unsavedChanges.stay'
     });
     expect(isObservable(result)).toBe(true);
     if (isObservable(result)) {
@@ -60,9 +60,9 @@ describe('unsavedChangesGuard', () => {
     }
   });
 
-  it('should block navigation when user cancels confirmation dialog', async () => {
+  it('should block navigation when user clicks Stay', async () => {
     dialogServiceMock.openConfirmDialogWithData.mockReturnValue({
-      afterClosed: () => of(false)
+      afterClosed: () => of(true)
     });
     const component: HasUnsavedChanges = {hasUnsavedChanges: () => true};
 
