@@ -16,7 +16,7 @@ jobs:
 
     steps:
       - name: 🚚 Get latest code (checkout repo)
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Replace scss variable properties
         run: cp -f ${GITHUB_WORKSPACE}/src/environments/ftp/variables.scss ${GITHUB_WORKSPACE}/src/environments/variables.scss
