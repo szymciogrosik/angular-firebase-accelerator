@@ -457,3 +457,18 @@ button:focus-visible {
     transition: none;
   }
 }
+
+.sheet-nav-badge {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background-color: var(--app-warn-color);
+  color: var(--app-on-primary-color);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

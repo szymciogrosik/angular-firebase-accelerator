@@ -135,7 +135,7 @@ describe('NotificationBellComponent', () => {
     btn.click();
     fixture.detectChanges();
 
-    const itemBtn: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="notification-item-1"]');
+    const itemBtn: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="mark-read-btn-1"]');
     itemBtn.click();
     expect(facadeMock.markAsRead).toHaveBeenCalledWith('1');
 
@@ -157,7 +157,7 @@ describe('NotificationBellComponent', () => {
     btn.click();
     fixture.detectChanges();
 
-    const itemBtn: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="notification-item-1"]');
+    const itemBtn: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="mark-read-btn-1"]');
     itemBtn.click();
     const markAllBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
       '[data-testid="notification-mark-all-btn"]'

@@ -570,6 +570,20 @@ mat-error {
   box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.04);
 }
 
+@media (width <= 600px) {
+  :root {
+    --app-page-gutter: 10px;
+    --app-card-padding: 14px;
+    --app-section-gap: 14px;
+  }
+
+  .highlight-tab-content {
+    border-color: var(--app-input-border-color) !important;
+    border-radius: 12px;
+    padding: 12px;
+  }
+}
+
 // Dialogs & Popups
 .mat-mdc-dialog-container {
   --mdc-dialog-container-shape: 20px;

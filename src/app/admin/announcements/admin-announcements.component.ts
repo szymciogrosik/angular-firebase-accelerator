@@ -72,7 +72,7 @@ export class AdminAnnouncementsComponent implements HasUnsavedChanges {
     ]),
     body: this.fb.control('', [
       Validators.required,
-      Validators.maxLength(1000),
+      Validators.maxLength(5000),
       control => (typeof control.value === 'string' && control.value.trim().length === 0 ? {required: true} : null)
     ]),
     targetMode: this.fb.control<AnnouncementTargetMode>('all', [Validators.required]),
@@ -214,7 +214,7 @@ export class AdminAnnouncementsComponent implements HasUnsavedChanges {
       cursorOffset = label.length + 3;
     }
 
-    const nextValue = `${current.slice(0, start)}${replacement}${current.slice(end)}`.slice(0, 1000);
+    const nextValue = `${current.slice(0, start)}${replacement}${current.slice(end)}`.slice(0, 5000);
     control.setValue(nextValue);
     control.markAsDirty();
 

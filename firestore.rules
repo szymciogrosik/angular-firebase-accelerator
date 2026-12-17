@@ -38,7 +38,7 @@ service cloud.firestore {
       let userDoc = request.auth != null ? callerDoc() : null;
       return isActiveUser(userDoc) &&
         userDoc.data.roles is list &&
-        'ADMIN_ANNOUNCEMENTS' in userDoc.data.roles;
+        'ADMIN_ANNOUNCEMENTS_MANAGEMENT' in userDoc.data.roles;
     }
 
     // Check if public registration is enabled (defaults to true if settings doc doesn't exist yet)
@@ -64,20 +64,9 @@ service cloud.firestore {
       allow delete: if isCoreAdmin();
     }
 
-    // Server-side audience check for announcements (prevents leaking role-restricted notices)
-    function canReadAnnouncement(data) {
-      let userDoc = request.auth != null ? callerDoc() : null;
-      return isActiveUser(userDoc) && (
-        (userDoc.data.roles is list && 'ADMIN_ANNOUNCEMENTS' in userDoc.data.roles) ||
-        '__ALL__' in data.audienceKeys ||
-        ('__NO_ROLES__' in data.audienceKeys && (!(userDoc.data.roles is list) || userDoc.data.roles.size() == 0)) ||
-        (userDoc.data.roles is list && data.audienceKeys.hasAny(userDoc.data.roles))
-      );
-    }
-
-    // In-app announcements (no author metadata exposed to regular users, server-side audience isolation)
+    // In-app announcements (no author metadata exposed to regular users)
     match /announcements/{announcementId} {
-      allow read: if request.auth != null && canReadAnnouncement(resource.data);
+      allow read: if request.auth != null;
       allow create: if isAnnouncementsAdmin() &&
         request.resource.data.keys().hasOnly([
           'title',
@@ -92,7 +81,7 @@ service cloud.firestore {
         request.resource.data.title.size() <= 120 &&
         request.resource.data.body is string &&
         request.resource.data.body.trim().size() >= 1 &&
-        request.resource.data.body.size() <= 1000 &&
+        request.resource.data.body.size() <= 5000 &&
         request.resource.data.targetMode in ['all', 'roles', 'no_roles'] &&
         request.resource.data.targetRoles is list &&
         request.resource.data.targetRoles.size() <= 20 &&

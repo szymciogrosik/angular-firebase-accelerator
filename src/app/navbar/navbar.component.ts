@@ -32,6 +32,7 @@ import {toSignal} from '@angular/core/rxjs-interop';
 import {BrandIconComponent} from '../_shared-components/brand-icon/brand-icon.component';
 import {NotificationBellComponent} from './notification-bell/notification-bell.component';
 import {PublicSettingsFacade} from '../_database/settings/public-settings.facade';
+import {AnnouncementFacade} from '../_services/announcement/announcement.facade';
 
 @Component({
   selector: 'app-navbar',
@@ -58,6 +59,7 @@ export class NavbarComponent implements AfterViewInit {
   private readonly toolbarRef = viewChild('toolbarRef', {read: ElementRef});
   private readonly brandRef = viewChild('brandRef', {read: ElementRef});
   private readonly fullMenuRef = viewChild<ElementRef<HTMLElement>>('fullMenuRef');
+  private readonly mobileBellRef = viewChild<NotificationBellComponent>('mobileBellRef');
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -69,11 +71,14 @@ export class NavbarComponent implements AfterViewInit {
   public themeService = inject(ThemeService);
   protected pwaService = inject(PwaService);
   private readonly publicSettingsFacade = inject(PublicSettingsFacade);
+  private readonly announcementFacade = inject(AnnouncementFacade);
 
   protected isAdmin = this.accessService.isAuthorizedSignal(AccessRole.ADMIN_PAGE_ACCESS);
   protected currentUser = this.authService.currentUser;
   protected readonly isDarkTheme = toSignal(this.themeService.isDarkTheme$);
   protected readonly allowDarkMode = toSignal(this.themeService.allowDarkMode$);
+  protected readonly announcementsEnabled = this.publicSettingsFacade.announcementsEnabled;
+  protected readonly unreadCount = this.announcementFacade.unreadCount;
   protected isAuthenticated = this.authService.isLoggedIn;
   protected readonly isCompactMenu = signal<boolean>(false);
   protected readonly mobileMenuOpen = signal<boolean>(false);
@@ -239,6 +244,11 @@ export class NavbarComponent implements AfterViewInit {
     this.closeMobileMenu();
     this.cdr.detectChanges();
     this.pwaService.promptInstall();
+  }
+
+  protected openMobileMessages(): void {
+    this.closeMobileMenu();
+    this.mobileBellRef()?.openPanel();
   }
 
   logout(): void {
