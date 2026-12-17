@@ -197,6 +197,7 @@
   "admin.announcements.target.noRoles": "No roles",
   "admin.announcements.history.heading": "Sent announcements history",
   "admin.announcements.history.empty": "No announcements have been sent yet.",
+  "admin.announcements.history.sentBy": "Sent by",
   "admin.announcements.history.deleteAriaLabel": "Delete announcement",
   "admin.announcements.createdSuccess": "Announcement sent.",
   "admin.announcements.createdError": "Failed to send announcement.",

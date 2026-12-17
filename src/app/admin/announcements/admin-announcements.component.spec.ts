@@ -131,4 +131,23 @@ describe('AdminAnnouncementsComponent', () => {
     expect(facadeMock.deleteAnnouncement).toHaveBeenCalledWith('ann-1');
     expect(snackbarMock.success).toHaveBeenCalled();
   });
+
+  it('displays author name in history list when createdByName is present', () => {
+    allAnnouncementsSig.set([
+      {
+        id: 'ann-2',
+        title: 'Notice',
+        body: 'Details',
+        targetMode: 'all',
+        targetRoles: [],
+        createdAt: Timestamp.now(),
+        createdByUid: 'admin-1',
+        createdByName: 'Admin Local (admin@local.test)'
+      }
+    ]);
+    fixture.detectChanges();
+
+    const authorEl = fixture.nativeElement.querySelector('[data-testid="announcement-history-author"]');
+    expect(authorEl?.textContent).toContain('Admin Local (admin@local.test)');
+  });
 });

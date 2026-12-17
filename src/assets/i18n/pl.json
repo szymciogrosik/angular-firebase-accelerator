@@ -197,6 +197,7 @@
   "admin.announcements.target.noRoles": "Bez uprawnień",
   "admin.announcements.history.heading": "Historia wysłanych ogłoszeń",
   "admin.announcements.history.empty": "Nie wysłano jeszcze żadnych ogłoszeń.",
+  "admin.announcements.history.sentBy": "Wysłano przez",
   "admin.announcements.history.deleteAriaLabel": "Usuń ogłoszenie",
   "admin.announcements.createdSuccess": "Ogłoszenie zostało wysłane.",
   "admin.announcements.createdError": "Nie udało się wysłać ogłoszenia.",

@@ -16,6 +16,7 @@ export interface Announcement {
   readonly targetRoles: readonly string[];
   readonly createdAt: Timestamp;
   readonly createdByUid: string;
+  readonly createdByName?: string;
 }
 
 export interface AnnouncementRead {
@@ -36,7 +37,8 @@ export const announcementConverter: FirestoreDataConverter<Announcement> = {
       targetMode: announcement.targetMode,
       targetRoles: [...announcement.targetRoles],
       createdAt: announcement.createdAt,
-      createdByUid: announcement.createdByUid
+      createdByUid: announcement.createdByUid,
+      ...(announcement.createdByName ? {createdByName: announcement.createdByName} : {})
     };
   },
   fromFirestore(snapshot: QueryDocumentSnapshot, options: SnapshotOptions): Announcement {
@@ -51,7 +53,10 @@ export const announcementConverter: FirestoreDataConverter<Announcement> = {
           : 'all',
       targetRoles: Array.isArray(data['targetRoles']) ? [...data['targetRoles']] : [],
       createdAt: data['createdAt'] as Timestamp,
-      createdByUid: typeof data['createdByUid'] === 'string' ? data['createdByUid'] : ''
+      createdByUid: typeof data['createdByUid'] === 'string' ? data['createdByUid'] : '',
+      ...(typeof data['createdByName'] === 'string' && data['createdByName'].length > 0
+        ? {createdByName: data['createdByName']}
+        : {})
     };
   }
 };

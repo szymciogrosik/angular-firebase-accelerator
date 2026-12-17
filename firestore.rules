@@ -74,7 +74,8 @@ service cloud.firestore {
           'targetMode',
           'targetRoles',
           'createdAt',
-          'createdByUid'
+          'createdByUid',
+          'createdByName'
         ]) &&
         request.resource.data.title is string &&
         request.resource.data.title.trim().size() >= 1 &&
@@ -87,7 +88,8 @@ service cloud.firestore {
         request.resource.data.targetRoles.size() <= 20 &&
         (request.resource.data.targetMode != 'roles' || request.resource.data.targetRoles.size() >= 1) &&
         request.resource.data.createdAt is timestamp &&
-        request.resource.data.createdByUid == request.auth.uid;
+        request.resource.data.createdByUid == request.auth.uid &&
+        (!('createdByName' in request.resource.data) || (request.resource.data.createdByName is string && request.resource.data.createdByName.size() <= 150));
       allow update: if false;
       allow delete: if isAnnouncementsAdmin();
     }

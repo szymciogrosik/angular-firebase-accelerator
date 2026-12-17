@@ -378,6 +378,15 @@ describe('Firestore Security Rules', () => {
       await assertFails(
         setDoc(doc(adminDb, 'announcements/bad-createdAt'), {...validAnnouncement, createdAt: '2026-01-01'})
       );
+      await assertFails(
+        setDoc(doc(adminDb, 'announcements/bad-author'), {...validAnnouncement, createdByName: 'x'.repeat(151)})
+      );
+      await assertSucceeds(
+        setDoc(doc(adminDb, 'announcements/good-author'), {
+          ...validAnnouncement,
+          createdByName: 'Admin Local (admin@local.test)'
+        })
+      );
     });
   });
 

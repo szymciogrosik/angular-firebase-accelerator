@@ -147,16 +147,20 @@ export class AnnouncementFacade {
     readonly targetMode: AnnouncementTargetMode;
     readonly targetRoles: readonly string[];
   }): Promise<void> {
-    const uid = this.authService.currentUser()?.id;
-    if (!uid) {
+    const user = this.authService.currentUser();
+    const uid = user?.id;
+    if (!uid || !user) {
       throw new Error('User must be authenticated to create an announcement');
     }
+    const fullName = `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim();
+    const createdByName = fullName ? `${fullName} (${user.email})` : user.email;
     await this.dataService.createAnnouncement({
       title: payload.title.trim(),
       body: payload.body.trim(),
       targetMode: payload.targetMode,
       targetRoles: payload.targetMode === 'roles' ? payload.targetRoles : [],
-      createdByUid: uid
+      createdByUid: uid,
+      createdByName: createdByName.slice(0, 150)
     });
   }
 

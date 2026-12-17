@@ -29,6 +29,7 @@ export interface CreateAnnouncementPayload {
   readonly targetMode: AnnouncementTargetMode;
   readonly targetRoles: readonly string[];
   readonly createdByUid: string;
+  readonly createdByName?: string;
 }
 
 @Injectable({
@@ -61,7 +62,8 @@ export class AnnouncementDataService {
       targetMode: payload.targetMode,
       targetRoles: [...payload.targetRoles],
       createdAt: Timestamp.now(),
-      createdByUid: payload.createdByUid
+      createdByUid: payload.createdByUid,
+      ...(payload.createdByName ? {createdByName: payload.createdByName} : {})
     });
   }
 

@@ -113,7 +113,14 @@
                 <span class="target-badge">{{ getTargetLabel(item) }}</span>
               </div>
               <p class="history-item-body">{{ item.body }}</p>
-              <time class="history-item-date">{{ formatDate(item.createdAt) }}</time>
+              <div class="history-item-meta">
+                <time class="history-item-date">{{ formatDate(item.createdAt) }}</time>
+                @if (item.createdByName) {
+                  <span class="history-item-author" data-testid="announcement-history-author">
+                    {{ 'admin.announcements.history.sentBy' | translate }}: {{ item.createdByName }}
+                  </span>
+                }
+              </div>
             </div>
             <button
               mat-icon-button
