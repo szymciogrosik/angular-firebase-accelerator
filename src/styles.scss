@@ -603,15 +603,15 @@ mat-error {
 
 @keyframes snackbar-countdown {
   from {
-    transform: scaleX(1);
+    transform: translateX(0);
   }
   to {
-    transform: scaleX(0);
+    transform: translateX(-100%);
   }
 }
 
 .mat-mdc-snack-bar-container {
-  --mdc-snackbar-container-shape: 14px;
+  --mdc-snackbar-container-shape: 999px;
   --mat-snack-bar-button-color: #ffffff;
   --mat-button-text-label-text-color: var(--mat-snack-bar-button-color);
   --mdc-text-button-label-text-color: var(--mat-snack-bar-button-color);
@@ -624,26 +624,48 @@ mat-error {
 
   .mdc-snackbar__surface,
   .mat-mdc-snackbar-surface {
-    border-radius: 14px !important;
+    border-radius: 999px !important;
+    padding: 2px 12px 2px 4px;
     position: relative;
     overflow: hidden;
     touch-action: pan-y;
   }
 
+  .mdc-snackbar__label {
+    white-space: normal;
+    word-break: break-word;
+  }
+
   &.snackbar-timed {
+    .mat-mdc-snack-bar-label,
+    .mat-mdc-snack-bar-actions {
+      position: relative;
+      z-index: 1;
+    }
+
+    .mdc-snackbar__surface::before,
+    .mat-mdc-snackbar-surface::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: currentColor;
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+    }
+
     .mdc-snackbar__surface::after,
     .mat-mdc-snackbar-surface::after {
       content: '';
       position: absolute;
-      left: 0;
-      right: 0;
+      top: -1px;
       bottom: -1px;
-      width: 100%;
-      height: 4px;
-      background-color: currentColor;
-      opacity: 0.55;
-      transform-origin: left center;
+      left: -1px;
+      right: -32px;
+      border-radius: 0 999px 999px 0;
+      background-color: inherit;
       pointer-events: none;
+      z-index: 0;
       will-change: transform;
       animation: snackbar-countdown var(--snackbar-duration, 5000ms) linear forwards;
     }
@@ -732,6 +754,12 @@ mat-error {
 
 .mat-mdc-snack-bar-container {
   margin-bottom: 64px !important;
+}
+
+@media (max-width: 767px) {
+  .mat-mdc-snack-bar-container {
+    margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }
 
 .dialog-font {
@@ -1122,7 +1150,8 @@ input[type='password']::-ms-clear {
   }
 
   .skeleton-loader,
-  .snackbar-timed::after {
+  .snackbar-timed .mdc-snackbar__surface::after,
+  .snackbar-timed .mat-mdc-snackbar-surface::after {
     animation: none;
   }
 
