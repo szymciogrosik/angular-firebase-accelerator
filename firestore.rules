@@ -64,7 +64,7 @@ service cloud.firestore {
       allow delete: if isCoreAdmin();
     }
 
-    // In-app announcements
+    // In-app announcements (no author metadata exposed to regular users)
     match /announcements/{announcementId} {
       allow read: if request.auth != null;
       allow create: if isAnnouncementsAdmin() &&
@@ -73,9 +73,7 @@ service cloud.firestore {
           'body',
           'targetMode',
           'targetRoles',
-          'createdAt',
-          'createdByUid',
-          'createdByName'
+          'createdAt'
         ]) &&
         request.resource.data.title is string &&
         request.resource.data.title.trim().size() >= 1 &&
@@ -87,11 +85,26 @@ service cloud.firestore {
         request.resource.data.targetRoles is list &&
         request.resource.data.targetRoles.size() <= 20 &&
         (request.resource.data.targetMode != 'roles' || request.resource.data.targetRoles.size() >= 1) &&
-        request.resource.data.createdAt is timestamp &&
-        request.resource.data.createdByUid == request.auth.uid &&
-        (!('createdByName' in request.resource.data) || (request.resource.data.createdByName is string && request.resource.data.createdByName.size() <= 150));
+        request.resource.data.createdAt is timestamp;
       allow update: if false;
       allow delete: if isAnnouncementsAdmin();
+    }
+
+    // Admin-only announcement author audit trail
+    match /announcementAudit/{announcementId} {
+      allow read, delete: if isAnnouncementsAdmin();
+      allow create: if isAnnouncementsAdmin() &&
+        request.resource.data.keys().hasOnly([
+          'createdByUid',
+          'createdByName',
+          'createdAt'
+        ]) &&
+        request.resource.data.createdByUid == request.auth.uid &&
+        request.resource.data.createdByName is string &&
+        request.resource.data.createdByName.trim().size() >= 1 &&
+        request.resource.data.createdByName.size() <= 150 &&
+        request.resource.data.createdAt is timestamp;
+      allow update: if false;
     }
 
     // Users collection

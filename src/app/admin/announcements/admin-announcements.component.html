@@ -28,24 +28,105 @@
         }
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>{{ 'admin.announcements.form.bodyLabel' | translate }}</mat-label>
-        <textarea
-          matInput
-          formControlName="body"
-          rows="4"
-          maxlength="1000"
-          data-testid="announcement-body-input"
-          [placeholder]="'admin.announcements.form.bodyPlaceholder' | translate"
-        ></textarea>
-        <mat-hint align="end" class="char-counter">{{ form.controls.body.value.length }} / 1000</mat-hint>
-        @if (form.controls.body.hasError('required') && form.controls.body.touched) {
-          <mat-error>{{ 'admin.announcements.form.bodyRequired' | translate }}</mat-error>
-        }
-        @if (form.controls.body.hasError('maxlength')) {
-          <mat-error>{{ 'admin.announcements.form.bodyMaxLength' | translate }}</mat-error>
-        }
-      </mat-form-field>
+      <div
+        class="editor-toolbar"
+        role="toolbar"
+        [attr.aria-label]="'admin.announcements.editor.toolbarLabel' | translate"
+      >
+        <div class="editor-format-buttons">
+          <button
+            type="button"
+            class="editor-tool-btn"
+            data-testid="editor-bold-btn"
+            [attr.aria-label]="'admin.announcements.editor.bold' | translate"
+            [title]="'admin.announcements.editor.bold' | translate"
+            (click)="applyFormat('bold')"
+          >
+            <mat-icon aria-hidden="true">format_bold</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="editor-tool-btn"
+            data-testid="editor-italic-btn"
+            [attr.aria-label]="'admin.announcements.editor.italic' | translate"
+            [title]="'admin.announcements.editor.italic' | translate"
+            (click)="applyFormat('italic')"
+          >
+            <mat-icon aria-hidden="true">format_italic</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="editor-tool-btn"
+            data-testid="editor-list-btn"
+            [attr.aria-label]="'admin.announcements.editor.list' | translate"
+            [title]="'admin.announcements.editor.list' | translate"
+            (click)="applyFormat('list')"
+          >
+            <mat-icon aria-hidden="true">format_list_bulleted</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="editor-tool-btn"
+            data-testid="editor-link-btn"
+            [attr.aria-label]="'admin.announcements.editor.link' | translate"
+            [title]="'admin.announcements.editor.link' | translate"
+            (click)="applyFormat('link')"
+          >
+            <mat-icon aria-hidden="true">link</mat-icon>
+          </button>
+        </div>
+
+        <div class="editor-mode-switch" role="group">
+          <button
+            type="button"
+            class="editor-mode-btn"
+            [class.active]="!isPreviewMode()"
+            data-testid="editor-mode-edit"
+            (click)="isPreviewMode.set(false)"
+          >
+            {{ 'admin.announcements.editor.edit' | translate }}
+          </button>
+          <button
+            type="button"
+            class="editor-mode-btn"
+            [class.active]="isPreviewMode()"
+            data-testid="editor-mode-preview"
+            (click)="isPreviewMode.set(true)"
+          >
+            {{ 'admin.announcements.editor.preview' | translate }}
+          </button>
+        </div>
+      </div>
+
+      @if (isPreviewMode()) {
+        <div class="editor-preview-box" data-testid="announcement-editor-preview">
+          @if (form.controls.body.value.trim().length > 0) {
+            <app-formatted-text [text]="form.controls.body.value" />
+          } @else {
+            <span class="editor-preview-empty">{{ 'admin.announcements.editor.previewEmpty' | translate }}</span>
+          }
+        </div>
+      } @else {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'admin.announcements.form.bodyLabel' | translate }}</mat-label>
+          <textarea
+            #bodyTextarea
+            matInput
+            formControlName="body"
+            rows="4"
+            maxlength="1000"
+            data-testid="announcement-body-input"
+            [placeholder]="'admin.announcements.form.bodyPlaceholder' | translate"
+          ></textarea>
+          <mat-hint align="end" class="char-counter">{{ form.controls.body.value.length }} / 1000</mat-hint>
+          @if (form.controls.body.hasError('required') && form.controls.body.touched) {
+            <mat-error>{{ 'admin.announcements.form.bodyRequired' | translate }}</mat-error>
+          }
+          @if (form.controls.body.hasError('maxlength')) {
+            <mat-error>{{ 'admin.announcements.form.bodyMaxLength' | translate }}</mat-error>
+          }
+        </mat-form-field>
+      }
 
       <div class="target-fields-row">
         <mat-form-field appearance="outline" class="target-field">
@@ -112,7 +193,9 @@
                 <h3 class="history-item-title">{{ item.title }}</h3>
                 <span class="target-badge">{{ getTargetLabel(item) }}</span>
               </div>
-              <p class="history-item-body">{{ item.body }}</p>
+              <div class="history-item-body">
+                <app-formatted-text [text]="item.body" />
+              </div>
               <div class="history-item-meta">
                 <time class="history-item-date">{{ formatDate(item.createdAt) }}</time>
                 @if (item.createdByName) {

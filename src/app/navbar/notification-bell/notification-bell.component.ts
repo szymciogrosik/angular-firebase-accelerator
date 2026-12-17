@@ -22,12 +22,13 @@ import {CustomTranslateService} from '../../_services/translate/custom-translate
 import {LanguageEnum} from '../../_services/translate/language-enum';
 import {LoggerService} from '../../_services/logger/logger.service';
 import {SkeletonComponent} from '../../_shared-components/skeleton/skeleton.component';
+import {FormattedTextComponent} from '../../_shared-components/formatted-text/formatted-text.component';
 
 @Component({
   selector: 'app-notification-bell',
   templateUrl: './notification-bell.component.html',
   styleUrl: './notification-bell.component.scss',
-  imports: [A11yModule, MatButtonModule, MatIconModule, TranslatePipe, SkeletonComponent],
+  imports: [A11yModule, MatButtonModule, MatIconModule, TranslatePipe, SkeletonComponent, FormattedTextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class NotificationBellComponent {

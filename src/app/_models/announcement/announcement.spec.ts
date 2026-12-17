@@ -1,26 +1,24 @@
 import {QueryDocumentSnapshot, Timestamp} from '@angular/fire/firestore';
-import {announcementConverter, announcementReadConverter} from './announcement';
+import {announcementAuditConverter, announcementConverter, announcementReadConverter} from './announcement';
 
-describe('announcementConverter & announcementReadConverter', () => {
-  it('converts Announcement to and from Firestore', () => {
+describe('announcementConverter, announcementAuditConverter & announcementReadConverter', () => {
+  it('converts Announcement to and from Firestore without author fields', () => {
     const now = Timestamp.fromDate(new Date('2026-06-01T12:00:00Z'));
     const firestoreData = announcementConverter.toFirestore({
       id: 'ignored',
       title: 'Release v2',
-      body: 'New features live',
+      body: 'New **features** live',
       targetMode: 'roles',
       targetRoles: ['ADMIN_CORE_SETTINGS'],
-      createdAt: now,
-      createdByUid: 'admin-1'
+      createdAt: now
     });
 
     expect(firestoreData).toEqual({
       title: 'Release v2',
-      body: 'New features live',
+      body: 'New **features** live',
       targetMode: 'roles',
       targetRoles: ['ADMIN_CORE_SETTINGS'],
-      createdAt: now,
-      createdByUid: 'admin-1'
+      createdAt: now
     });
 
     const snapshot = {
@@ -31,11 +29,38 @@ describe('announcementConverter & announcementReadConverter', () => {
     expect(announcementConverter.fromFirestore(snapshot, {})).toEqual({
       id: 'ann-1',
       title: 'Release v2',
-      body: 'New features live',
+      body: 'New **features** live',
       targetMode: 'roles',
       targetRoles: ['ADMIN_CORE_SETTINGS'],
-      createdAt: now,
-      createdByUid: 'admin-1'
+      createdAt: now
+    });
+  });
+
+  it('converts AnnouncementAudit to and from Firestore', () => {
+    const now = Timestamp.fromDate(new Date('2026-06-01T12:00:00Z'));
+    const firestoreData = announcementAuditConverter.toFirestore({
+      id: 'ignored',
+      createdByUid: 'admin-1',
+      createdByName: 'Admin Local (admin@local.test)',
+      createdAt: now
+    });
+
+    expect(firestoreData).toEqual({
+      createdByUid: 'admin-1',
+      createdByName: 'Admin Local (admin@local.test)',
+      createdAt: now
+    });
+
+    const snapshot = {
+      id: 'ann-1',
+      data: () => firestoreData
+    } as unknown as QueryDocumentSnapshot;
+
+    expect(announcementAuditConverter.fromFirestore(snapshot, {})).toEqual({
+      id: 'ann-1',
+      createdByUid: 'admin-1',
+      createdByName: 'Admin Local (admin@local.test)',
+      createdAt: now
     });
   });
 
@@ -47,8 +72,7 @@ describe('announcementConverter & announcementReadConverter', () => {
         body: null,
         targetMode: 'unknown',
         targetRoles: 'not-array',
-        createdAt: Timestamp.now(),
-        createdByUid: 42
+        createdAt: Timestamp.now()
       })
     } as unknown as QueryDocumentSnapshot;
 
@@ -58,7 +82,6 @@ describe('announcementConverter & announcementReadConverter', () => {
     expect(result.body).toBe('');
     expect(result.targetMode).toBe('all');
     expect(result.targetRoles).toEqual([]);
-    expect(result.createdByUid).toBe('');
   });
 
   it('converts AnnouncementRead to and from Firestore with fallback to snapshot.id', () => {

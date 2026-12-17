@@ -111,7 +111,9 @@
                         <span class="unread-dot" [attr.aria-label]="'announcements.panel.unread' | translate"></span>
                       }
                     </div>
-                    <p class="item-body">{{ item.body }}</p>
+                    <div class="item-body">
+                      <app-formatted-text [text]="item.body" />
+                    </div>
                     <time class="item-date">{{ formatDate(item.createdAt) }}</time>
                   </button>
                 </li>

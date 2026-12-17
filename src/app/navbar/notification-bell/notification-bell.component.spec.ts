@@ -18,7 +18,6 @@ function makeItem(id: string, isRead: boolean): AnnouncementWithReadState {
     targetMode: 'all',
     targetRoles: [],
     createdAt: Timestamp.fromDate(new Date('2026-01-01T10:00:00Z')),
-    createdByUid: 'admin',
     isRead
   };
 }

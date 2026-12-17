@@ -18,7 +18,6 @@ function makeAnnouncement(overrides: Partial<Announcement> & {id: string}): Anno
     targetMode: 'all',
     targetRoles: [],
     createdAt: Timestamp.fromDate(new Date('2026-01-01T10:00:00Z')),
-    createdByUid: 'admin-1',
     ...overrides
   };
 }
@@ -31,6 +30,7 @@ describe('AnnouncementFacade', () => {
   let currentUserSignal: ReturnType<typeof signal<CustomUser | null>>;
   let dataServiceMock: {
     getLatestAnnouncements$: ReturnType<typeof vi.fn>;
+    getLatestAudits$: ReturnType<typeof vi.fn>;
     getUserReads$: ReturnType<typeof vi.fn>;
     markAsRead: ReturnType<typeof vi.fn>;
     markAllAsRead: ReturnType<typeof vi.fn>;
@@ -47,6 +47,7 @@ describe('AnnouncementFacade', () => {
 
     dataServiceMock = {
       getLatestAnnouncements$: vi.fn(() => announcementsSubject.asObservable()),
+      getLatestAudits$: vi.fn(() => new BehaviorSubject([]).asObservable()),
       getUserReads$: vi.fn(() => readsSubject.asObservable()),
       markAsRead: vi.fn().mockResolvedValue(undefined),
       markAllAsRead: vi.fn().mockResolvedValue(undefined),

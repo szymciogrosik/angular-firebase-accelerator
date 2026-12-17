@@ -32,6 +32,107 @@
   font-variant-numeric: tabular-nums;
 }
 
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: var(--app-nested-surface-color);
+  border: 1px solid var(--app-primary-color);
+}
+
+.editor-format-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.editor-tool-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    line-height: 1;
+    overflow: visible;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &:hover {
+    background-color: var(--app-accent-selected-bg);
+    color: var(--app-accent-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-accent-color);
+    outline-offset: 2px;
+  }
+}
+
+.editor-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.editor-mode-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &.active {
+    font-weight: 800;
+    background-color: var(--app-accent-selected-bg);
+    border: 2px solid var(--app-accent-color);
+    color: var(--app-accent-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-accent-color);
+    outline-offset: 2px;
+  }
+}
+
+.editor-preview-box {
+  min-height: 120px;
+  padding: 16px;
+  border-radius: 12px;
+  background-color: var(--app-nested-surface-color);
+  border: 1px solid var(--app-primary-color);
+  color: var(--app-text-primary);
+  font-size: 14px;
+}
+
+.editor-preview-empty {
+  color: var(--app-text-secondary);
+  font-style: italic;
+}
+
 .target-fields-row {
   display: flex;
   flex-wrap: wrap;

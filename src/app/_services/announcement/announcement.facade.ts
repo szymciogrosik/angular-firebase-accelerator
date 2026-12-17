@@ -2,11 +2,14 @@ import {computed, inject, Injectable, signal} from '@angular/core';
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap} from 'rxjs';
 import {
+  AdminAnnouncementItem,
   Announcement,
+  AnnouncementAudit,
   AnnouncementRead,
   AnnouncementTargetMode,
   AnnouncementWithReadState
 } from '../../_models/announcement/announcement';
+import {AccessRole} from '../../_models/user/access-role';
 import {PublicSettingsFacade} from '../../_database/settings/public-settings.facade';
 import {AuthService} from '../auth/auth.service';
 import {LoggerService} from '../logger/logger.service';
@@ -15,6 +18,7 @@ import {AnnouncementDataService} from './announcement-data.service';
 interface AnnouncementStreamState {
   readonly announcements: readonly Announcement[];
   readonly reads: readonly AnnouncementRead[];
+  readonly audits: readonly AnnouncementAudit[];
   readonly isLoading: boolean;
   readonly error: string | null;
 }
@@ -22,6 +26,7 @@ interface AnnouncementStreamState {
 const EMPTY_STATE: AnnouncementStreamState = {
   announcements: [],
   reads: [],
+  audits: [],
   isLoading: false,
   error: null
 };
@@ -29,6 +34,7 @@ const EMPTY_STATE: AnnouncementStreamState = {
 const LOADING_STATE: AnnouncementStreamState = {
   announcements: [],
   reads: [],
+  audits: [],
   isLoading: true,
   error: null
 };
@@ -44,23 +50,47 @@ export class AnnouncementFacade {
 
   private readonly retryCounter = signal(0);
 
-  private readonly streamParams = computed(() => ({
-    enabled: this.publicSettingsFacade.announcementsEnabled(),
-    uid: this.authService.currentUser()?.id ?? null,
-    retry: this.retryCounter()
-  }));
+  private readonly streamParams = computed(() => {
+    const user = this.authService.currentUser();
+    return {
+      enabled: this.publicSettingsFacade.announcementsEnabled(),
+      uid: user?.id ?? null,
+      isAnnouncementsAdmin: user?.roles?.includes(AccessRole.ADMIN_ANNOUNCEMENTS) ?? false,
+      retry: this.retryCounter()
+    };
+  });
 
   private readonly state = toSignal(
     toObservable(this.streamParams).pipe(
-      distinctUntilChanged((a, b) => a.enabled === b.enabled && a.uid === b.uid && a.retry === b.retry),
-      switchMap(({enabled, uid}) => {
+      distinctUntilChanged(
+        (a, b) =>
+          a.enabled === b.enabled &&
+          a.uid === b.uid &&
+          a.isAnnouncementsAdmin === b.isAnnouncementsAdmin &&
+          a.retry === b.retry
+      ),
+      switchMap(({enabled, uid, isAnnouncementsAdmin}) => {
         if (!enabled || !uid) {
           return of(EMPTY_STATE);
         }
-        return combineLatest([this.dataService.getLatestAnnouncements$(50), this.dataService.getUserReads$(uid)]).pipe(
-          map(([announcements, reads]): AnnouncementStreamState => ({
+        const audits$ = isAnnouncementsAdmin
+          ? this.dataService.getLatestAudits$(50).pipe(
+              catchError(err => {
+                this.logger.error('Failed to load announcement audits', err);
+                return of<readonly AnnouncementAudit[]>([]);
+              })
+            )
+          : of<readonly AnnouncementAudit[]>([]);
+
+        return combineLatest([
+          this.dataService.getLatestAnnouncements$(50),
+          this.dataService.getUserReads$(uid),
+          audits$
+        ]).pipe(
+          map(([announcements, reads, audits]): AnnouncementStreamState => ({
             announcements,
             reads,
+            audits,
             isLoading: false,
             error: null
           })),
@@ -70,6 +100,7 @@ export class AnnouncementFacade {
             return of<AnnouncementStreamState>({
               announcements: [],
               reads: [],
+              audits: [],
               isLoading: false,
               error: 'announcements.error.loadFailed'
             });
@@ -80,7 +111,26 @@ export class AnnouncementFacade {
     {initialValue: EMPTY_STATE}
   );
 
-  readonly allAnnouncements = computed(() => this.state().announcements);
+  private readonly auditById = computed(() => {
+    const mapById = new Map<string, AnnouncementAudit>();
+    for (const audit of this.state().audits) {
+      if (audit.id) {
+        mapById.set(audit.id, audit);
+      }
+    }
+    return mapById;
+  });
+
+  readonly allAnnouncements = computed<readonly AdminAnnouncementItem[]>(() => {
+    const audits = this.auditById();
+    return this.state()
+      .announcements.filter((a): a is Announcement & {id: string} => Boolean(a.id))
+      .map(a => ({
+        ...a,
+        createdByName: audits.get(a.id)?.createdByName
+      }));
+  });
+
   readonly isLoading = computed(() => this.state().isLoading);
   readonly error = computed(() => this.state().error);
 
@@ -153,14 +203,14 @@ export class AnnouncementFacade {
       throw new Error('User must be authenticated to create an announcement');
     }
     const fullName = `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim();
-    const createdByName = fullName ? `${fullName} (${user.email})` : user.email;
+    const createdByName = (fullName ? `${fullName} (${user.email})` : user.email).slice(0, 150);
     await this.dataService.createAnnouncement({
       title: payload.title.trim(),
       body: payload.body.trim(),
       targetMode: payload.targetMode,
       targetRoles: payload.targetMode === 'roles' ? payload.targetRoles : [],
       createdByUid: uid,
-      createdByName: createdByName.slice(0, 150)
+      createdByName
     });
   }
 

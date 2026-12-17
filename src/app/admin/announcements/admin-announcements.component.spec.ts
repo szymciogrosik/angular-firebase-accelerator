@@ -11,16 +11,16 @@ import {SnackbarService} from '../../_services/util/snackbar.service';
 import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
 import {LoggerService} from '../../_services/logger/logger.service';
 import {LanguageEnum} from '../../_services/translate/language-enum';
-import {Announcement} from '../../_models/announcement/announcement';
+import {AdminAnnouncementItem, Announcement} from '../../_models/announcement/announcement';
 import {AccessRole} from '../../_models/user/access-role';
 
 describe('AdminAnnouncementsComponent', () => {
   let fixture: ComponentFixture<AdminAnnouncementsComponent>;
   let component: AdminAnnouncementsComponent;
   let announcementsEnabledSig: ReturnType<typeof signal<boolean>>;
-  let allAnnouncementsSig: ReturnType<typeof signal<readonly Announcement[]>>;
+  let allAnnouncementsSig: ReturnType<typeof signal<readonly AdminAnnouncementItem[]>>;
   let facadeMock: {
-    allAnnouncements: ReturnType<typeof signal<readonly Announcement[]>>;
+    allAnnouncements: ReturnType<typeof signal<readonly AdminAnnouncementItem[]>>;
     isLoading: ReturnType<typeof signal<boolean>>;
     createAnnouncement: ReturnType<typeof vi.fn>;
     deleteAnnouncement: ReturnType<typeof vi.fn>;
@@ -30,7 +30,7 @@ describe('AdminAnnouncementsComponent', () => {
 
   beforeEach(async () => {
     announcementsEnabledSig = signal(false);
-    allAnnouncementsSig = signal<readonly Announcement[]>([]);
+    allAnnouncementsSig = signal<readonly AdminAnnouncementItem[]>([]);
     facadeMock = {
       allAnnouncements: allAnnouncementsSig,
       isLoading: signal(false),
@@ -122,8 +122,7 @@ describe('AdminAnnouncementsComponent', () => {
       body: 'World',
       targetMode: 'all',
       targetRoles: [],
-      createdAt: Timestamp.now(),
-      createdByUid: 'admin-1'
+      createdAt: Timestamp.now()
     };
     await component.onDelete(item);
 
@@ -132,16 +131,15 @@ describe('AdminAnnouncementsComponent', () => {
     expect(snackbarMock.success).toHaveBeenCalled();
   });
 
-  it('displays author name in history list when createdByName is present', () => {
+  it('displays author name in history list when createdByName is present and supports editor formatting & preview', () => {
     allAnnouncementsSig.set([
       {
         id: 'ann-2',
         title: 'Notice',
-        body: 'Details',
+        body: 'Details **bold**',
         targetMode: 'all',
         targetRoles: [],
         createdAt: Timestamp.now(),
-        createdByUid: 'admin-1',
         createdByName: 'Admin Local (admin@local.test)'
       }
     ]);
@@ -149,5 +147,15 @@ describe('AdminAnnouncementsComponent', () => {
 
     const authorEl = fixture.nativeElement.querySelector('[data-testid="announcement-history-author"]');
     expect(authorEl?.textContent).toContain('Admin Local (admin@local.test)');
+
+    const boldBtn: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="editor-bold-btn"]');
+    boldBtn.click();
+    fixture.detectChanges();
+    expect(component.form.controls.body.value).toContain('**');
+
+    const previewBtn: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="editor-mode-preview"]');
+    previewBtn.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="announcement-editor-preview"]')).not.toBeNull();
   });
 });

@@ -15,8 +15,13 @@ export interface Announcement {
   readonly targetMode: AnnouncementTargetMode;
   readonly targetRoles: readonly string[];
   readonly createdAt: Timestamp;
+}
+
+export interface AnnouncementAudit {
+  readonly id?: string;
   readonly createdByUid: string;
-  readonly createdByName?: string;
+  readonly createdByName: string;
+  readonly createdAt: Timestamp;
 }
 
 export interface AnnouncementRead {
@@ -29,6 +34,11 @@ export interface AnnouncementWithReadState extends Announcement {
   readonly isRead: boolean;
 }
 
+export interface AdminAnnouncementItem extends Announcement {
+  readonly id: string;
+  readonly createdByName?: string;
+}
+
 export const announcementConverter: FirestoreDataConverter<Announcement> = {
   toFirestore(announcement: Announcement): DocumentData {
     return {
@@ -36,9 +46,7 @@ export const announcementConverter: FirestoreDataConverter<Announcement> = {
       body: announcement.body,
       targetMode: announcement.targetMode,
       targetRoles: [...announcement.targetRoles],
-      createdAt: announcement.createdAt,
-      createdByUid: announcement.createdByUid,
-      ...(announcement.createdByName ? {createdByName: announcement.createdByName} : {})
+      createdAt: announcement.createdAt
     };
   },
   fromFirestore(snapshot: QueryDocumentSnapshot, options: SnapshotOptions): Announcement {
@@ -52,11 +60,26 @@ export const announcementConverter: FirestoreDataConverter<Announcement> = {
           ? data['targetMode']
           : 'all',
       targetRoles: Array.isArray(data['targetRoles']) ? [...data['targetRoles']] : [],
-      createdAt: data['createdAt'] as Timestamp,
+      createdAt: data['createdAt'] as Timestamp
+    };
+  }
+};
+
+export const announcementAuditConverter: FirestoreDataConverter<AnnouncementAudit> = {
+  toFirestore(audit: AnnouncementAudit): DocumentData {
+    return {
+      createdByUid: audit.createdByUid,
+      createdByName: audit.createdByName,
+      createdAt: audit.createdAt
+    };
+  },
+  fromFirestore(snapshot: QueryDocumentSnapshot, options: SnapshotOptions): AnnouncementAudit {
+    const data = snapshot.data(options);
+    return {
+      id: snapshot.id,
       createdByUid: typeof data['createdByUid'] === 'string' ? data['createdByUid'] : '',
-      ...(typeof data['createdByName'] === 'string' && data['createdByName'].length > 0
-        ? {createdByName: data['createdByName']}
-        : {})
+      createdByName: typeof data['createdByName'] === 'string' ? data['createdByName'] : '',
+      createdAt: data['createdAt'] as Timestamp
     };
   }
 };

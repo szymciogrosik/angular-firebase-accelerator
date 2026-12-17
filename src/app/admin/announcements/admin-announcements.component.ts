@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {NonNullableFormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Timestamp} from '@angular/fire/firestore';
@@ -22,6 +22,9 @@ import {DialogService} from '../../_services/util/dialog.service';
 import {SnackbarService} from '../../_services/util/snackbar.service';
 import {DialogType} from '../../_models/dialog/dialog-type';
 import {SkeletonComponent} from '../../_shared-components/skeleton/skeleton.component';
+import {FormattedTextComponent} from '../../_shared-components/formatted-text/formatted-text.component';
+
+export type EditorFormatAction = 'bold' | 'italic' | 'list' | 'link';
 
 @Component({
   selector: 'app-admin-announcements',
@@ -36,7 +39,8 @@ import {SkeletonComponent} from '../../_shared-components/skeleton/skeleton.comp
     MatProgressSpinnerModule,
     MatSelectModule,
     TranslatePipe,
-    SkeletonComponent
+    SkeletonComponent,
+    FormattedTextComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -50,12 +54,15 @@ export class AdminAnnouncementsComponent implements HasUnsavedChanges {
   private readonly translateService = inject(CustomTranslateService);
   private readonly logger = inject(LoggerService);
 
+  private readonly bodyTextareaRef = viewChild<ElementRef<HTMLTextAreaElement>>('bodyTextarea');
+
   protected readonly roleOptions = select_roles;
   protected readonly announcementsEnabled = this.publicSettingsFacade.announcementsEnabled;
   protected readonly allAnnouncements = this.announcementFacade.allAnnouncements;
   protected readonly isLoading = this.announcementFacade.isLoading;
   protected readonly isSubmitting = signal<boolean>(false);
   protected readonly deletingId = signal<string | null>(null);
+  protected readonly isPreviewMode = signal<boolean>(false);
 
   readonly form = this.fb.group({
     title: this.fb.control('', [
@@ -171,6 +178,53 @@ export class AdminAnnouncementsComponent implements HasUnsavedChanges {
       return match ? this.translateService.get(match.viewKey) : roleValue;
     });
     return roleLabels.join(', ');
+  }
+
+  protected applyFormat(action: EditorFormatAction): void {
+    this.isPreviewMode.set(false);
+    const control = this.form.controls.body;
+    const current = control.value;
+    const textarea = this.bodyTextareaRef()?.nativeElement;
+    const start = textarea?.selectionStart ?? current.length;
+    const end = textarea?.selectionEnd ?? current.length;
+    const selected = current.slice(start, end);
+
+    let replacement = '';
+    let cursorOffset = 0;
+
+    if (action === 'bold') {
+      const inner = selected || this.translateService.get('admin.announcements.editor.placeholderBold');
+      replacement = `**${inner}**`;
+      cursorOffset = 2;
+    } else if (action === 'italic') {
+      const inner = selected || this.translateService.get('admin.announcements.editor.placeholderItalic');
+      replacement = `*${inner}*`;
+      cursorOffset = 1;
+    } else if (action === 'list') {
+      const inner = selected || this.translateService.get('admin.announcements.editor.placeholderList');
+      const prefix = start > 0 && current[start - 1] !== '\n' ? '\n' : '';
+      replacement = `${prefix}${inner
+        .split('\n')
+        .map(line => (line.startsWith('- ') ? line : `- ${line}`))
+        .join('\n')}`;
+      cursorOffset = prefix.length + 2;
+    } else {
+      const label = selected || this.translateService.get('admin.announcements.editor.placeholderLink');
+      replacement = `[${label}](https://)`;
+      cursorOffset = label.length + 3;
+    }
+
+    const nextValue = `${current.slice(0, start)}${replacement}${current.slice(end)}`.slice(0, 1000);
+    control.setValue(nextValue);
+    control.markAsDirty();
+
+    if (textarea) {
+      queueMicrotask(() => {
+        textarea.focus();
+        const pos = Math.min(start + cursorOffset, nextValue.length);
+        textarea.setSelectionRange(pos, pos);
+      });
+    }
   }
 
   protected formatDate(timestamp: Timestamp | null | undefined): string {

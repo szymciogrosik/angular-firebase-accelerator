@@ -318,8 +318,7 @@ describe('Firestore Security Rules', () => {
       body: 'Scheduled maintenance tonight.',
       targetMode: 'all',
       targetRoles: [],
-      createdAt: new Date(),
-      createdByUid: 'annAdmin'
+      createdAt: new Date()
     };
 
     beforeEach(async () => {
@@ -351,21 +350,16 @@ describe('Firestore Security Rules', () => {
       await assertSucceeds(deleteDoc(doc(adminDb, 'announcements/a2')));
     });
 
-    it('denies regular users and invalid schemas when creating announcements', async () => {
+    it('denies regular users, author fields, and invalid schemas when creating announcements', async () => {
       const userDb = testEnv.authenticatedContext('regularUser').firestore();
-      await assertFails(
-        setDoc(doc(userDb, 'announcements/a3'), {
-          ...validAnnouncement,
-          createdByUid: 'regularUser'
-        })
-      );
+      await assertFails(setDoc(doc(userDb, 'announcements/a3'), validAnnouncement));
 
       const adminDb = testEnv.authenticatedContext('annAdmin').firestore();
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-empty'), {...validAnnouncement, title: ''}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-long'), {...validAnnouncement, title: 'x'.repeat(121)}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-body'), {...validAnnouncement, body: 'x'.repeat(1001)}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-mode'), {...validAnnouncement, targetMode: 'invalid'}));
-      await assertFails(setDoc(doc(adminDb, 'announcements/bad-extra'), {...validAnnouncement, extraField: true}));
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-extra'), {...validAnnouncement, createdByName: 'Leak'}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-ws-title'), {...validAnnouncement, title: '   '}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-ws-body'), {...validAnnouncement, body: '   '}));
       await assertFails(
@@ -378,15 +372,36 @@ describe('Firestore Security Rules', () => {
       await assertFails(
         setDoc(doc(adminDb, 'announcements/bad-createdAt'), {...validAnnouncement, createdAt: '2026-01-01'})
       );
+    });
+  });
+
+  describe('announcementAudit collection (admin-only)', () => {
+    const validAudit = {
+      createdByUid: 'annAdmin',
+      createdByName: 'Admin Local (admin@local.test)',
+      createdAt: new Date()
+    };
+
+    beforeEach(async () => {
+      await seedDoc('users/annAdmin', {firstName: 'Ann', roles: ['ADMIN_ANNOUNCEMENTS'], isDeleted: false});
+      await seedDoc('users/regularUser', {firstName: 'Reg', roles: [], isDeleted: false});
+      await seedDoc('announcementAudit/a1', validAudit);
+    });
+
+    it('allows only ADMIN_ANNOUNCEMENTS to read, create, and delete audit records; denies regular users', async () => {
+      const userDb = testEnv.authenticatedContext('regularUser').firestore();
+      await assertFails(getDoc(doc(userDb, 'announcementAudit/a1')));
+      await assertFails(setDoc(doc(userDb, 'announcementAudit/a2'), {...validAudit, createdByUid: 'regularUser'}));
+      await assertFails(deleteDoc(doc(userDb, 'announcementAudit/a1')));
+
+      const adminDb = testEnv.authenticatedContext('annAdmin').firestore();
+      await assertSucceeds(getDoc(doc(adminDb, 'announcementAudit/a1')));
+      await assertSucceeds(setDoc(doc(adminDb, 'announcementAudit/a2'), validAudit));
+      await assertFails(updateDoc(doc(adminDb, 'announcementAudit/a2'), {createdByName: 'Changed'}));
       await assertFails(
-        setDoc(doc(adminDb, 'announcements/bad-author'), {...validAnnouncement, createdByName: 'x'.repeat(151)})
+        setDoc(doc(adminDb, 'announcementAudit/bad-author'), {...validAudit, createdByName: 'x'.repeat(151)})
       );
-      await assertSucceeds(
-        setDoc(doc(adminDb, 'announcements/good-author'), {
-          ...validAnnouncement,
-          createdByName: 'Admin Local (admin@local.test)'
-        })
-      );
+      await assertSucceeds(deleteDoc(doc(adminDb, 'announcementAudit/a2')));
     });
   });
 
