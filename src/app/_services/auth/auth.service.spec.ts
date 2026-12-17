@@ -9,6 +9,7 @@ import {of, firstValueFrom} from 'rxjs';
 import {CustomUser} from '../../_models/user/custom-user';
 import {AccessRole} from '../../_models/user/access-role';
 import {provideZonelessChangeDetection} from '@angular/core';
+import {AnnouncementDataService} from '../announcement/announcement-data.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -16,6 +17,7 @@ describe('AuthService', () => {
   let mockRouter: any;
   let mockSnackbarService: any;
   let mockUserDbService: any;
+  let mockAnnouncementDataService: any;
   let mockTranslateService: any;
 
   const sampleUser: CustomUser = {
@@ -50,6 +52,9 @@ describe('AuthService', () => {
       create: vi.fn().mockResolvedValue(undefined),
       delete: vi.fn().mockResolvedValue(undefined)
     };
+    mockAnnouncementDataService = {
+      deleteAllUserReads: vi.fn().mockResolvedValue(undefined)
+    };
     mockTranslateService = {
       get: vi.fn().mockName('CustomTranslateService.get')
     };
@@ -63,6 +68,7 @@ describe('AuthService', () => {
         {provide: Router, useValue: mockRouter},
         {provide: SnackbarService, useValue: mockSnackbarService},
         {provide: UserDbService, useValue: mockUserDbService},
+        {provide: AnnouncementDataService, useValue: mockAnnouncementDataService},
         {provide: CustomTranslateService, useValue: mockTranslateService}
       ]
     });

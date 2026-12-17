@@ -13,6 +13,7 @@ import {PwaUpdateService} from './_services/util/pwa-update.service';
 import {PwaService} from './_services/util/pwa.service';
 import {SnackbarService} from './_services/util/snackbar.service';
 import {ThemeService} from './_services/util/theme.service';
+import {AnnouncementFacade} from './_services/announcement/announcement.facade';
 import {AppComponent} from './app.component';
 import {APP_CONFIG} from './app.config.token';
 
@@ -83,6 +84,15 @@ describe('AppComponent', () => {
         {provide: MobileKeyboardService, useValue: {}},
         {provide: NetworkStatusService, useValue: {isOnline: signal(true)}},
         {
+          provide: AnnouncementFacade,
+          useValue: {
+            announcements: signal([]),
+            unreadCount: signal(0),
+            isLoading: signal(false),
+            error: signal(null)
+          }
+        },
+        {
           provide: ThemeService,
           useValue: {
             isDarkTheme$: of(false),
@@ -97,7 +107,8 @@ describe('AppComponent', () => {
           useValue: {
             maintenanceMode: signal(false),
             requireEmailVerification: signal(false),
-            allowForRegistering: signal(true)
+            allowForRegistering: signal(true),
+            announcementsEnabled: signal(false)
           }
         },
         {provide: AuthService, useValue: authServiceMock},

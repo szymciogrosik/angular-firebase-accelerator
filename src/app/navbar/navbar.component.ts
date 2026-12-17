@@ -30,6 +30,8 @@ import {MatToolbarModule} from '@angular/material/toolbar';
 import {A11yModule} from '@angular/cdk/a11y';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {BrandIconComponent} from '../_shared-components/brand-icon/brand-icon.component';
+import {NotificationBellComponent} from './notification-bell/notification-bell.component';
+import {PublicSettingsFacade} from '../_database/settings/public-settings.facade';
 
 @Component({
   selector: 'app-navbar',
@@ -44,7 +46,8 @@ import {BrandIconComponent} from '../_shared-components/brand-icon/brand-icon.co
     RouterModule,
     MatToolbarModule,
     A11yModule,
-    BrandIconComponent
+    BrandIconComponent,
+    NotificationBellComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -65,6 +68,7 @@ export class NavbarComponent implements AfterViewInit {
   private router = inject(Router);
   public themeService = inject(ThemeService);
   protected pwaService = inject(PwaService);
+  private readonly publicSettingsFacade = inject(PublicSettingsFacade);
 
   protected isAdmin = this.accessService.isAuthorizedSignal(AccessRole.ADMIN_PAGE_ACCESS);
   protected currentUser = this.authService.currentUser;
@@ -94,6 +98,7 @@ export class NavbarComponent implements AfterViewInit {
       this.isAuthenticated();
       this.currentUser();
       this.allowDarkMode();
+      this.publicSettingsFacade.announcementsEnabled();
       this.pwaService.canShowInstallButton();
       this.translateService.selectedLanguage();
       this.scheduleOverflowCheck();

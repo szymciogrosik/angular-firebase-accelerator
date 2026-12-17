@@ -57,7 +57,8 @@ export async function restoreDefaultPublicSettings(projectId = 'angular-firebase
         allowDarkMode: {booleanValue: true},
         allowPwa: {booleanValue: false},
         requireEmailVerification: {booleanValue: false},
-        maintenanceMode: {booleanValue: false}
+        maintenanceMode: {booleanValue: false},
+        announcementsEnabled: {booleanValue: false}
       }
     })
   });

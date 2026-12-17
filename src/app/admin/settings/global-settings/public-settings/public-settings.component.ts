@@ -34,7 +34,8 @@ export class PublicSettingsComponent {
       allowDarkMode: [false],
       allowPwa: [false],
       requireEmailVerification: [false],
-      maintenanceMode: [false]
+      maintenanceMode: [false],
+      announcementsEnabled: [false]
     });
 
     effect(() => {
@@ -48,7 +49,8 @@ export class PublicSettingsComponent {
             allowDarkMode: false,
             allowPwa: false,
             requireEmailVerification: false,
-            maintenanceMode: false
+            maintenanceMode: false,
+            announcementsEnabled: false
           }
         );
         this.loading.set(false);
@@ -66,7 +68,8 @@ export class PublicSettingsComponent {
         allowDarkMode: this.settingsForm.getRawValue().allowDarkMode,
         allowPwa: this.settingsForm.getRawValue().allowPwa,
         requireEmailVerification: this.settingsForm.getRawValue().requireEmailVerification,
-        maintenanceMode: this.settingsForm.getRawValue().maintenanceMode
+        maintenanceMode: this.settingsForm.getRawValue().maintenanceMode,
+        announcementsEnabled: this.settingsForm.getRawValue().announcementsEnabled
       };
 
       await this.facade.saveSettings({
@@ -76,7 +79,8 @@ export class PublicSettingsComponent {
         allowDarkMode: payload.allowDarkMode ?? false,
         allowPwa: payload.allowPwa ?? false,
         requireEmailVerification: payload.requireEmailVerification ?? false,
-        maintenanceMode: payload.maintenanceMode ?? false
+        maintenanceMode: payload.maintenanceMode ?? false,
+        announcementsEnabled: payload.announcementsEnabled ?? false
       });
       this.snackbarService.openSnackBar(this.translateService.get('admin.panel.settings.public.savedSuccessfully'));
     } catch (err) {

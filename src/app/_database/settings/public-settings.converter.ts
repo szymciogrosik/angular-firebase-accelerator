@@ -16,7 +16,8 @@ export const publicSettingsConverter: FirestoreDataConverter<PublicSettings> = {
       allowDarkMode: data['allowDarkMode'] ?? false,
       allowPwa: data['allowPwa'] ?? false,
       requireEmailVerification: data['requireEmailVerification'] ?? false,
-      maintenanceMode: data['maintenanceMode'] ?? false
+      maintenanceMode: data['maintenanceMode'] ?? false,
+      announcementsEnabled: data['announcementsEnabled'] ?? false
     } as PublicSettings;
   }
 };

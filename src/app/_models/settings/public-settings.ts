@@ -6,4 +6,5 @@ export interface PublicSettings {
   readonly allowPwa?: boolean;
   readonly requireEmailVerification?: boolean;
   readonly maintenanceMode?: boolean;
+  readonly announcementsEnabled?: boolean;
 }

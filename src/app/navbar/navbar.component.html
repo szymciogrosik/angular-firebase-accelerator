@@ -55,6 +55,9 @@
         </button>
       }
 
+      <!-- In-App Notifications -->
+      <app-notification-bell [isMobile]="false" />
+
       @if (currentUser(); as user) {
         <button mat-button class="navbar-button" (click)="navigateToProfile()">
           <div class="navbar-profile-btn-content">
@@ -88,6 +91,7 @@
 
     <!-- Short menu navbar -->
     <div class="short-menu">
+      <app-notification-bell [isMobile]="true" />
       <button
         mat-button
         type="button"
