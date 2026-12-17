@@ -93,6 +93,11 @@ describe('AdminAnnouncementsComponent', () => {
 
     component.form.controls.targetRoles.setValue([AccessRole.ADMIN_CORE_SETTINGS]);
     expect(component.form.valid).toBe(true);
+
+    component.form.controls.title.setValue('   ');
+    component.form.controls.body.setValue('   ');
+    expect(component.form.controls.title.invalid).toBe(true);
+    expect(component.form.controls.body.invalid).toBe(true);
   });
 
   it('submits valid announcement and resets form', async () => {

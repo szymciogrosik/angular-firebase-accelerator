@@ -20,6 +20,7 @@ import {PublicSettingsFacade} from '../../_database/settings/public-settings.fac
 import {AuthService} from '../../_services/auth/auth.service';
 import {CustomTranslateService} from '../../_services/translate/custom-translate.service';
 import {LanguageEnum} from '../../_services/translate/language-enum';
+import {LoggerService} from '../../_services/logger/logger.service';
 import {SkeletonComponent} from '../../_shared-components/skeleton/skeleton.component';
 
 @Component({
@@ -34,6 +35,7 @@ export class NotificationBellComponent {
   private readonly publicSettingsFacade = inject(PublicSettingsFacade);
   private readonly authService = inject(AuthService);
   private readonly translateService = inject(CustomTranslateService);
+  private readonly logger = inject(LoggerService);
   private readonly document = inject(DOCUMENT);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
 
@@ -93,7 +95,11 @@ export class NotificationBellComponent {
     if (item.isRead) {
       return;
     }
-    await this.announcementFacade.markAsRead(item.id);
+    try {
+      await this.announcementFacade.markAsRead(item.id);
+    } catch (err) {
+      this.logger.error('Failed to mark announcement as read', err);
+    }
   }
 
   protected async markAllAsRead(): Promise<void> {
@@ -103,6 +109,8 @@ export class NotificationBellComponent {
     this.isMarkingAll.set(true);
     try {
       await this.announcementFacade.markAllAsRead();
+    } catch (err) {
+      this.logger.error('Failed to mark all announcements as read', err);
     } finally {
       this.isMarkingAll.set(false);
     }

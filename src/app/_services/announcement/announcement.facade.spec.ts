@@ -196,4 +196,29 @@ describe('AnnouncementFacade', () => {
     TestBed.tick();
     expect(facade.error()).toBeNull();
   });
+
+  it('does not re-subscribe to Firestore when user profile updates with the same uid', () => {
+    announcementsEnabledSignal.set(true);
+    currentUserSignal.set({
+      id: 'u1',
+      uid: 'u1',
+      email: 'user@test.com',
+      firstName: 'Jan',
+      lastName: 'Kowalski',
+      roles: []
+    });
+    TestBed.tick();
+    expect(dataServiceMock.getLatestAnnouncements$).toHaveBeenCalledTimes(1);
+
+    currentUserSignal.set({
+      id: 'u1',
+      uid: 'u1',
+      email: 'user@test.com',
+      firstName: 'Janusz',
+      lastName: 'Kowalski',
+      roles: []
+    });
+    TestBed.tick();
+    expect(dataServiceMock.getLatestAnnouncements$).toHaveBeenCalledTimes(1);
+  });
 });

@@ -366,6 +366,18 @@ describe('Firestore Security Rules', () => {
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-body'), {...validAnnouncement, body: 'x'.repeat(1001)}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-mode'), {...validAnnouncement, targetMode: 'invalid'}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-extra'), {...validAnnouncement, extraField: true}));
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-ws-title'), {...validAnnouncement, title: '   '}));
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-ws-body'), {...validAnnouncement, body: '   '}));
+      await assertFails(
+        setDoc(doc(adminDb, 'announcements/bad-empty-roles'), {
+          ...validAnnouncement,
+          targetMode: 'roles',
+          targetRoles: []
+        })
+      );
+      await assertFails(
+        setDoc(doc(adminDb, 'announcements/bad-createdAt'), {...validAnnouncement, createdAt: '2026-01-01'})
+      );
     });
   });
 
@@ -375,7 +387,7 @@ describe('Firestore Security Rules', () => {
       await seedDoc('users/u2', {firstName: 'Bob', roles: [], isDeleted: false});
     });
 
-    it('allows owner full CRUD with valid schema and denies other users', async () => {
+    it('allows owner full CRUD with valid schema and denies other users or invalid readAt', async () => {
       const u1Db = testEnv.authenticatedContext('u1').firestore();
       const u2Db = testEnv.authenticatedContext('u2').firestore();
       const readRefU1 = doc(u1Db, 'users/u1/announcementReads/a1');
@@ -383,6 +395,7 @@ describe('Firestore Security Rules', () => {
       await assertSucceeds(setDoc(readRefU1, {announcementId: 'a1', readAt: new Date()}));
       await assertSucceeds(getDoc(readRefU1));
       await assertSucceeds(updateDoc(readRefU1, {readAt: new Date()}));
+      await assertFails(setDoc(doc(u1Db, 'users/u1/announcementReads/a3'), {announcementId: 'a3', readAt: 'now'}));
       await assertFails(getDoc(doc(u2Db, 'users/u1/announcementReads/a1')));
       await assertFails(setDoc(doc(u2Db, 'users/u1/announcementReads/a2'), {announcementId: 'a2', readAt: new Date()}));
       await assertSucceeds(deleteDoc(readRefU1));

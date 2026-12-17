@@ -79,6 +79,15 @@ test.describe('In-app announcements (Apple-style Notification Bell)', () => {
     );
     expect(hasHorizontalOverflow).toBe(false);
 
+    // Verify Dark Mode on mobile 360px
+    await page.evaluate(() => document.body.classList.add('dark-theme'));
+    await expect(mobileSheet).toBeVisible();
+    const hasDarkOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(hasDarkOverflow).toBe(false);
+    await page.evaluate(() => document.body.classList.remove('dark-theme'));
+
     // Close sheet and switch back to desktop to clean up announcement as admin
     await page.keyboard.press('Escape');
     await expect(mobileSheet).toHaveCount(0);

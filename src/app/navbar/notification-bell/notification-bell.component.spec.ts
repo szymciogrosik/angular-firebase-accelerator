@@ -146,4 +146,27 @@ describe('NotificationBellComponent', () => {
     markAllBtn.click();
     expect(facadeMock.markAllAsRead).toHaveBeenCalled();
   });
+
+  it('handles markAsRead and markAllAsRead rejections gracefully', async () => {
+    facadeMock.markAsRead.mockRejectedValueOnce(new Error('network'));
+    facadeMock.markAllAsRead.mockRejectedValueOnce(new Error('network'));
+    announcementsSig.set([makeItem('1', false)]);
+    unreadCountSig.set(1);
+    fixture.detectChanges();
+
+    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="notification-bell-btn"]');
+    btn.click();
+    fixture.detectChanges();
+
+    const itemBtn: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="notification-item-1"]');
+    itemBtn.click();
+    const markAllBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="notification-mark-all-btn"]'
+    );
+    markAllBtn.click();
+    await fixture.whenStable();
+
+    expect(facadeMock.markAsRead).toHaveBeenCalledWith('1');
+    expect(facadeMock.markAllAsRead).toHaveBeenCalled();
+  });
 });

@@ -77,13 +77,16 @@ service cloud.firestore {
           'createdByUid'
         ]) &&
         request.resource.data.title is string &&
-        request.resource.data.title.size() >= 1 &&
+        request.resource.data.title.trim().size() >= 1 &&
         request.resource.data.title.size() <= 120 &&
         request.resource.data.body is string &&
-        request.resource.data.body.size() >= 1 &&
+        request.resource.data.body.trim().size() >= 1 &&
         request.resource.data.body.size() <= 1000 &&
         request.resource.data.targetMode in ['all', 'roles', 'no_roles'] &&
         request.resource.data.targetRoles is list &&
+        request.resource.data.targetRoles.size() <= 20 &&
+        (request.resource.data.targetMode != 'roles' || request.resource.data.targetRoles.size() >= 1) &&
+        request.resource.data.createdAt is timestamp &&
         request.resource.data.createdByUid == request.auth.uid;
       allow update: if false;
       allow delete: if isAnnouncementsAdmin();
@@ -159,7 +162,8 @@ service cloud.firestore {
           request.auth.uid == userId &&
           request.resource.data.keys().hasOnly(['announcementId', 'readAt']) &&
           request.resource.data.announcementId is string &&
-          request.resource.data.announcementId == announcementId;
+          request.resource.data.announcementId == announcementId &&
+          request.resource.data.readAt is timestamp;
       }
     }
   }

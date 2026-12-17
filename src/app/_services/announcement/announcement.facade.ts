@@ -1,6 +1,6 @@
 import {computed, inject, Injectable, signal} from '@angular/core';
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
-import {catchError, combineLatest, map, of, startWith, switchMap} from 'rxjs';
+import {catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap} from 'rxjs';
 import {
   Announcement,
   AnnouncementRead,
@@ -52,6 +52,7 @@ export class AnnouncementFacade {
 
   private readonly state = toSignal(
     toObservable(this.streamParams).pipe(
+      distinctUntilChanged((a, b) => a.enabled === b.enabled && a.uid === b.uid && a.retry === b.retry),
       switchMap(({enabled, uid}) => {
         if (!enabled || !uid) {
           return of(EMPTY_STATE);

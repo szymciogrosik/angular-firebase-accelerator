@@ -58,8 +58,16 @@ export class AdminAnnouncementsComponent implements HasUnsavedChanges {
   protected readonly deletingId = signal<string | null>(null);
 
   readonly form = this.fb.group({
-    title: this.fb.control('', [Validators.required, Validators.maxLength(120)]),
-    body: this.fb.control('', [Validators.required, Validators.maxLength(1000)]),
+    title: this.fb.control('', [
+      Validators.required,
+      Validators.maxLength(120),
+      control => (typeof control.value === 'string' && control.value.trim().length === 0 ? {required: true} : null)
+    ]),
+    body: this.fb.control('', [
+      Validators.required,
+      Validators.maxLength(1000),
+      control => (typeof control.value === 'string' && control.value.trim().length === 0 ? {required: true} : null)
+    ]),
     targetMode: this.fb.control<AnnouncementTargetMode>('all', [Validators.required]),
     targetRoles: this.fb.control<string[]>([])
   });
