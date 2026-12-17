@@ -353,24 +353,17 @@ describe('Firestore Security Rules', () => {
       });
     });
 
-    it('enforces server-side audience isolation for guests, regular users, role users, and admins', async () => {
+    it('allows all authenticated users to read announcements and denies guests', async () => {
       const guestDb = testEnv.unauthenticatedContext().firestore();
       await assertFails(getDoc(doc(guestDb, 'announcements/a1')));
 
       const userDb = testEnv.authenticatedContext('regularUser').firestore();
       await assertSucceeds(getDoc(doc(userDb, 'announcements/a1')));
       await assertSucceeds(getDoc(doc(userDb, 'announcements/a-noroles')));
-      await assertFails(getDoc(doc(userDb, 'announcements/a-roles')));
-
-      const coreDb = testEnv.authenticatedContext('coreAdmin').firestore();
-      await assertSucceeds(getDoc(doc(coreDb, 'announcements/a1')));
-      await assertSucceeds(getDoc(doc(coreDb, 'announcements/a-roles')));
-      await assertFails(getDoc(doc(coreDb, 'announcements/a-noroles')));
+      await assertSucceeds(getDoc(doc(userDb, 'announcements/a-roles')));
 
       const annAdminDb = testEnv.authenticatedContext('annAdmin').firestore();
       await assertSucceeds(getDoc(doc(annAdminDb, 'announcements/a1')));
-      await assertSucceeds(getDoc(doc(annAdminDb, 'announcements/a-roles')));
-      await assertSucceeds(getDoc(doc(annAdminDb, 'announcements/a-noroles')));
     });
 
     it('allows ADMIN_ANNOUNCEMENTS to create and delete valid announcements, denies update', async () => {
@@ -387,7 +380,7 @@ describe('Firestore Security Rules', () => {
       const adminDb = testEnv.authenticatedContext('annAdmin').firestore();
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-empty'), {...validAnnouncement, title: ''}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-long'), {...validAnnouncement, title: 'x'.repeat(121)}));
-      await assertFails(setDoc(doc(adminDb, 'announcements/bad-body'), {...validAnnouncement, body: 'x'.repeat(1001)}));
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-body'), {...validAnnouncement, body: 'x'.repeat(5001)}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-mode'), {...validAnnouncement, targetMode: 'invalid'}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-extra'), {...validAnnouncement, createdByName: 'Leak'}));
       await assertFails(setDoc(doc(adminDb, 'announcements/bad-ws-title'), {...validAnnouncement, title: '   '}));

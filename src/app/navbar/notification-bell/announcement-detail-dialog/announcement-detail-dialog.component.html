@@ -1,0 +1,18 @@
+<div class="detail-dialog" data-testid="announcement-detail-dialog">
+  <header class="detail-header">
+    <h2 class="detail-title">{{ data.title }}</h2>
+    @if (data.formattedDate) {
+      <time class="detail-date">{{ data.formattedDate }}</time>
+    }
+  </header>
+
+  <mat-dialog-content class="detail-content">
+    <app-formatted-text [text]="data.body" />
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="detail-actions">
+    <button mat-raised-button color="primary" type="button" class="app-action-button" (click)="close()">
+      {{ 'announcements.detail.close' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

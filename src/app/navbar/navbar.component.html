@@ -91,7 +91,7 @@
 
     <!-- Short menu navbar -->
     <div class="short-menu">
-      <app-notification-bell [isMobile]="true" />
+      <app-notification-bell #mobileBellRef [isMobile]="true" />
       <button
         mat-button
         type="button"
@@ -152,6 +152,20 @@
     <!-- Navigation Links -->
     <nav class="sheet-nav-list">
       <!-- Add new link here part 2/2 -->
+      @if (isAuthenticated() && announcementsEnabled()) {
+        <button
+          type="button"
+          class="sheet-nav-item"
+          data-testid="mobile-menu-messages-btn"
+          (click)="openMobileMessages()"
+        >
+          <mat-icon>mail_outline</mat-icon>
+          <span>{{ 'announcements.panel.title' | translate }}</span>
+          @if (unreadCount() > 0) {
+            <span class="sheet-nav-badge">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
+          }
+        </button>
+      }
       @if (isAuthenticated()) {
         <button type="button" class="sheet-nav-item" (click)="navigateToProfile()">
           <mat-icon>account_circle</mat-icon>

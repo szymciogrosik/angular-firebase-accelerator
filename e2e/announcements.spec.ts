@@ -63,14 +63,14 @@ test.describe('In-app announcements (Apple-style Notification Bell)', () => {
     await expect(panel).toBeVisible();
     await expect(panel).toContainText(uniqueTitle);
 
-    await panel.locator('button.notification-item-btn', {hasText: uniqueTitle}).click();
+    await panel.locator('button.mark-read-icon-btn').first().click();
     await expect(desktopBadge).toHaveCount(0, {timeout: 10000});
 
-    // 5. Mobile 360px check (Light & Dark) - zero horizontal overflow and bottom sheet opens cleanly
+    // 5. Mobile 360px check (Light & Dark) - bell hidden when 0 unread, accessible via burger menu
     await page.setViewportSize({width: 360, height: 740});
-    const mobileBell = page.locator('.short-menu [data-testid="notification-bell-btn"]');
-    await expect(mobileBell).toBeVisible({timeout: 10000});
-    await mobileBell.click();
+    await expect(page.locator('.short-menu [data-testid="notification-bell-btn"]')).toHaveCount(0);
+    await page.locator('.short-menu button[aria-expanded]').click();
+    await page.locator('[data-testid="mobile-menu-messages-btn"]').click();
     const mobileSheet = page.locator('.short-menu [data-testid="notification-panel"]');
     await expect(mobileSheet).toBeVisible();
 

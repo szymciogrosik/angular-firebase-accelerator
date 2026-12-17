@@ -7,8 +7,7 @@ import {
   AnnouncementAudit,
   AnnouncementRead,
   AnnouncementTargetMode,
-  AnnouncementWithReadState,
-  buildUserAudienceKeys
+  AnnouncementWithReadState
 } from '../../_models/announcement/announcement';
 import {AccessRole} from '../../_models/user/access-role';
 import {PublicSettingsFacade} from '../../_database/settings/public-settings.facade';
@@ -75,13 +74,11 @@ export class AnnouncementFacade {
           a.rolesKey === b.rolesKey &&
           a.retry === b.retry
       ),
-      switchMap(({enabled, uid, isAnnouncementsAdmin, roles}) => {
+      switchMap(({enabled, uid, isAnnouncementsAdmin}) => {
         if (!enabled || !uid) {
           return of(EMPTY_STATE);
         }
-        const announcements$ = isAnnouncementsAdmin
-          ? this.dataService.getLatestAnnouncements$(50)
-          : this.dataService.getLatestAnnouncements$(50, buildUserAudienceKeys(roles));
+        const announcements$ = this.dataService.getLatestAnnouncements$(50);
 
         const audits$ = isAnnouncementsAdmin
           ? this.dataService.getLatestAudits$(50).pipe(
