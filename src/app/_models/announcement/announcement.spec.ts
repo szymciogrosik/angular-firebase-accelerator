@@ -1,7 +1,23 @@
 import {QueryDocumentSnapshot, Timestamp} from '@angular/fire/firestore';
-import {announcementAuditConverter, announcementConverter, announcementReadConverter} from './announcement';
+import {
+  announcementAuditConverter,
+  announcementConverter,
+  announcementReadConverter,
+  AUDIENCE_ALL,
+  AUDIENCE_NO_ROLES,
+  buildAudienceKeys,
+  buildUserAudienceKeys
+} from './announcement';
 
 describe('announcementConverter, announcementAuditConverter & announcementReadConverter', () => {
+  it('builds audienceKeys for announcements and users', () => {
+    expect(buildAudienceKeys('all', [])).toEqual([AUDIENCE_ALL]);
+    expect(buildAudienceKeys('no_roles', [])).toEqual([AUDIENCE_NO_ROLES]);
+    expect(buildAudienceKeys('roles', ['ADMIN_CORE_SETTINGS'])).toEqual(['ADMIN_CORE_SETTINGS']);
+    expect(buildUserAudienceKeys([])).toEqual([AUDIENCE_ALL, AUDIENCE_NO_ROLES]);
+    expect(buildUserAudienceKeys(['ADMIN_CORE_SETTINGS'])).toEqual([AUDIENCE_ALL, 'ADMIN_CORE_SETTINGS']);
+  });
+
   it('converts Announcement to and from Firestore without author fields', () => {
     const now = Timestamp.fromDate(new Date('2026-06-01T12:00:00Z'));
     const firestoreData = announcementConverter.toFirestore({
@@ -18,6 +34,7 @@ describe('announcementConverter, announcementAuditConverter & announcementReadCo
       body: 'New **features** live',
       targetMode: 'roles',
       targetRoles: ['ADMIN_CORE_SETTINGS'],
+      audienceKeys: ['ADMIN_CORE_SETTINGS'],
       createdAt: now
     });
 
@@ -32,6 +49,7 @@ describe('announcementConverter, announcementAuditConverter & announcementReadCo
       body: 'New **features** live',
       targetMode: 'roles',
       targetRoles: ['ADMIN_CORE_SETTINGS'],
+      audienceKeys: ['ADMIN_CORE_SETTINGS'],
       createdAt: now
     });
   });

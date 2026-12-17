@@ -7,7 +7,8 @@ import {
   AnnouncementAudit,
   AnnouncementRead,
   AnnouncementTargetMode,
-  AnnouncementWithReadState
+  AnnouncementWithReadState,
+  buildUserAudienceKeys
 } from '../../_models/announcement/announcement';
 import {AccessRole} from '../../_models/user/access-role';
 import {PublicSettingsFacade} from '../../_database/settings/public-settings.facade';
@@ -52,10 +53,14 @@ export class AnnouncementFacade {
 
   private readonly streamParams = computed(() => {
     const user = this.authService.currentUser();
+    const roles: readonly string[] = user?.roles ?? [];
+    const sortedRoles = [...roles].sort();
     return {
       enabled: this.publicSettingsFacade.announcementsEnabled(),
       uid: user?.id ?? null,
-      isAnnouncementsAdmin: user?.roles?.includes(AccessRole.ADMIN_ANNOUNCEMENTS) ?? false,
+      isAnnouncementsAdmin: roles.includes(AccessRole.ADMIN_ANNOUNCEMENTS),
+      rolesKey: sortedRoles.join(','),
+      roles: sortedRoles,
       retry: this.retryCounter()
     };
   });
@@ -67,12 +72,17 @@ export class AnnouncementFacade {
           a.enabled === b.enabled &&
           a.uid === b.uid &&
           a.isAnnouncementsAdmin === b.isAnnouncementsAdmin &&
+          a.rolesKey === b.rolesKey &&
           a.retry === b.retry
       ),
-      switchMap(({enabled, uid, isAnnouncementsAdmin}) => {
+      switchMap(({enabled, uid, isAnnouncementsAdmin, roles}) => {
         if (!enabled || !uid) {
           return of(EMPTY_STATE);
         }
+        const announcements$ = isAnnouncementsAdmin
+          ? this.dataService.getLatestAnnouncements$(50)
+          : this.dataService.getLatestAnnouncements$(50, buildUserAudienceKeys(roles));
+
         const audits$ = isAnnouncementsAdmin
           ? this.dataService.getLatestAudits$(50).pipe(
               catchError(err => {
@@ -82,11 +92,7 @@ export class AnnouncementFacade {
             )
           : of<readonly AnnouncementAudit[]>([]);
 
-        return combineLatest([
-          this.dataService.getLatestAnnouncements$(50),
-          this.dataService.getUserReads$(uid),
-          audits$
-        ]).pipe(
+        return combineLatest([announcements$, this.dataService.getUserReads$(uid), audits$]).pipe(
           map(([announcements, reads, audits]): AnnouncementStreamState => ({
             announcements,
             reads,

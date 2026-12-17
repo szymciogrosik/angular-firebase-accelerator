@@ -10,6 +10,7 @@ import {
   query,
   setDoc,
   Timestamp,
+  where,
   writeBatch
 } from '@angular/fire/firestore';
 import {Observable} from 'rxjs';
@@ -20,7 +21,8 @@ import {
   announcementConverter,
   AnnouncementRead,
   announcementReadConverter,
-  AnnouncementTargetMode
+  AnnouncementTargetMode,
+  buildAudienceKeys
 } from '../../_models/announcement/announcement';
 
 export interface CreateAnnouncementPayload {
@@ -50,8 +52,16 @@ export class AnnouncementDataService {
     return collection(this.firestore, `users/${uid}/announcementReads`).withConverter(announcementReadConverter);
   }
 
-  getLatestAnnouncements$(maxCount = 50): Observable<readonly Announcement[]> {
-    const q = query(this.announcementsCollection, orderBy('createdAt', 'desc'), limit(maxCount));
+  getLatestAnnouncements$(maxCount = 50, audienceKeys?: readonly string[]): Observable<readonly Announcement[]> {
+    const q =
+      audienceKeys && audienceKeys.length > 0
+        ? query(
+            this.announcementsCollection,
+            where('audienceKeys', 'array-contains-any', [...audienceKeys]),
+            orderBy('createdAt', 'desc'),
+            limit(maxCount)
+          )
+        : query(this.announcementsCollection, orderBy('createdAt', 'desc'), limit(maxCount));
     return collectionData(q);
   }
 
@@ -77,6 +87,7 @@ export class AnnouncementDataService {
       body: payload.body,
       targetMode: payload.targetMode,
       targetRoles: [...payload.targetRoles],
+      audienceKeys: buildAudienceKeys(payload.targetMode, payload.targetRoles),
       createdAt: now
     });
     batch.set(auditRef, {

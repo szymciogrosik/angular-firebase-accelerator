@@ -64,15 +64,27 @@ service cloud.firestore {
       allow delete: if isCoreAdmin();
     }
 
-    // In-app announcements (no author metadata exposed to regular users)
+    // Server-side audience check for announcements (prevents leaking role-restricted notices)
+    function canReadAnnouncement(data) {
+      let userDoc = request.auth != null ? callerDoc() : null;
+      return isActiveUser(userDoc) && (
+        (userDoc.data.roles is list && 'ADMIN_ANNOUNCEMENTS' in userDoc.data.roles) ||
+        '__ALL__' in data.audienceKeys ||
+        ('__NO_ROLES__' in data.audienceKeys && (!(userDoc.data.roles is list) || userDoc.data.roles.size() == 0)) ||
+        (userDoc.data.roles is list && data.audienceKeys.hasAny(userDoc.data.roles))
+      );
+    }
+
+    // In-app announcements (no author metadata exposed to regular users, server-side audience isolation)
     match /announcements/{announcementId} {
-      allow read: if request.auth != null;
+      allow read: if request.auth != null && canReadAnnouncement(resource.data);
       allow create: if isAnnouncementsAdmin() &&
         request.resource.data.keys().hasOnly([
           'title',
           'body',
           'targetMode',
           'targetRoles',
+          'audienceKeys',
           'createdAt'
         ]) &&
         request.resource.data.title is string &&
@@ -85,6 +97,12 @@ service cloud.firestore {
         request.resource.data.targetRoles is list &&
         request.resource.data.targetRoles.size() <= 20 &&
         (request.resource.data.targetMode != 'roles' || request.resource.data.targetRoles.size() >= 1) &&
+        request.resource.data.audienceKeys is list &&
+        (
+          (request.resource.data.targetMode == 'all' && request.resource.data.audienceKeys == ['__ALL__']) ||
+          (request.resource.data.targetMode == 'no_roles' && request.resource.data.audienceKeys == ['__NO_ROLES__']) ||
+          (request.resource.data.targetMode == 'roles' && request.resource.data.audienceKeys == request.resource.data.targetRoles)
+        ) &&
         request.resource.data.createdAt is timestamp;
       allow update: if false;
       allow delete: if isAnnouncementsAdmin();

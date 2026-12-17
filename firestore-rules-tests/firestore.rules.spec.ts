@@ -318,6 +318,7 @@ describe('Firestore Security Rules', () => {
       body: 'Scheduled maintenance tonight.',
       targetMode: 'all',
       targetRoles: [],
+      audienceKeys: ['__ALL__'],
       createdAt: new Date()
     };
 
@@ -327,20 +328,49 @@ describe('Firestore Security Rules', () => {
         roles: ['ADMIN_ANNOUNCEMENTS'],
         isDeleted: false
       });
+      await seedDoc('users/coreAdmin', {
+        firstName: 'Core',
+        roles: ['ADMIN_CORE_SETTINGS'],
+        isDeleted: false
+      });
       await seedDoc('users/regularUser', {
         firstName: 'Reg',
         roles: [],
         isDeleted: false
       });
       await seedDoc('announcements/a1', validAnnouncement);
+      await seedDoc('announcements/a-roles', {
+        ...validAnnouncement,
+        targetMode: 'roles',
+        targetRoles: ['ADMIN_CORE_SETTINGS'],
+        audienceKeys: ['ADMIN_CORE_SETTINGS']
+      });
+      await seedDoc('announcements/a-noroles', {
+        ...validAnnouncement,
+        targetMode: 'no_roles',
+        targetRoles: [],
+        audienceKeys: ['__NO_ROLES__']
+      });
     });
 
-    it('allows authenticated users to read announcements and denies guests', async () => {
+    it('enforces server-side audience isolation for guests, regular users, role users, and admins', async () => {
       const guestDb = testEnv.unauthenticatedContext().firestore();
       await assertFails(getDoc(doc(guestDb, 'announcements/a1')));
 
       const userDb = testEnv.authenticatedContext('regularUser').firestore();
       await assertSucceeds(getDoc(doc(userDb, 'announcements/a1')));
+      await assertSucceeds(getDoc(doc(userDb, 'announcements/a-noroles')));
+      await assertFails(getDoc(doc(userDb, 'announcements/a-roles')));
+
+      const coreDb = testEnv.authenticatedContext('coreAdmin').firestore();
+      await assertSucceeds(getDoc(doc(coreDb, 'announcements/a1')));
+      await assertSucceeds(getDoc(doc(coreDb, 'announcements/a-roles')));
+      await assertFails(getDoc(doc(coreDb, 'announcements/a-noroles')));
+
+      const annAdminDb = testEnv.authenticatedContext('annAdmin').firestore();
+      await assertSucceeds(getDoc(doc(annAdminDb, 'announcements/a1')));
+      await assertSucceeds(getDoc(doc(annAdminDb, 'announcements/a-roles')));
+      await assertSucceeds(getDoc(doc(annAdminDb, 'announcements/a-noroles')));
     });
 
     it('allows ADMIN_ANNOUNCEMENTS to create and delete valid announcements, denies update', async () => {
@@ -350,7 +380,7 @@ describe('Firestore Security Rules', () => {
       await assertSucceeds(deleteDoc(doc(adminDb, 'announcements/a2')));
     });
 
-    it('denies regular users, author fields, and invalid schemas when creating announcements', async () => {
+    it('denies regular users, author fields, mismatched audienceKeys, and invalid schemas when creating announcements', async () => {
       const userDb = testEnv.authenticatedContext('regularUser').firestore();
       await assertFails(setDoc(doc(userDb, 'announcements/a3'), validAnnouncement));
 
@@ -366,7 +396,15 @@ describe('Firestore Security Rules', () => {
         setDoc(doc(adminDb, 'announcements/bad-empty-roles'), {
           ...validAnnouncement,
           targetMode: 'roles',
-          targetRoles: []
+          targetRoles: [],
+          audienceKeys: []
+        })
+      );
+      await assertFails(
+        setDoc(doc(adminDb, 'announcements/bad-audience'), {
+          ...validAnnouncement,
+          targetMode: 'all',
+          audienceKeys: ['__NO_ROLES__']
         })
       );
       await assertFails(
