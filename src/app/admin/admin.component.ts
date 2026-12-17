@@ -67,7 +67,7 @@ export class AdminComponent {
       labelKey: 'admin.panel.tab.header.announcements',
       icon: 'notifications_none',
       route: `${this.adminBaseRoute}${RedirectionEnum.ADMIN_ANNOUNCEMENTS}`,
-      roles: [AccessRole.ADMIN_ANNOUNCEMENTS]
+      roles: [AccessRole.ADMIN_ANNOUNCEMENTS_MANAGEMENT]
     }
   ];
 

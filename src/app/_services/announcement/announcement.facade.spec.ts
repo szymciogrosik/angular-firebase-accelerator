@@ -143,7 +143,11 @@ describe('AnnouncementFacade', () => {
         targetMode: 'roles',
         targetRoles: [AccessRole.ADMIN_CORE_SETTINGS, AccessRole.ADMIN_PAGE_ACCESS]
       }),
-      makeAnnouncement({id: 'a-nomatch', targetMode: 'roles', targetRoles: [AccessRole.ADMIN_ANNOUNCEMENTS]}),
+      makeAnnouncement({
+        id: 'a-nomatch',
+        targetMode: 'roles',
+        targetRoles: [AccessRole.ADMIN_ANNOUNCEMENTS_MANAGEMENT]
+      }),
       makeAnnouncement({id: 'a-noroles', targetMode: 'no_roles'})
     ]);
     TestBed.tick();

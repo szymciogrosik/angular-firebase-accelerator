@@ -176,7 +176,7 @@
   "roles.adminPageAccess.desc": "Allows full access to the platform management subpage.",
   "roles.adminCoreSettings": "Global settings",
   "roles.adminCoreSettings.desc": "Allows modification of global configuration settings, including registration and interface.",
-  "roles.adminAnnouncements": "Announcements",
+  "roles.adminAnnouncements": "Announcements management",
   "roles.adminAnnouncements.desc": "Allows sending and deleting in-app announcements for users.",
   "admin.announcements.disabledBanner": "In-app messages are currently disabled. Enable them in Public settings so users can receive them.",
   "admin.announcements.form.heading": "New announcement",

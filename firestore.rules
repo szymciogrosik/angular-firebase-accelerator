@@ -38,7 +38,7 @@ service cloud.firestore {
       let userDoc = request.auth != null ? callerDoc() : null;
       return isActiveUser(userDoc) &&
         userDoc.data.roles is list &&
-        'ADMIN_ANNOUNCEMENTS' in userDoc.data.roles;
+        'ADMIN_ANNOUNCEMENTS_MANAGEMENT' in userDoc.data.roles;
     }
 
     // Check if public registration is enabled (defaults to true if settings doc doesn't exist yet)

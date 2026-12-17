@@ -4,5 +4,5 @@ import {AccessRole} from '../../user/access-role';
 export const select_roles: Select[] = [
   new Select(AccessRole.ADMIN_PAGE_ACCESS, 'roles.adminPageAccess'),
   new Select(AccessRole.ADMIN_CORE_SETTINGS, 'roles.adminCoreSettings'),
-  new Select(AccessRole.ADMIN_ANNOUNCEMENTS, 'roles.adminAnnouncements')
+  new Select(AccessRole.ADMIN_ANNOUNCEMENTS_MANAGEMENT, 'roles.adminAnnouncements')
 ];

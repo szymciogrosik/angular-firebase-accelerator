@@ -325,7 +325,7 @@ describe('Firestore Security Rules', () => {
     beforeEach(async () => {
       await seedDoc('users/annAdmin', {
         firstName: 'Ann',
-        roles: ['ADMIN_ANNOUNCEMENTS'],
+        roles: ['ADMIN_ANNOUNCEMENTS_MANAGEMENT'],
         isDeleted: false
       });
       await seedDoc('users/coreAdmin', {
@@ -366,7 +366,7 @@ describe('Firestore Security Rules', () => {
       await assertSucceeds(getDoc(doc(annAdminDb, 'announcements/a1')));
     });
 
-    it('allows ADMIN_ANNOUNCEMENTS to create and delete valid announcements, denies update', async () => {
+    it('allows ADMIN_ANNOUNCEMENTS_MANAGEMENT to create and delete valid announcements, denies update', async () => {
       const adminDb = testEnv.authenticatedContext('annAdmin').firestore();
       await assertSucceeds(setDoc(doc(adminDb, 'announcements/a2'), validAnnouncement));
       await assertFails(updateDoc(doc(adminDb, 'announcements/a2'), {title: 'Edited'}));
@@ -414,12 +414,12 @@ describe('Firestore Security Rules', () => {
     };
 
     beforeEach(async () => {
-      await seedDoc('users/annAdmin', {firstName: 'Ann', roles: ['ADMIN_ANNOUNCEMENTS'], isDeleted: false});
+      await seedDoc('users/annAdmin', {firstName: 'Ann', roles: ['ADMIN_ANNOUNCEMENTS_MANAGEMENT'], isDeleted: false});
       await seedDoc('users/regularUser', {firstName: 'Reg', roles: [], isDeleted: false});
       await seedDoc('announcementAudit/a1', validAudit);
     });
 
-    it('allows only ADMIN_ANNOUNCEMENTS to read, create, and delete audit records; denies regular users', async () => {
+    it('allows only ADMIN_ANNOUNCEMENTS_MANAGEMENT to read, create, and delete audit records; denies regular users', async () => {
       const userDb = testEnv.authenticatedContext('regularUser').firestore();
       await assertFails(getDoc(doc(userDb, 'announcementAudit/a1')));
       await assertFails(setDoc(doc(userDb, 'announcementAudit/a2'), {...validAudit, createdByUid: 'regularUser'}));

@@ -23,7 +23,7 @@ const DEFAULT_USERS = [
     password: 'Admin123!',
     firstName: 'Admin',
     lastName: 'Local',
-    roles: ['ADMIN_PAGE_ACCESS', 'ADMIN_CORE_SETTINGS', 'ADMIN_ANNOUNCEMENTS'],
+    roles: ['ADMIN_PAGE_ACCESS', 'ADMIN_CORE_SETTINGS', 'ADMIN_ANNOUNCEMENTS_MANAGEMENT'],
     emailVerified: true
   },
   {

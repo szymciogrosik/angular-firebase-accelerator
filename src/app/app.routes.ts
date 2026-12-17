@@ -53,7 +53,7 @@ export const appRoutes: Routes = [
       {
         path: RedirectionEnum.ADMIN_ANNOUNCEMENTS,
         title: 'page.titles.adminAnnouncements',
-        canActivate: [adminRoleGuard([AccessRole.ADMIN_ANNOUNCEMENTS])],
+        canActivate: [adminRoleGuard([AccessRole.ADMIN_ANNOUNCEMENTS_MANAGEMENT])],
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./admin/announcements/admin-announcements.component').then(m => m.AdminAnnouncementsComponent)

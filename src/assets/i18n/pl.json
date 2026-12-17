@@ -176,7 +176,7 @@
   "roles.adminPageAccess.desc": "Zezwala na pełny dostęp do podstrony zarządzania platformą.",
   "roles.adminCoreSettings": "Ustawienia globalne",
   "roles.adminCoreSettings.desc": "Pozwala na modyfikację globalnych ustawień konfiguracyjnych, w tym procesem rejestracji oraz interfejsem.",
-  "roles.adminAnnouncements": "Ogłoszenia",
+  "roles.adminAnnouncements": "Zarządzanie ogłoszeniami",
   "roles.adminAnnouncements.desc": "Pozwala na wysyłanie i usuwanie ogłoszeń w aplikacji dla użytkowników.",
   "admin.announcements.disabledBanner": "Wiadomości w aplikacji są obecnie wyłączone. Włącz je w Ustawieniach publicznych, aby użytkownicy mogli je odbierać.",
   "admin.announcements.form.heading": "Nowe ogłoszenie",

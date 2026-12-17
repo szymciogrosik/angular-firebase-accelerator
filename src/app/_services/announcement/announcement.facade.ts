@@ -57,7 +57,7 @@ export class AnnouncementFacade {
     return {
       enabled: this.publicSettingsFacade.announcementsEnabled(),
       uid: user?.id ?? null,
-      isAnnouncementsAdmin: roles.includes(AccessRole.ADMIN_ANNOUNCEMENTS),
+      isAnnouncementsAdmin: roles.includes(AccessRole.ADMIN_ANNOUNCEMENTS_MANAGEMENT),
       rolesKey: sortedRoles.join(','),
       roles: sortedRoles,
       retry: this.retryCounter()
