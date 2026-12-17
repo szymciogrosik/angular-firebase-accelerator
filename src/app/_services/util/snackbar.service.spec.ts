@@ -136,13 +136,13 @@ describe('SnackbarService', () => {
     });
   });
 
-  it('should position snackbar at the top on mobile viewports', () => {
+  it('should position snackbar at the bottom on mobile viewports', () => {
     const originalWidth = window.innerWidth;
     Object.defineProperty(window, 'innerWidth', {configurable: true, value: 390});
     try {
       service.info('Mobile notice');
       expect(mockSnackBar.open).toHaveBeenCalledWith('Mobile notice', 'Dismiss', {
-        verticalPosition: 'top',
+        verticalPosition: 'bottom',
         duration: SnackbarService.SHORT_DURATION,
         panelClass: ['snackbar-info', 'snackbar-timed'],
         politeness: 'polite'

@@ -730,16 +730,8 @@ mat-error {
   }
 }
 
-@media (max-width: 767px) {
-  .mat-mdc-snack-bar-container {
-    margin-top: 64px !important;
-  }
-}
-
-@media (min-width: 768px) {
-  .mat-mdc-snack-bar-container {
-    margin-bottom: 64px !important;
-  }
+.mat-mdc-snack-bar-container {
+  margin-bottom: 64px !important;
 }
 
 .dialog-font {
