@@ -84,18 +84,22 @@ export class AnnouncementDataService {
     if (announcementIds.length === 0) {
       return;
     }
-    const batch = writeBatch(this.firestore);
     const now = Timestamp.now();
-    for (const announcementId of announcementIds) {
-      const docRef = doc(this.firestore, `users/${uid}/announcementReads/${announcementId}`).withConverter(
-        announcementReadConverter
-      );
-      batch.set(docRef, {
-        announcementId,
-        readAt: now
-      });
+    const batchSize = 500;
+    for (let i = 0; i < announcementIds.length; i += batchSize) {
+      const batch = writeBatch(this.firestore);
+      const chunk = announcementIds.slice(i, i + batchSize);
+      for (const announcementId of chunk) {
+        const docRef = doc(this.firestore, `users/${uid}/announcementReads/${announcementId}`).withConverter(
+          announcementReadConverter
+        );
+        batch.set(docRef, {
+          announcementId,
+          readAt: now
+        });
+      }
+      await batch.commit();
     }
-    await batch.commit();
   }
 
   async deleteAllUserReads(uid: string): Promise<void> {
@@ -103,10 +107,14 @@ export class AnnouncementDataService {
     if (snapshot.empty) {
       return;
     }
-    const batch = writeBatch(this.firestore);
-    for (const readDoc of snapshot.docs) {
-      batch.delete(readDoc.ref);
+    const batchSize = 500;
+    for (let i = 0; i < snapshot.docs.length; i += batchSize) {
+      const batch = writeBatch(this.firestore);
+      const chunk = snapshot.docs.slice(i, i + batchSize);
+      for (const readDoc of chunk) {
+        batch.delete(readDoc.ref);
+      }
+      await batch.commit();
     }
-    await batch.commit();
   }
 }
