@@ -38,6 +38,11 @@
             {{ 'admin.panel.settings.public.maintenanceMode' | translate }}
           </mat-slide-toggle>
         </div>
+        <div style="display: flex; align-items: center; width: 100%">
+          <mat-slide-toggle formControlName="announcementsEnabled" color="accent" (change)="saveSettings()">
+            {{ 'admin.panel.settings.public.announcementsEnabled' | translate }}
+          </mat-slide-toggle>
+        </div>
       </div>
     </form>
   }

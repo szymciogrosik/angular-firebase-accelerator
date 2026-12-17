@@ -76,7 +76,8 @@ describe('PublicSettingsComponent', () => {
       allowDarkMode: false,
       allowPwa: false,
       requireEmailVerification: false,
-      maintenanceMode: false
+      maintenanceMode: false,
+      announcementsEnabled: false
     });
     expect(mockSnackbarService.openSnackBar).toHaveBeenCalled();
   });

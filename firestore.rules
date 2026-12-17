@@ -33,6 +33,14 @@ service cloud.firestore {
         'ADMIN_CORE_SETTINGS' in userDoc.data.roles;
     }
 
+    // Announcements admin (can create & delete announcements)
+    function isAnnouncementsAdmin() {
+      let userDoc = request.auth != null ? callerDoc() : null;
+      return isActiveUser(userDoc) &&
+        userDoc.data.roles is list &&
+        'ADMIN_ANNOUNCEMENTS' in userDoc.data.roles;
+    }
+
     // Check if public registration is enabled (defaults to true if settings doc doesn't exist yet)
     function isRegistrationAllowed() {
       let settingsPath = /databases/$(database)/documents/public_settings/general;
@@ -51,7 +59,70 @@ service cloud.firestore {
       // Anyone can fetch a known public settings document (prevents collection enumeration)
       allow get: if true;
       // Only core settings admins can alter application-wide settings
-      allow write: if isCoreAdmin();
+      allow create, update: if isCoreAdmin() &&
+        (!('announcementsEnabled' in request.resource.data) || request.resource.data.announcementsEnabled is bool);
+      allow delete: if isCoreAdmin();
+    }
+
+    // Server-side audience check for announcements (prevents leaking role-restricted notices)
+    function canReadAnnouncement(data) {
+      let userDoc = request.auth != null ? callerDoc() : null;
+      return isActiveUser(userDoc) && (
+        (userDoc.data.roles is list && 'ADMIN_ANNOUNCEMENTS' in userDoc.data.roles) ||
+        '__ALL__' in data.audienceKeys ||
+        ('__NO_ROLES__' in data.audienceKeys && (!(userDoc.data.roles is list) || userDoc.data.roles.size() == 0)) ||
+        (userDoc.data.roles is list && data.audienceKeys.hasAny(userDoc.data.roles))
+      );
+    }
+
+    // In-app announcements (no author metadata exposed to regular users, server-side audience isolation)
+    match /announcements/{announcementId} {
+      allow read: if request.auth != null && canReadAnnouncement(resource.data);
+      allow create: if isAnnouncementsAdmin() &&
+        request.resource.data.keys().hasOnly([
+          'title',
+          'body',
+          'targetMode',
+          'targetRoles',
+          'audienceKeys',
+          'createdAt'
+        ]) &&
+        request.resource.data.title is string &&
+        request.resource.data.title.trim().size() >= 1 &&
+        request.resource.data.title.size() <= 120 &&
+        request.resource.data.body is string &&
+        request.resource.data.body.trim().size() >= 1 &&
+        request.resource.data.body.size() <= 1000 &&
+        request.resource.data.targetMode in ['all', 'roles', 'no_roles'] &&
+        request.resource.data.targetRoles is list &&
+        request.resource.data.targetRoles.size() <= 20 &&
+        (request.resource.data.targetMode != 'roles' || request.resource.data.targetRoles.size() >= 1) &&
+        request.resource.data.audienceKeys is list &&
+        (
+          (request.resource.data.targetMode == 'all' && request.resource.data.audienceKeys == ['__ALL__']) ||
+          (request.resource.data.targetMode == 'no_roles' && request.resource.data.audienceKeys == ['__NO_ROLES__']) ||
+          (request.resource.data.targetMode == 'roles' && request.resource.data.audienceKeys == request.resource.data.targetRoles)
+        ) &&
+        request.resource.data.createdAt is timestamp;
+      allow update: if false;
+      allow delete: if isAnnouncementsAdmin();
+    }
+
+    // Admin-only announcement author audit trail
+    match /announcementAudit/{announcementId} {
+      allow read, delete: if isAnnouncementsAdmin();
+      allow create: if isAnnouncementsAdmin() &&
+        request.resource.data.keys().hasOnly([
+          'createdByUid',
+          'createdByName',
+          'createdAt'
+        ]) &&
+        request.resource.data.createdByUid == request.auth.uid &&
+        request.resource.data.createdByName is string &&
+        request.resource.data.createdByName.trim().size() >= 1 &&
+        request.resource.data.createdByName.size() <= 150 &&
+        request.resource.data.createdAt is timestamp;
+      allow update: if false;
     }
 
     // Users collection
@@ -116,6 +187,17 @@ service cloud.firestore {
         (userId == request.auth.uid && isActiveUser(resource)) ||
         isCoreAdmin()
       );
+
+      // Per-user announcement read receipts
+      match /announcementReads/{announcementId} {
+        allow read, delete: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null &&
+          request.auth.uid == userId &&
+          request.resource.data.keys().hasOnly(['announcementId', 'readAt']) &&
+          request.resource.data.announcementId is string &&
+          request.resource.data.announcementId == announcementId &&
+          request.resource.data.readAt is timestamp;
+      }
     }
   }
 }

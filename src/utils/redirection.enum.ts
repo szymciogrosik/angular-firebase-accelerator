@@ -6,6 +6,7 @@ export enum RedirectionEnum {
   ADMIN = 'admin-panel',
   ADMIN_SETTINGS_GLOBAL_USERS = 'settings/global/users',
   ADMIN_SETTINGS_GLOBAL_PUBLIC = 'settings/global/public',
+  ADMIN_ANNOUNCEMENTS = 'announcements',
   PROFILE = 'profile',
   PROFILE_DETAILS = 'details',
   PROFILE_ROLES = 'roles',

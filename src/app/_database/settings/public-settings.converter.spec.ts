@@ -52,6 +52,7 @@ describe('publicSettingsConverter', () => {
       expect(result.allowForRegistering).toBe(false);
       expect(result.allowForProfilePictureChange).toBe(false);
       expect(result.allowDarkMode).toBe(false);
+      expect(result.announcementsEnabled).toBe(false);
     });
   });
 });

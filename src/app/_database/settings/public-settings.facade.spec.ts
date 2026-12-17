@@ -38,6 +38,7 @@ describe('PublicSettingsFacade', () => {
     expect(facade.allowForRegistering()).toBe(true);
     expect(facade.allowForProfilePictureChange()).toBe(true);
     expect(facade.allowDarkMode()).toBe(false);
+    expect(facade.announcementsEnabled()).toBe(false);
   });
 
   it('should update settings successfully without persisting id field', async () => {

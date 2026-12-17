@@ -28,6 +28,7 @@ export class PublicSettingsFacade {
   public readonly allowPwa = computed(() => this.settings()?.allowPwa ?? false);
   public readonly requireEmailVerification = computed(() => this.settings()?.requireEmailVerification ?? false);
   public readonly maintenanceMode = computed(() => this.settings()?.maintenanceMode ?? false);
+  public readonly announcementsEnabled = computed(() => this.settings()?.announcementsEnabled ?? false);
 
   public async saveSettings(payload: PublicSettings): Promise<void> {
     const {id: _id, ...dataToUpdate} = payload;

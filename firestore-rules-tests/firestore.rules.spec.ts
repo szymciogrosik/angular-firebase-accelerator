@@ -285,4 +285,182 @@ describe('Firestore Security Rules', () => {
       await assertFails(setDoc(doc(deletedAdminDb, 'public_settings/general'), {allowForRegistering: false}));
     });
   });
+
+  describe('public_settings.announcementsEnabled validation', () => {
+    beforeEach(async () => {
+      await seedDoc('users/admin1', {
+        firstName: 'Admin',
+        roles: ['ADMIN_CORE_SETTINGS'],
+        isDeleted: false
+      });
+    });
+
+    it('allows boolean announcementsEnabled and denies non-boolean values', async () => {
+      const adminDb = testEnv.authenticatedContext('admin1').firestore();
+      await assertSucceeds(
+        setDoc(doc(adminDb, 'public_settings/general'), {
+          allowForRegistering: true,
+          announcementsEnabled: true
+        })
+      );
+      await assertFails(
+        setDoc(doc(adminDb, 'public_settings/general'), {
+          allowForRegistering: true,
+          announcementsEnabled: 'yes'
+        })
+      );
+    });
+  });
+
+  describe('announcements collection', () => {
+    const validAnnouncement = {
+      title: 'Maintenance Notice',
+      body: 'Scheduled maintenance tonight.',
+      targetMode: 'all',
+      targetRoles: [],
+      audienceKeys: ['__ALL__'],
+      createdAt: new Date()
+    };
+
+    beforeEach(async () => {
+      await seedDoc('users/annAdmin', {
+        firstName: 'Ann',
+        roles: ['ADMIN_ANNOUNCEMENTS'],
+        isDeleted: false
+      });
+      await seedDoc('users/coreAdmin', {
+        firstName: 'Core',
+        roles: ['ADMIN_CORE_SETTINGS'],
+        isDeleted: false
+      });
+      await seedDoc('users/regularUser', {
+        firstName: 'Reg',
+        roles: [],
+        isDeleted: false
+      });
+      await seedDoc('announcements/a1', validAnnouncement);
+      await seedDoc('announcements/a-roles', {
+        ...validAnnouncement,
+        targetMode: 'roles',
+        targetRoles: ['ADMIN_CORE_SETTINGS'],
+        audienceKeys: ['ADMIN_CORE_SETTINGS']
+      });
+      await seedDoc('announcements/a-noroles', {
+        ...validAnnouncement,
+        targetMode: 'no_roles',
+        targetRoles: [],
+        audienceKeys: ['__NO_ROLES__']
+      });
+    });
+
+    it('enforces server-side audience isolation for guests, regular users, role users, and admins', async () => {
+      const guestDb = testEnv.unauthenticatedContext().firestore();
+      await assertFails(getDoc(doc(guestDb, 'announcements/a1')));
+
+      const userDb = testEnv.authenticatedContext('regularUser').firestore();
+      await assertSucceeds(getDoc(doc(userDb, 'announcements/a1')));
+      await assertSucceeds(getDoc(doc(userDb, 'announcements/a-noroles')));
+      await assertFails(getDoc(doc(userDb, 'announcements/a-roles')));
+
+      const coreDb = testEnv.authenticatedContext('coreAdmin').firestore();
+      await assertSucceeds(getDoc(doc(coreDb, 'announcements/a1')));
+      await assertSucceeds(getDoc(doc(coreDb, 'announcements/a-roles')));
+      await assertFails(getDoc(doc(coreDb, 'announcements/a-noroles')));
+
+      const annAdminDb = testEnv.authenticatedContext('annAdmin').firestore();
+      await assertSucceeds(getDoc(doc(annAdminDb, 'announcements/a1')));
+      await assertSucceeds(getDoc(doc(annAdminDb, 'announcements/a-roles')));
+      await assertSucceeds(getDoc(doc(annAdminDb, 'announcements/a-noroles')));
+    });
+
+    it('allows ADMIN_ANNOUNCEMENTS to create and delete valid announcements, denies update', async () => {
+      const adminDb = testEnv.authenticatedContext('annAdmin').firestore();
+      await assertSucceeds(setDoc(doc(adminDb, 'announcements/a2'), validAnnouncement));
+      await assertFails(updateDoc(doc(adminDb, 'announcements/a2'), {title: 'Edited'}));
+      await assertSucceeds(deleteDoc(doc(adminDb, 'announcements/a2')));
+    });
+
+    it('denies regular users, author fields, mismatched audienceKeys, and invalid schemas when creating announcements', async () => {
+      const userDb = testEnv.authenticatedContext('regularUser').firestore();
+      await assertFails(setDoc(doc(userDb, 'announcements/a3'), validAnnouncement));
+
+      const adminDb = testEnv.authenticatedContext('annAdmin').firestore();
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-empty'), {...validAnnouncement, title: ''}));
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-long'), {...validAnnouncement, title: 'x'.repeat(121)}));
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-body'), {...validAnnouncement, body: 'x'.repeat(1001)}));
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-mode'), {...validAnnouncement, targetMode: 'invalid'}));
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-extra'), {...validAnnouncement, createdByName: 'Leak'}));
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-ws-title'), {...validAnnouncement, title: '   '}));
+      await assertFails(setDoc(doc(adminDb, 'announcements/bad-ws-body'), {...validAnnouncement, body: '   '}));
+      await assertFails(
+        setDoc(doc(adminDb, 'announcements/bad-empty-roles'), {
+          ...validAnnouncement,
+          targetMode: 'roles',
+          targetRoles: [],
+          audienceKeys: []
+        })
+      );
+      await assertFails(
+        setDoc(doc(adminDb, 'announcements/bad-audience'), {
+          ...validAnnouncement,
+          targetMode: 'all',
+          audienceKeys: ['__NO_ROLES__']
+        })
+      );
+      await assertFails(
+        setDoc(doc(adminDb, 'announcements/bad-createdAt'), {...validAnnouncement, createdAt: '2026-01-01'})
+      );
+    });
+  });
+
+  describe('announcementAudit collection (admin-only)', () => {
+    const validAudit = {
+      createdByUid: 'annAdmin',
+      createdByName: 'Admin Local (admin@local.test)',
+      createdAt: new Date()
+    };
+
+    beforeEach(async () => {
+      await seedDoc('users/annAdmin', {firstName: 'Ann', roles: ['ADMIN_ANNOUNCEMENTS'], isDeleted: false});
+      await seedDoc('users/regularUser', {firstName: 'Reg', roles: [], isDeleted: false});
+      await seedDoc('announcementAudit/a1', validAudit);
+    });
+
+    it('allows only ADMIN_ANNOUNCEMENTS to read, create, and delete audit records; denies regular users', async () => {
+      const userDb = testEnv.authenticatedContext('regularUser').firestore();
+      await assertFails(getDoc(doc(userDb, 'announcementAudit/a1')));
+      await assertFails(setDoc(doc(userDb, 'announcementAudit/a2'), {...validAudit, createdByUid: 'regularUser'}));
+      await assertFails(deleteDoc(doc(userDb, 'announcementAudit/a1')));
+
+      const adminDb = testEnv.authenticatedContext('annAdmin').firestore();
+      await assertSucceeds(getDoc(doc(adminDb, 'announcementAudit/a1')));
+      await assertSucceeds(setDoc(doc(adminDb, 'announcementAudit/a2'), validAudit));
+      await assertFails(updateDoc(doc(adminDb, 'announcementAudit/a2'), {createdByName: 'Changed'}));
+      await assertFails(
+        setDoc(doc(adminDb, 'announcementAudit/bad-author'), {...validAudit, createdByName: 'x'.repeat(151)})
+      );
+      await assertSucceeds(deleteDoc(doc(adminDb, 'announcementAudit/a2')));
+    });
+  });
+
+  describe('users/{uid}/announcementReads subcollection', () => {
+    beforeEach(async () => {
+      await seedDoc('users/u1', {firstName: 'Alice', roles: [], isDeleted: false});
+      await seedDoc('users/u2', {firstName: 'Bob', roles: [], isDeleted: false});
+    });
+
+    it('allows owner full CRUD with valid schema and denies other users or invalid readAt', async () => {
+      const u1Db = testEnv.authenticatedContext('u1').firestore();
+      const u2Db = testEnv.authenticatedContext('u2').firestore();
+      const readRefU1 = doc(u1Db, 'users/u1/announcementReads/a1');
+
+      await assertSucceeds(setDoc(readRefU1, {announcementId: 'a1', readAt: new Date()}));
+      await assertSucceeds(getDoc(readRefU1));
+      await assertSucceeds(updateDoc(readRefU1, {readAt: new Date()}));
+      await assertFails(setDoc(doc(u1Db, 'users/u1/announcementReads/a3'), {announcementId: 'a3', readAt: 'now'}));
+      await assertFails(getDoc(doc(u2Db, 'users/u1/announcementReads/a1')));
+      await assertFails(setDoc(doc(u2Db, 'users/u1/announcementReads/a2'), {announcementId: 'a2', readAt: new Date()}));
+      await assertSucceeds(deleteDoc(readRefU1));
+    });
+  });
 });

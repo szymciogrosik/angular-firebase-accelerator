@@ -1,0 +1,66 @@
+<div class="formatted-text">
+  @for (block of blocks(); track $index) {
+    @if (block.type === 'paragraph') {
+      <p class="ft-paragraph">
+        @for (line of block.lines; track $index; let isLast = $last) {
+          @for (token of line; track $index) {
+            @switch (token.type) {
+              @case ('bold') {
+                <strong>{{ token.text }}</strong>
+              }
+              @case ('italic') {
+                <em>{{ token.text }}</em>
+              }
+              @case ('link') {
+                <a
+                  class="ft-link"
+                  [href]="token.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  (click)="$event.stopPropagation()"
+                  >{{ token.label }}</a
+                >
+              }
+              @default {
+                <span>{{ token.text }}</span>
+              }
+            }
+          }
+          @if (!isLast) {
+            <br />
+          }
+        }
+      </p>
+    } @else if (block.type === 'list') {
+      <ul class="ft-list">
+        @for (item of block.items; track $index) {
+          <li class="ft-list-item">
+            @for (token of item; track $index) {
+              @switch (token.type) {
+                @case ('bold') {
+                  <strong>{{ token.text }}</strong>
+                }
+                @case ('italic') {
+                  <em>{{ token.text }}</em>
+                }
+                @case ('link') {
+                  <a
+                    class="ft-link"
+                    [href]="token.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    (click)="$event.stopPropagation()"
+                    >{{ token.label }}</a
+                  >
+                }
+                @default {
+                  <span>{{ token.text }}</span>
+                }
+              }
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

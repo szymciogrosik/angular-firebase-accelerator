@@ -23,7 +23,7 @@ const DEFAULT_USERS = [
     password: 'Admin123!',
     firstName: 'Admin',
     lastName: 'Local',
-    roles: ['ADMIN_PAGE_ACCESS', 'ADMIN_CORE_SETTINGS'],
+    roles: ['ADMIN_PAGE_ACCESS', 'ADMIN_CORE_SETTINGS', 'ADMIN_ANNOUNCEMENTS'],
     emailVerified: true
   },
   {
@@ -129,7 +129,8 @@ async function main() {
     allowDarkMode: {booleanValue: true},
     allowPwa: {booleanValue: false},
     requireEmailVerification: {booleanValue: false},
-    maintenanceMode: {booleanValue: false}
+    maintenanceMode: {booleanValue: false},
+    announcementsEnabled: {booleanValue: false}
   });
   console.log('  ✓ public_settings/general');
 

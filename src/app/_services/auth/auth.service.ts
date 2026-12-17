@@ -32,6 +32,7 @@ import {CustomUser} from '../../_models/user/custom-user';
 import {RedirectionEnum} from '../../../utils/redirection.enum';
 import {AccessRole} from '../../_models/user/access-role';
 import {getFirebaseAuthErrorCode, isPopupClosedError} from './firebase-error.util';
+import {AnnouncementDataService} from '../announcement/announcement-data.service';
 
 export type DeleteAccountResult = 'deleted' | 'requires-recent-login' | 'error';
 
@@ -43,6 +44,7 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly snackbarService = inject(SnackbarService);
   private readonly userDbService = inject(UserDbService);
+  private readonly announcementDataService = inject(AnnouncementDataService);
   private readonly translateService = inject(CustomTranslateService);
   private readonly logger = inject(LoggerService);
   private readonly injector = inject(Injector);
@@ -508,6 +510,7 @@ export class AuthService {
    */
   private async cleanupUserData(user: CustomUser): Promise<void> {
     if (user.id) {
+      await this.announcementDataService.deleteAllUserReads(user.id);
       await this.userDbService.delete(user.id);
     }
   }

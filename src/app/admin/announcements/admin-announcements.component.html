@@ -1,0 +1,225 @@
+<div class="highlight-tab-content announcements-container">
+  @if (!announcementsEnabled()) {
+    <div class="app-alert-warning" role="status" data-testid="announcements-disabled-banner">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ 'admin.announcements.disabledBanner' | translate }}</span>
+    </div>
+  }
+
+  <section class="announcements-section">
+    <h2 class="section-heading">{{ 'admin.announcements.form.heading' | translate }}</h2>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="announcement-form">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'admin.announcements.form.titleLabel' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="title"
+          maxlength="120"
+          data-testid="announcement-title-input"
+          [placeholder]="'admin.announcements.form.titlePlaceholder' | translate"
+        />
+        <mat-hint align="end" class="char-counter">{{ form.controls.title.value.length }} / 120</mat-hint>
+        @if (form.controls.title.hasError('required') && form.controls.title.touched) {
+          <mat-error>{{ 'admin.announcements.form.titleRequired' | translate }}</mat-error>
+        }
+        @if (form.controls.title.hasError('maxlength')) {
+          <mat-error>{{ 'admin.announcements.form.titleMaxLength' | translate }}</mat-error>
+        }
+      </mat-form-field>
+
+      <div
+        class="editor-toolbar"
+        role="toolbar"
+        [attr.aria-label]="'admin.announcements.editor.toolbarLabel' | translate"
+      >
+        <div class="editor-format-buttons">
+          <button
+            type="button"
+            class="editor-tool-btn"
+            data-testid="editor-bold-btn"
+            [attr.aria-label]="'admin.announcements.editor.bold' | translate"
+            [title]="'admin.announcements.editor.bold' | translate"
+            (click)="applyFormat('bold')"
+          >
+            <mat-icon aria-hidden="true">format_bold</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="editor-tool-btn"
+            data-testid="editor-italic-btn"
+            [attr.aria-label]="'admin.announcements.editor.italic' | translate"
+            [title]="'admin.announcements.editor.italic' | translate"
+            (click)="applyFormat('italic')"
+          >
+            <mat-icon aria-hidden="true">format_italic</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="editor-tool-btn"
+            data-testid="editor-list-btn"
+            [attr.aria-label]="'admin.announcements.editor.list' | translate"
+            [title]="'admin.announcements.editor.list' | translate"
+            (click)="applyFormat('list')"
+          >
+            <mat-icon aria-hidden="true">format_list_bulleted</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="editor-tool-btn"
+            data-testid="editor-link-btn"
+            [attr.aria-label]="'admin.announcements.editor.link' | translate"
+            [title]="'admin.announcements.editor.link' | translate"
+            (click)="applyFormat('link')"
+          >
+            <mat-icon aria-hidden="true">link</mat-icon>
+          </button>
+        </div>
+
+        <div class="editor-mode-switch" role="group">
+          <button
+            type="button"
+            class="editor-mode-btn"
+            [class.active]="!isPreviewMode()"
+            data-testid="editor-mode-edit"
+            (click)="isPreviewMode.set(false)"
+          >
+            {{ 'admin.announcements.editor.edit' | translate }}
+          </button>
+          <button
+            type="button"
+            class="editor-mode-btn"
+            [class.active]="isPreviewMode()"
+            data-testid="editor-mode-preview"
+            (click)="isPreviewMode.set(true)"
+          >
+            {{ 'admin.announcements.editor.preview' | translate }}
+          </button>
+        </div>
+      </div>
+
+      @if (isPreviewMode()) {
+        <div class="editor-preview-box" data-testid="announcement-editor-preview">
+          @if (form.controls.body.value.trim().length > 0) {
+            <app-formatted-text [text]="form.controls.body.value" />
+          } @else {
+            <span class="editor-preview-empty">{{ 'admin.announcements.editor.previewEmpty' | translate }}</span>
+          }
+        </div>
+      } @else {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'admin.announcements.form.bodyLabel' | translate }}</mat-label>
+          <textarea
+            #bodyTextarea
+            matInput
+            formControlName="body"
+            rows="4"
+            maxlength="1000"
+            data-testid="announcement-body-input"
+            [placeholder]="'admin.announcements.form.bodyPlaceholder' | translate"
+          ></textarea>
+          <mat-hint align="end" class="char-counter">{{ form.controls.body.value.length }} / 1000</mat-hint>
+          @if (form.controls.body.hasError('required') && form.controls.body.touched) {
+            <mat-error>{{ 'admin.announcements.form.bodyRequired' | translate }}</mat-error>
+          }
+          @if (form.controls.body.hasError('maxlength')) {
+            <mat-error>{{ 'admin.announcements.form.bodyMaxLength' | translate }}</mat-error>
+          }
+        </mat-form-field>
+      }
+
+      <div class="target-fields-row">
+        <mat-form-field appearance="outline" class="target-field">
+          <mat-label>{{ 'admin.announcements.form.targetLabel' | translate }}</mat-label>
+          <mat-select formControlName="targetMode" data-testid="announcement-target-select">
+            <mat-option value="all">{{ 'admin.announcements.target.all' | translate }}</mat-option>
+            <mat-option value="roles">{{ 'admin.announcements.target.roles' | translate }}</mat-option>
+            <mat-option value="no_roles">{{ 'admin.announcements.target.noRoles' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        @if (form.controls.targetMode.value === 'roles') {
+          <mat-form-field appearance="outline" class="target-field">
+            <mat-label>{{ 'admin.announcements.form.rolesLabel' | translate }}</mat-label>
+            <mat-select formControlName="targetRoles" multiple data-testid="announcement-roles-select">
+              @for (role of roleOptions; track role.value) {
+                <mat-option [value]="role.value">{{ role.viewKey | translate }}</mat-option>
+              }
+            </mat-select>
+            @if (form.controls.targetRoles.hasError('required') && form.controls.targetRoles.touched) {
+              <mat-error>{{ 'admin.announcements.form.rolesRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          class="app-action-button submit-btn"
+          data-testid="announcement-submit-btn"
+          [disabled]="form.invalid || isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <mat-spinner [diameter]="20"></mat-spinner>
+          } @else {
+            <span>{{ 'admin.announcements.form.submit' | translate }}</span>
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="announcements-section">
+    <h2 class="section-heading">{{ 'admin.announcements.history.heading' | translate }}</h2>
+
+    @if (isLoading()) {
+      <div class="history-skeletons">
+        <app-skeleton width="100%" height="80px"></app-skeleton>
+        <app-skeleton width="100%" height="80px"></app-skeleton>
+      </div>
+    } @else if (allAnnouncements().length === 0) {
+      <p class="empty-history" data-testid="announcement-history-empty">
+        {{ 'admin.announcements.history.empty' | translate }}
+      </p>
+    } @else {
+      <ul class="history-list" data-testid="announcement-history-list">
+        @for (item of allAnnouncements(); track item.id) {
+          <li class="history-item">
+            <div class="history-item-content">
+              <div class="history-item-header">
+                <h3 class="history-item-title">{{ item.title }}</h3>
+                <span class="target-badge">{{ getTargetLabel(item) }}</span>
+              </div>
+              <div class="history-item-body">
+                <app-formatted-text [text]="item.body" />
+              </div>
+              <div class="history-item-meta">
+                <time class="history-item-date">{{ formatDate(item.createdAt) }}</time>
+                @if (item.createdByName) {
+                  <span class="history-item-author" data-testid="announcement-history-author">
+                    {{ 'admin.announcements.history.sentBy' | translate }}: {{ item.createdByName }}
+                  </span>
+                }
+              </div>
+            </div>
+            <button
+              mat-icon-button
+              color="warn"
+              type="button"
+              class="delete-btn"
+              [attr.data-testid]="'delete-announcement-' + item.id"
+              [disabled]="deletingId() === item.id"
+              [attr.aria-label]="'admin.announcements.history.deleteAriaLabel' | translate"
+              (click)="onDelete(item)"
+            >
+              <mat-icon aria-hidden="true">delete_outline</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

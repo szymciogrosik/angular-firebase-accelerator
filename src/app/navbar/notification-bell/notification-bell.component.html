@@ -1,0 +1,127 @@
+@if (isVisible()) {
+  <div class="notification-bell-wrapper">
+    <button
+      mat-button
+      type="button"
+      class="notification-trigger-btn"
+      data-testid="notification-bell-btn"
+      (click)="togglePanel()"
+      [attr.aria-label]="'announcements.bell.ariaLabel' | translate"
+      [attr.aria-expanded]="isOpen()"
+      aria-haspopup="dialog"
+    >
+      <span class="bell-icon-container">
+        <mat-icon class="bell-icon" aria-hidden="true">notifications_none</mat-icon>
+        @if (unreadCount() > 0) {
+          <span class="bell-badge" data-testid="notification-bell-badge" aria-hidden="true">
+            {{ badgeText() }}
+          </span>
+        }
+      </span>
+    </button>
+
+    @if (isOpen()) {
+      @if (isMobile()) {
+        <div class="notification-backdrop" (click)="closePanel()" aria-hidden="true"></div>
+      }
+
+      <section
+        class="notification-panel"
+        [class.notification-sheet]="isMobile()"
+        [class.notification-popover]="!isMobile()"
+        [cdkTrapFocus]="isMobile() && isOpen()"
+        role="dialog"
+        [attr.aria-modal]="isMobile() ? 'true' : null"
+        [attr.aria-label]="'announcements.panel.title' | translate"
+        data-testid="notification-panel"
+      >
+        @if (isMobile()) {
+          <div class="sheet-handle-bar" (click)="closePanel()" aria-hidden="true">
+            <span class="sheet-handle"></span>
+          </div>
+        }
+
+        <header class="panel-header">
+          <h2 class="panel-title">{{ 'announcements.panel.title' | translate }}</h2>
+          <div class="panel-header-actions">
+            @if (unreadCount() > 0) {
+              <button
+                type="button"
+                class="mark-all-btn"
+                data-testid="notification-mark-all-btn"
+                [disabled]="isMarkingAll()"
+                (click)="markAllAsRead()"
+              >
+                {{ 'announcements.panel.markAllRead' | translate }}
+              </button>
+            }
+            @if (isMobile()) {
+              <button
+                type="button"
+                class="close-sheet-btn"
+                (click)="closePanel()"
+                [attr.aria-label]="'announcements.panel.close' | translate"
+              >
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            }
+          </div>
+        </header>
+
+        <div class="panel-body">
+          @if (isLoading()) {
+            <div class="panel-skeleton-list" data-testid="notification-loading">
+              <div class="skeleton-row">
+                <app-skeleton width="65%" height="16px"></app-skeleton>
+                <app-skeleton width="100%" height="14px"></app-skeleton>
+                <app-skeleton width="40%" height="12px"></app-skeleton>
+              </div>
+              <div class="skeleton-row">
+                <app-skeleton width="55%" height="16px"></app-skeleton>
+                <app-skeleton width="90%" height="14px"></app-skeleton>
+                <app-skeleton width="35%" height="12px"></app-skeleton>
+              </div>
+            </div>
+          } @else if (error(); as errorKey) {
+            <div class="panel-state" data-testid="notification-error">
+              <mat-icon class="state-icon" aria-hidden="true">error_outline</mat-icon>
+              <p class="state-text">{{ errorKey | translate }}</p>
+              <button type="button" class="retry-btn" data-testid="notification-retry-btn" (click)="retry()">
+                {{ 'announcements.panel.retry' | translate }}
+              </button>
+            </div>
+          } @else if (announcements().length === 0) {
+            <div class="panel-state" data-testid="notification-empty">
+              <mat-icon class="state-icon" aria-hidden="true">notifications_none</mat-icon>
+              <p class="state-text">{{ 'announcements.panel.empty' | translate }}</p>
+            </div>
+          } @else {
+            <ul class="notification-list" data-testid="notification-list">
+              @for (item of announcements(); track item.id) {
+                <li class="notification-item" [class.unread]="!item.isRead">
+                  <button
+                    type="button"
+                    class="notification-item-btn"
+                    [attr.data-testid]="'notification-item-' + item.id"
+                    (click)="markAsRead(item)"
+                  >
+                    <div class="item-top-row">
+                      <span class="item-title">{{ item.title }}</span>
+                      @if (!item.isRead) {
+                        <span class="unread-dot" [attr.aria-label]="'announcements.panel.unread' | translate"></span>
+                      }
+                    </div>
+                    <div class="item-body">
+                      <app-formatted-text [text]="item.body" />
+                    </div>
+                    <time class="item-date">{{ formatDate(item.createdAt) }}</time>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+    }
+  </div>
+}

@@ -8,6 +8,8 @@ import {AuthService} from '../_services/auth/auth.service';
 import {CustomTranslateService} from '../_services/translate/custom-translate.service';
 import {PwaService} from '../_services/util/pwa.service';
 import {ThemeService} from '../_services/util/theme.service';
+import {PublicSettingsFacade} from '../_database/settings/public-settings.facade';
+import {AnnouncementFacade} from '../_services/announcement/announcement.facade';
 import {NavbarComponent} from './navbar.component';
 
 describe('NavbarComponent', () => {
@@ -59,6 +61,21 @@ describe('NavbarComponent', () => {
             isStandalone: signal(false),
             canShowInstallButton: signal(false),
             installApp: vi.fn()
+          }
+        },
+        {
+          provide: PublicSettingsFacade,
+          useValue: {
+            announcementsEnabled: signal(false)
+          }
+        },
+        {
+          provide: AnnouncementFacade,
+          useValue: {
+            announcements: signal([]),
+            unreadCount: signal(0),
+            isLoading: signal(false),
+            error: signal(null)
           }
         }
       ]

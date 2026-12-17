@@ -102,6 +102,7 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
       'Własny profil z edycją danych i zdjęciem profilowym',
       'Zmiana hasła, adresu e-mail oraz łączenie/odłączanie konta Google',
       'Synchronizacja konta na wszystkich urządzeniach',
+      'Powiadomienia i ogłoszenia w aplikacji w czasie rzeczywistym',
       'Możliwość trwałego usunięcia konta i swoich danych'
     ],
     feedbackTitle: 'Przetestuj powiadomienia i okna dialogowe',
@@ -170,6 +171,7 @@ const SHOWCASE_COPY: Record<'pl' | 'en', ShowcaseCopy> = {
       'Personal profile with data editing and avatar upload',
       'Password and email management, plus Google account linking',
       'Account synchronization across devices',
+      'Real-time in-app notifications and announcements',
       'Permanent self-service account and data deletion'
     ],
     feedbackTitle: 'Try notifications and dialogs',
